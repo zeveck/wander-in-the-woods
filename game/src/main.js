@@ -446,7 +446,8 @@ function onExit(dir) {
     if (res.event === 'home') { audio.sfx('home-chime'); juice.sparkle(me().pos, 0.15, true); think(FR[G.friend].homeThought); }
     else if (res.event === 'out') think(`Oh! ${W.place[res.loc.place].name}.`);
     const said = tales.onEnter(res.loc);
-    const a = !said && res.loc.type === 'path' && !res.event && host.arrival(res.loc.place);
+    // (an offer alone waits for the arrival thought: the tale's offer comes second)
+    const a = (!said || said === 'offer') && res.loc.type === 'path' && !res.event && host.arrival(res.loc.place);
     if (a) think(a);
   });
   G.lastExit = { from: before, dir, event: res.event };
@@ -673,6 +674,8 @@ function burrowHere() {
 const burrowPlaces = () => W.data.places.places.filter((id) => W.place[id].burrow && !(G.loc.type === 'path' && G.loc.place === id) && known(id));
 function burrowDive(b) {
   const w = me();
+  // while a tale's beats wait on this screen, the burrow is as closed as the exits
+  if (host.holdExits()) return;
   // nobody following you fits in a burrow
   const fo = tales.flags().follow;
   if (fo) {
@@ -693,17 +696,22 @@ function openBurrow(list, b) {
   if (!s) {
     s = document.createElement('section');
     s.id = 'burrow'; s.className = 'screen paper small'; s.setAttribute('data-screen', ''); s.hidden = true;
-    s.innerHTML = '<h2>Down the burrow</h2><p class="sub" style="margin:0">Which way up?</p><div class="menu" role="menu" style="position:relative;display:block;width:min(440px,84vw);height:min(250px,50vh);margin:6px auto 0"></div>';
+    s.innerHTML = '<h2>Down the burrow</h2><p class="sub" style="margin:0">Which way up?</p><div class="menu" role="menu"></div>';
     document.getElementById('pause').after(s);
     const css = document.createElement('style');
     css.textContent = '#burrow.screen::before { height: min(80vh, 420px); }';
     document.head.appendChild(css);
   }
   const ring = s.querySelector('.menu'), n = list.length;
-  const btn = (act, text, x, y) => `<button data-act="${act}" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))">${text}</button>`;
+  // on a short screen (a phone on its side) the ring has no room: a plain list, "Stay here" last
+  const short = innerHeight < 520;
+  ring.style.cssText = short ? 'position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:auto;height:auto;margin:6px auto 0'
+    : 'position:relative;display:block;width:min(460px,84vw);height:min(260px,50vh);margin:6px auto 0';
+  const at = (x, y) => (short ? '' : `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);`);
+  const btn = (act, text, x, y) => `<button data-act="${act}" style="${at(x, y)}min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))${short ? ';min-height:34px' : ''}">${text}</button>`;
   ring.innerHTML = list.map((id, i) => {
     const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
-    return btn('go:' + id, W.place[id].name, 50 + Math.cos(a) * 34, 50 + Math.sin(a) * (n > 2 ? 38 : 30));
+    return btn('go:' + id, W.place[id].name, 50 + Math.cos(a) * 34, 50 + Math.sin(a) * (n > 2 ? 40 : 30));
   }).join('') + btn('stay', 'Stay here', 50, 50);
   UI.openScreen('burrow');
   input.take('confirm'); input.take('back');
@@ -728,7 +736,7 @@ function burrowTo(place) {
     audio.sfx('burrow-pop');
     w.stage('pop', 0.35, { hop: 0.08, clip: 'jump' });
     const said = tales.onEnter(res.loc);
-    const a = !said && host.arrival(place);
+    const a = (!said || said === 'offer') && host.arrival(place);
     if (a) think(a);
   }, { keepPos: [bp[0], bp[1] + 0.15] });
   G.lastExit = { from: before, dir: 'burrow', event: 'burrow' };
@@ -1073,6 +1081,8 @@ function update(dt) {
   soundNote();
   if (input.take('mute')) { G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); audio.setSettings(G.save.settings); muteIcon(); }
   if (input.peek('any')) audio.unlock();
+  // while a friend's first screen loads behind the choose screen, Back and Pause wait (they'd open Pause after)
+  if (G.starting) { input.take('pause'); input.take('back'); }
   // a controller unplugged mid-game pauses, and says so
   if (input.padGone() && G.screen === 'play' && !UI.topScreen()) openPause('Controller disconnected');
   pwaNote();
@@ -1107,7 +1117,7 @@ function update(dt) {
   }
   input.take('any');
   // clear presses nothing used this update
-  for (const k of ['do', 'knackTap', 'knackHold', 'journal', 'pause', 'back', 'up', 'down', 'left', 'right', 'confirm']) if (G.screen !== 'play' || !UI.topScreen()) input.take(k);
+  for (const k of ['do', 'knackTap', 'knackHold', 'journal', 'pause', 'back', 'up', 'down', 'left', 'right', 'confirm', 'pgup', 'pgdn', 'home', 'end']) if (G.screen !== 'play' || !UI.topScreen()) input.take(k);
   if (G.knackPulse > 0) G.knackPulse -= dt;
   logFrame();
 }

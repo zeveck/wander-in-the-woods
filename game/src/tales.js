@@ -101,6 +101,17 @@ export function makeTales(W, G) {
     return openIds()[0] || null;
   }
   const leadIn = (id) => { const l = tale(id)?.leadIn; return l?.[me()] || l?.default || null; };
+  // A tale's offer, as this friend thinks it: their own line if the tale has one (null: none for them), else the
+  // default, unless the default is about them (Eeyore at home doesn't think "Eeyore is looking at himself").
+  function offerOf(id) {
+    const o = tale(id)?.offer;
+    if (!o) return null;
+    if (typeof o === 'object' && me() in o) return o[me()];
+    const text = typeof o === 'string' ? o : o.default;
+    if (!text) return null;
+    const names = [nameOf(me()), FR[me()]?.fullName].filter(Boolean);
+    return names.some((n) => new RegExp(`\\b${n}\\b`).test(text)) ? null : text;
+  }
   function touch(id) { fs().current = id; H.lastProgress = 0; }
 
   // ---------------------------------------------------------------- the placement rule
@@ -351,16 +362,19 @@ export function makeTales(W, G) {
       }
     }
     // arriving before a lead-in only offers
+    let offered = false;
     if (!beats.length && place) {
       for (const id of order()) {
         const t = tale(id);
         if (!t || st(id) || !forMe(t) || t.stub || (t.place !== place)) continue;
         if (t.weather || t.requiresAllDone) { if (t.notYet) beats.push({ say: [{ who: me(), text: fill(t.notYet, vars({ left: String(order().filter((o) => tale(o) && forMe(tale(o)) && o !== id && !isDone(o)).length) })), thought: true }] }); break; }
-        if (t.offer) { H.offered = { id, place }; beats.push({ say: [{ who: me(), text: fill(t.offer, vars()), thought: true }] }); }
+        const offer = offerOf(id);
+        if (offer) { H.offered = { id, place }; beats.push({ say: [{ who: me(), text: fill(offer, vars()), thought: true }] }); offered = true; }
         break;
       }
     }
-    if (beats.length) { G.play(beats); return true; }
+    // only an offer: the host's own arrival line (a homecoming) goes first
+    if (beats.length) { G.play(beats); return offered && beats.length === 1 ? 'offer' : true; }
     return false;
   }
   // When the friend leaves a screen
@@ -699,7 +713,7 @@ export function makeTales(W, G) {
 
   return {
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); },
-    emit, open, current, nextClosed, leadIn, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
+    emit, open, current, nextClosed, leadIn, offerOf, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
     whereNext, whereNextInfo, npcsAt, placement, whereIs, npcHome, stepOf, openIds, tale, steps, perchFor, sources, toys,
     partner: partnerOf, isDone, flags, resolvePlace, itemOf,
     route,

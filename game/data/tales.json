@@ -761,7 +761,7 @@
           "after": "And speaking of which, it was Eeyore's birthday. Not that anybody knew. Away for a bit, then back to the Gloomy Place."
         }
       },
-      "offer": "Eeyore is looking at himself in the water, and sighing. Perhaps later.",
+      "offer": {"default": "Eeyore is looking at himself in the water, and sighing. Perhaps later.", "eeyore": "Me, in the water. Pathetic. That's what it is. Pathetic. Perhaps later."},
       "gifts": {
         "piglet": {
           "item": "red-balloon",
@@ -956,7 +956,7 @@
           "after": "And speaking of houses: Eeyore had built himself one, in the Little Pine Wood. He thought he would go and look at it."
         }
       },
-      "offer": "A good corner for a house, this. Somebody might want one. Perhaps later.",
+      "offer": {"default": "A good corner for a house, this. Somebody might want one. Perhaps later.", "eeyore": "Somebody will want a house here, I expect. Somebody always does. Perhaps later."},
       "cast": {"pooh": {"at": "pooh-corner", "stand": "pooh"}, "piglet": {"at": "pooh-corner", "stand": "piglet"}},
       "sources": [
         {
@@ -1328,7 +1328,7 @@
           "after": "Speaking of which, Tigger: can Tiggers climb trees? Let's go to the Tall Pine!"
         }
       },
-      "offer": "A very tall pine. The sort of tree a Tigger might go up. Perhaps later.",
+      "offer": {"default": "A very tall pine. The sort of tree a Tigger might go up. Perhaps later.", "tigger": "A very tall pine. Tiggers can climb trees. Very high ones. Probably. Perhaps later."},
       "cast": {
         "tigger": {"at": "tall-pine", "stand": "branches", "y": 0.8, "clip": "cling"},
         "roo": {"at": "tall-pine", "stand": "branch-b", "y": 0.72, "clip": "cling"}
@@ -1478,7 +1478,7 @@
           "after": "Speaking of which, Pooh: there's buzzing at the Bee Tree, and Christopher Robin has balloons, at his house."
         }
       },
-      "offer": "Christopher Robin has balloons. Perhaps later, Pooh thought.",
+      "offer": {"pooh": "Christopher Robin has balloons. A balloon might be just the thing. Perhaps later."},
       "steps": [
         {
           "id": "balloon",
@@ -1574,7 +1574,7 @@
           "after": "And speaking of which: SMALL IS LOST, said the notice on Rabbit's door. A Search must be Organized."
         }
       },
-      "offer": "Rabbit is pacing up and down with a list. Perhaps later.",
+      "offer": {"default": "Rabbit is pacing up and down with a list. Perhaps later.", "rabbit": "There ought to be a List about something. I ought to be making it. Perhaps later."},
       "steps": [
         {
           "id": "search",

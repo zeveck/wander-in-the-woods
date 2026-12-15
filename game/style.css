@@ -171,8 +171,9 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 .journal ul.friends img { flex-basis: 72px; width: 72px; height: 72px; }
 .journal ul.friends img.sil { filter: brightness(0) opacity(0.3); }
 .journal li.open::before { background: linear-gradient(90deg, #c9902e 50%, transparent 50%); }
-.journal .body.page-places { display: grid; place-items: center; overflow: hidden; }
-.journal .body.page-places .mapbox { width: 100%; height: 100%; }
+.journal .body.page-places { position: relative; overflow: hidden; }
+/* the map fits the page both ways (the svg scales to meet it), so nothing of it is cut off on a short screen */
+.journal .body.page-places .mapbox { position: absolute; inset: 0; width: auto; height: auto; display: block; }
 @media (max-height: 430px) { .journal .page { padding: 8px 18px; } .journal h2 { font-size: 22px; } .journal .tabs { margin: 2px 0 4px; gap: 4px; } .journal .tabs button { min-height: 32px; padding: 1px 10px; font-size: 16px; } .journal ul.cards img, .journal ul.cards .noimg { flex-basis: 48px; width: 48px; height: 48px; } .journal ul.cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
 
 /* choose a friend: the clay friends stand in the clearing; their sprites along a paper strip at the bottom */

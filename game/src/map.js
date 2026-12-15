@@ -3,7 +3,7 @@
 // stamp is missing), dotted lines for the links between visited places, the stream as a wavy line through the
 // places with stream edges, a little flag for "you are here" and a compass. Places not yet visited don't show.
 
-const CX = 112, CY = 96, PAD = 58, STAMP = 80;
+const CX = 112, CY = 116, PAD = 58, STAMP = 80;
 const MOOD_INK = { beech: '#8a9a48', birch: '#a8a860', pine: '#5f7a4a', heath: '#a08a5a', mossy: '#6d8a45', bluebell: '#7a78a8', misty: '#9aa0a0', stream: '#6a9a92' };
 const DIR = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -33,7 +33,7 @@ export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {} }
   let vx0 = 0, vy0 = 0, vx1 = Wd, vy1 = Ht;
   if (pts.length) {
     vx0 = Math.max(0, Math.min(...pts.map((p) => p[0])) - CX * 0.9); vx1 = Math.min(Wd, Math.max(...pts.map((p) => p[0])) + CX * 0.9);
-    vy0 = Math.max(0, Math.min(...pts.map((p) => p[1])) - CY * 0.8); vy1 = Math.min(Ht, Math.max(...pts.map((p) => p[1])) + CY * 0.8);
+    vy0 = Math.max(0, Math.min(...pts.map((p) => p[1])) - CY * 0.58); vy1 = Math.min(Ht, Math.max(...pts.map((p) => p[1])) + CY * 0.8);
     const minW = CX * 3.2, minH = CY * 2.6;
     if (vx1 - vx0 < minW) { const c = (vx0 + vx1) / 2; vx0 = c - minW / 2; vx1 = c + minW / 2; }
     if (vy1 - vy0 < minH) { const c = (vy0 + vy1) / 2; vy0 = c - minH / 2; vy1 = c + minH / 2; }
