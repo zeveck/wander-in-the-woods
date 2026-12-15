@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { applyClay, bead } from '../vendor/claygen/kit/clay.js';
+import { applyClay, bead, clay } from '../vendor/claygen/kit/clay.js';
+import { makeRng, hash } from './util.js';
 
 const loader = new GLTFLoader();
 const cache = new Map();   // id -> Promise<{ root, clips, standIn }>
@@ -22,6 +23,7 @@ export function loadModel(id) {
   if (cache.has(id)) return cache.get(id);
   const m = MODELS[id];
   const p = (async () => {
+    if (ARRANGE[id]) { const root = await ARRANGE[id](); return { root, clips: [], standIn: false }; }
     if (m && m.status === 'ready') {
       try {
         const gltf = await loader.loadAsync(`assets/models/${m.file}`);
@@ -80,6 +82,67 @@ export async function instanced(id, transforms, { shadow = false } = {}) {
   }
   return g;
 }
+
+// ------------------------------------------------------------------------------------------------ arrangements
+// Set pieces made by arranging another model in code, instanced (the design's "made once"): Poohsticks' pile, the
+// stick heap in the pine wood, Eeyore's house of sticks, Rabbit's vegetable patch of carrots.
+async function arrangeOf(base, place) {
+  const t = await loadModel(base);
+  t.root.updateWorldMatrix(true, true);
+  const meshes = []; t.root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const mats = place();
+  const g = new THREE.Group();
+  for (const mesh of meshes) {
+    const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, mats.length);
+    mats.forEach((M, i) => im.setMatrixAt(i, M.clone().multiply(mesh.matrixWorld)));
+    im.instanceMatrix.needsUpdate = true; im.castShadow = true; im.receiveShadow = true;
+    im.computeBoundingSphere();
+    g.add(im);
+  }
+  return g;
+}
+const E = new THREE.Euler(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S3 = new THREE.Vector3();
+const tr = (x, y, z, rx, ry, rz, s = 1) => new THREE.Matrix4().compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YZX')), S3.setScalar(s));
+// A stick model lies along x, about 0.2 m long and 0.024 m thick.
+function heap(n, spread, s, seed) {
+  const rng = makeRng(seed), out = [];
+  for (let i = 0; i < n; i++) {
+    const layer = Math.floor(i / 5), r = spread * (1 - layer * 0.22) * Math.sqrt(rng());
+    const a = rng() * Math.PI * 2;
+    out.push(tr(Math.cos(a) * r, layer * 0.018 * s, Math.sin(a) * r, 0, rng() * Math.PI * 2, (rng() - 0.5) * 0.25 + layer * 0.05, s * (0.85 + rng() * 0.3)));
+  }
+  return out;
+}
+const ARRANGE = {
+  'stick-pile': () => arrangeOf('stick', () => heap(9, 0.05, 0.8, 7)),
+  'stick-heap': () => arrangeOf('stick', () => heap(16, 0.09, 1.25, 11)),
+  'stick-house': () => arrangeOf('stick', () => {
+    // Eeyore's house: sticks leaning in from both sides to a ridge pole, a lean-to tent with an open front
+    const rng = makeRng(21), out = [], s = 1.7, half = 0.17, ridge = 0.27;
+    out.push(tr(0, ridge, 0, 0, 0, 0, s * 1.05));
+    for (const side of [-1, 1]) {
+      for (let x = -0.15; x <= 0.15; x += 0.034) {
+        const lean = Math.atan2(ridge, half), len = Math.hypot(ridge, half) / (0.2 * s);
+        out.push(tr(x + (rng() - 0.5) * 0.015, ridge / 2, side * half / 2, 0, side * Math.PI / 2 + (rng() - 0.5) * 0.12, -lean, s * len * 1.08 * (0.95 + rng() * 0.1)));
+      }
+    }
+    // a back wall of short upright sticks
+    for (let z = -0.14; z <= 0.14; z += 0.04) out.push(tr(-0.17, 0.11, z, 0, Math.PI / 2 * 0, Math.PI / 2 - 0.08, s * 0.65));
+    return out;
+  }),
+  'veg-patch': async () => {
+    const g = new THREE.Group();
+    const bed = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.26, 6, 16).rotateZ(Math.PI / 2), clay(0x6b4f36, { boil: 0, scale: 6 }));
+    bed.scale.set(1, 0.18, 1.25); bed.position.y = 0.0; bed.receiveShadow = true; g.add(bed);
+    const rows = await arrangeOf('carrot', () => {
+      const rng = makeRng(31), out = [];
+      for (const z of [-0.08, 0, 0.08]) for (let x = -0.15; x <= 0.151; x += 0.1) out.push(tr(x + (rng() - 0.5) * 0.02, -0.07, z + (rng() - 0.5) * 0.015, (rng() - 0.5) * 0.2, rng() * 6.28, (rng() - 0.5) * 0.2, 0.85 + rng() * 0.3));
+      return out;
+    });
+    g.add(rows);
+    return g;
+  },
+};
 
 // ------------------------------------------------------------------------------------------------ stand-ins
 const mat = (c) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: 0.85 });

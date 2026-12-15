@@ -1,0 +1,135 @@
+// dress.js: the ground cover and small things massed along a diorama's edges and corners, on its soft front lip
+// and its sides, and the reeds along its water; never in the walking middle, an exit, a path, a stand or a
+// spot. No colliders: it is decoration. Pure (no three.js), so tools/budget.mjs sums the same plan the game draws.
+
+import { makeRng, hash, inPoly } from './util.js';
+import { HW, HD, exitPoint } from './layout.js';
+import { distToSegs, smooth } from './ground.js';
+
+const OPEN = (e) => e && (e.kind === 'path' || e.kind === 'woods' || e.kind === 'crossing');
+
+// What a place may not have cover on. Returns (x, z, r) => true if it's clear.
+export function clearance(L, field) {
+  const stops = [];
+  for (const [, p] of Object.entries(L.stands || {})) stops.push(p);
+  for (const s of L.spots || []) stops.push(s.at);
+  if (L.start) stops.push(L.start);
+  if (L.burrow) stops.push(L.burrow);
+  if (L.wildFind) stops.push(L.wildFind.at);
+  for (const s of L.signs || []) stops.push(s.at);
+  for (const d of Object.keys(L.markers || {})) stops.push(L.markers[d]);
+  const corridors = [];
+  for (const d of ['n', 'e', 's', 'w']) {
+    if (!OPEN(L.edges[d])) continue;
+    const a = exitPoint(d, 0.6), b = exitPoint(d, -1.2);
+    corridors.push([a, b]);
+  }
+  const pieces = (L.pieces || []).map((p) => ({ at: p.at, r: Math.max(p.collider?.r ?? 0, p.kind === 'house' ? 0.25 : p.kind === 'tree' ? 0.09 : 0.05) }));
+  return (x, z, r = 0.03) => {
+    const inside = Math.abs(x) < HW && Math.abs(z) < HD;
+    if (inside && (x / 1.12) ** 2 + ((z - 0.02) / 0.62) ** 2 < 1) return false;   // the walking middle
+    if (z < -1.32 || z > HD + 0.7 || Math.abs(x) > 1.85 + (0.25 - z) * 0.45) return false;   // in the frame, on the lip
+    for (const [a, b] of corridors) if (distToSegs(x, z, [a, b], false) < 0.36 + r) return false;
+    for (const p of L.paths || []) if (distToSegs(x, z, p, false) < 0.17 + r) return false;
+    if (field && field.sdWater(x, z) < 0.05 + r) return false;
+    for (const p of pieces) if (Math.hypot(x - p.at[0], z - p.at[1]) < p.r + r + 0.01) return false;
+    for (const s of stops) if (Math.hypot(x - s[0], z - s[1]) < 0.17 + r) return false;
+    for (const d of L.decks || []) if (x > Math.min(d.from[0], d.to[0]) - 0.12 && x < Math.max(d.from[0], d.to[0]) + 0.12 && z > Math.min(d.from[1], d.to[1]) - 0.12 && z < Math.max(d.from[1], d.to[1]) + 0.12) return false;
+    for (const w of L.walls || []) if (!w.invisible && w.kind !== 'pit' && inPoly(x, z, w.poly)) return false;
+    return true;
+  };
+}
+
+// How much a spot wants cover: the edges, corners, lip and sides, not the middle.
+function edgeWeight(x, z) {
+  const ex = Math.abs(x) - HW, ez = Math.abs(z) - HD;
+  if (ex > 0 || ez > 0) {
+    if (z > HD) return 1.0;                                 // the front lip
+    if (z < -HD) return 0.3;                                // the foot of the far bank (mostly hidden)
+    return 0.9 - 0.5 * smooth(1.9, 2.3, Math.abs(x));      // the sides
+  }
+  const m = Math.min(-ex, -ez);                              // distance in from the nearest edge
+  return (1 - smooth(0.1, 0.42, m) * 0.85) * (z < -0.6 ? 0.45 : 1);
+}
+
+const LOW = new Set(['grass-tuft', 'heather', 'fern', 'bluebells', 'daisies', 'stone', 'big-stone', 'moss-stone', 'bracken-frond']);
+
+// The plan: [{ model, at, rot, scale }]. opts: { budget (triangles), max (instances), kinds }
+export function coverPlan(L, mood, models, field, { budget = 95000, max = 200, kinds = null } = {}) {
+  const rng = makeRng(hash('cover:' + L.id + ':' + (L.variant || '')));
+  const ok = clearance(L, field);
+  const pool = (kinds || mood.groundCover || ['grass-tuft', 'fern']).filter((k) => models[k] && k !== 'rushes');
+  if (!pool.length) pool.push('grass-tuft');
+  const accents = (L.kind === 'woods' ? [] : mood.accents || []).filter((k) => models[k]);
+  const visible = (x, z) => Math.abs(x) < 1.62 + (0.25 - z) * 0.42;
+  const out = [];
+  let tris = 0;
+  const cost = (m) => models[m]?.triangles || 600;
+  const add = (model, x, z, scale) => {
+    if (out.length >= max || tris + cost(model) > budget) return false;
+    out.push({ model, at: [x, z], rot: rng.int(360), scale });
+    tris += cost(model);
+    return true;
+  };
+  budget -= 9000;   // kept for the stones
+  const tallOK = (x, z, model) => z < HD - 0.25 || z > HD + 0.3 || (models[model]?.height ?? 0.1) <= 0.15;
+  // a drift: a cluster of one kind, with an accent or a second kind among it
+  const drift = (x, z, n, R) => {
+    const cheap = pool.filter((k) => (models[k]?.triangles || 600) <= 700);
+    const kind = rng.pick(cheap.length ? cheap : pool), second = accents.length && rng.chance(0.55) ? rng.pick(accents) : rng.pick(pool);
+    for (let k = 0; k < n; k++) {
+      const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * R;
+      const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r * 0.8;
+      const model = k % 4 === 3 ? second : kind;
+      if (!visible(px, pz) || !ok(px, pz, 0.01) || !tallOK(px, pz, model)) continue;
+      const h = models[model]?.height ?? 0.1;
+      const want = pz > HD + 0.3 ? 0.21 : pz > HD + 0.1 ? 0.15 : pz > HD - 0.3 ? 0.11 : 0.15;
+      const base = Math.min(2.0, want / h);
+      if (!add(model, px, pz, base * rng.range(0.7, 1.25))) return false;
+    }
+    return true;
+  };
+  // the frame first: along the front lip and down both sides, so the edges are always dressed
+  const frame = [];
+  for (let x = -1.75; x <= 1.75; x += 0.3) frame.push([x + rng.range(-0.08, 0.08), HD + rng.range(0.15, 0.45), 5]);
+  for (let x = -1.45; x <= 1.45; x += 0.36) frame.push([x + rng.range(-0.08, 0.08), HD - rng.range(0.0, 0.12), 4]);
+  for (const side of [-1, 1]) for (let z = -0.7; z <= 0.95; z += 0.32) frame.push([side * rng.range(HW - 0.08, HW + 0.18), z + rng.range(-0.08, 0.08), 5]);
+  for (const [x, z, n] of frame) if (ok(x, z, 0.02) && visible(x, z)) drift(x, z, n + rng.int(4), 0.13);
+  // then drifts wherever the edges and corners want them
+  for (let i = 0, tries = 0; i < 30 && tries < 400; tries++) {
+    const x = rng.range(-2.3, 2.3), z = rng.range(-1.28, HD + 0.65);
+    if (!visible(x, z) || rng() > edgeWeight(x, z) || !ok(x, z, 0.02)) continue;
+    i++;
+    if (!drift(x, z, 6 + rng.int(8), rng.range(0.1, 0.2))) break;
+  }
+  budget += 9000; max += 10;
+  // stones on the lip and at the sides, a few
+  const stones = ['big-stone', 'moss-stone'].filter((m) => models[m]);
+  for (let i = 0, tries = 0; i < 7 && tries < 80 && stones.length; tries++) {
+    const x = rng.range(-2.0, 2.0), z = rng.range(-1.0, HD + 0.5);
+    const outside = Math.abs(x) > HW + 0.05 || z > HD + 0.05;
+    if (!outside || !ok(x, z, 0.06)) continue;
+    i++;
+    const m = rng.pick(stones);
+    add(m, x, z, (m === 'big-stone' ? rng.range(0.28, 0.45) : rng.range(0.6, 1.0)));
+  }
+  return { list: out, triangles: tris };
+}
+
+// Reeds and tufts along water banks (inside the frame), away from exits, paths and decks.
+export function reedPlan(L, models, field, { max = 14 } = {}) {
+  if (!field.waters.length) return [];
+  const rng = makeRng(hash('reeds:' + L.id));
+  const ok = clearance({ ...L, water: [] }, null);
+  const out = [];
+  for (let tries = 0; tries < 500 && out.length < max; tries++) {
+    const x = rng.range(-1.9, 1.9), z = rng.range(-1.1, 1.45);
+    const d = field.sdWater(x, z);
+    if (d < 0.02 || d > 0.11 || !ok(x, z, 0.0)) continue;
+    if (out.some((o) => Math.hypot(o.at[0] - x, o.at[1] - z) < 0.09)) continue;
+    const reed = rng() < 0.6 && models.rushes;
+    const lowFront = z > HD - 0.3;
+    out.push({ model: reed && !lowFront ? 'rushes' : 'grass-tuft', at: [x, z], rot: rng.int(360), scale: reed && !lowFront ? rng.range(0.4, 0.62) : rng.range(1.0, 1.5) });
+  }
+  return out;
+}

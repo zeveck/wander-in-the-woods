@@ -1,6 +1,18 @@
 {
-  "pOut": [0.2, 0.4, 0.6, 0.75, 0.9],
-  "pOutDesign": [0.3, 0.45, 0.6, 0.75, 0.9],
+  "pOut": [
+    0.2,
+    0.4,
+    0.6,
+    0.75,
+    0.9
+  ],
+  "pOutDesign": [
+    0.3,
+    0.45,
+    0.6,
+    0.75,
+    0.9
+  ],
   "tuning": "pOut and weights.departure tuned by tools/wander-sim.mjs (design: 0.30..0.90 and 1). Screens are counted as distinct woods screens.",
   "southStreakFactor": 0.4,
   "streakForHome": 3,
@@ -21,133 +33,476 @@
     "friendMet": 0.125,
     "wonder": 0.0833
   },
-  "blockedReasons": ["bigtree", "bank"],
-  "streamBlockedReasons": ["stream", "bigtree", "bank"],
+  "blockedReasons": [
+    "bigtree",
+    "bank"
+  ],
+  "streamBlockedReasons": [
+    "stream",
+    "bigtree",
+    "bank"
+  ],
   "caps": {
     "trees": 8,
     "treeKinds": 3,
     "undergrowth": 24,
     "undergrowthKinds": 3,
-    "groundCover": [150, 200],
+    "groundCover": [
+      150,
+      200
+    ],
     "groundCoverKinds": 3
   },
   "spotKinds": {
-    "bank": {"friends": ["tigger", "kanga", "owl"], "knacks": ["bounce", "roo", "fly"]},
-    "gap": {"friends": ["piglet", "kanga", "rabbit"], "knacks": ["squeeze", "roo", "dig"]},
-    "brook": {"friends": ["eeyore", "owl"], "knacks": ["plod", "fly"]},
-    "thicket": {"friends": ["eeyore", "owl"], "knacks": ["plod", "fly"]},
-    "burrow": {"friends": ["rabbit"], "knacks": ["dig"]},
-    "smackerel": {"friends": ["pooh"], "knacks": ["think"]}
+    "bank": {
+      "friends": [
+        "tigger",
+        "kanga",
+        "owl"
+      ],
+      "knacks": [
+        "bounce",
+        "roo",
+        "fly"
+      ]
+    },
+    "gap": {
+      "friends": [
+        "piglet",
+        "kanga",
+        "rabbit"
+      ],
+      "knacks": [
+        "squeeze",
+        "roo",
+        "dig"
+      ]
+    },
+    "brook": {
+      "friends": [
+        "eeyore",
+        "owl"
+      ],
+      "knacks": [
+        "plod",
+        "fly"
+      ]
+    },
+    "thicket": {
+      "friends": [
+        "eeyore",
+        "owl"
+      ],
+      "knacks": [
+        "plod",
+        "fly"
+      ]
+    },
+    "burrow": {
+      "friends": [
+        "rabbit"
+      ],
+      "knacks": [
+        "dig"
+      ]
+    },
+    "smackerel": {
+      "friends": [
+        "pooh"
+      ],
+      "knacks": [
+        "think"
+      ]
+    }
   },
-  "wonders": ["robin", "toadstool-ring", "butterflies", "rainbow", "fireflies", "woozle", "heffalump"],
+  "wonders": [
+    "robin",
+    "toadstool-ring",
+    "butterflies",
+    "rainbow",
+    "fireflies",
+    "woozle",
+    "heffalump"
+  ],
   "moods": {
     "beech": {
       "backdrop": "beech",
       "name": "beech glade",
       "ground": "#8f9e5c",
       "groundEdge": "#7a6a48",
-      "trees": ["beech-tree", "oak"],
-      "undergrowth": ["fern", "foxglove", "log"],
-      "groundCover": ["grass-tuft", "fern", "daisies"],
+      "trees": [
+        "beech-tree",
+        "oak"
+      ],
+      "undergrowth": [
+        "fern",
+        "foxglove",
+        "log"
+      ],
+      "groundCover": [
+        "grass-tuft",
+        "fern",
+        "daisies"
+      ],
       "ambience": "summer-woods",
       "music": "woods-bright",
-      "sky": ["#a9c8dc", "#e8ecd8", "#9fb27a"],
-      "names": ["Somewhere Among the Beeches", "A Beechy Sort of Place", "Where the Beech-Leaves Were"]
+      "sky": [
+        "#a9c8dc",
+        "#e8ecd8",
+        "#9fb27a"
+      ],
+      "names": [
+        "Somewhere Among the Beeches",
+        "A Beechy Sort of Place",
+        "Where the Beech-Leaves Were"
+      ],
+      "scatter": {
+        "trees": [
+          5,
+          7
+        ],
+        "under": [
+          10,
+          16
+        ]
+      },
+      "accents": [
+        "bluebells",
+        "foxglove"
+      ]
     },
     "birch": {
       "backdrop": "birch",
       "name": "birch and bracken",
       "ground": "#9aa463",
       "groundEdge": "#806c4a",
-      "trees": ["birch", "beech-tree"],
-      "undergrowth": ["bracken-frond", "stump", "toadstool"],
-      "groundCover": ["bracken-frond", "grass-tuft", "fern"],
+      "trees": [
+        "birch",
+        "beech-tree"
+      ],
+      "undergrowth": [
+        "bracken-frond",
+        "stump",
+        "toadstool"
+      ],
+      "groundCover": [
+        "bracken-frond",
+        "grass-tuft",
+        "fern"
+      ],
       "ambience": "summer-woods",
       "music": "woods-bright",
-      "sky": ["#b4d0e0", "#eef0dc", "#a8b783"],
-      "names": ["A Bracken-y Sort of Place", "Among the Silver Birches", "Where the Bracken Was Tall"]
+      "sky": [
+        "#b4d0e0",
+        "#eef0dc",
+        "#a8b783"
+      ],
+      "names": [
+        "A Bracken-y Sort of Place",
+        "Among the Silver Birches",
+        "Where the Bracken Was Tall"
+      ],
+      "scatter": {
+        "trees": [
+          5,
+          8
+        ],
+        "under": [
+          10,
+          15
+        ]
+      },
+      "accents": [
+        "daisies",
+        "foxglove"
+      ]
     },
     "pine": {
       "backdrop": "pine",
       "name": "pine needles",
       "ground": "#a08a5e",
       "groundEdge": "#6e5a3e",
-      "trees": ["pine", "larch"],
-      "undergrowth": ["stump", "log", "toadstool"],
-      "groundCover": ["grass-tuft", "fern", "heather"],
+      "trees": [
+        "pine",
+        "larch"
+      ],
+      "undergrowth": [
+        "stump",
+        "log",
+        "toadstool"
+      ],
+      "groundCover": [
+        "grass-tuft",
+        "heather",
+        "fern"
+      ],
       "ambience": "summer-woods",
       "music": "woods-bright",
-      "sky": ["#a6c3d6", "#e6e8d2", "#8a9a6a"],
-      "names": ["Under the Tall Pines", "A Needly Sort of Place", "Where the Pines Whispered"]
+      "sky": [
+        "#a6c3d6",
+        "#e6e8d2",
+        "#8a9a6a"
+      ],
+      "names": [
+        "Under the Tall Pines",
+        "A Needly Sort of Place",
+        "Where the Pines Whispered"
+      ],
+      "scatter": {
+        "trees": [
+          6,
+          8
+        ],
+        "under": [
+          7,
+          11
+        ]
+      },
+      "accents": [
+        "heather",
+        "toadstool"
+      ]
     },
     "heath": {
       "backdrop": "heath",
       "name": "heather and open sky",
       "ground": "#9c8a6a",
       "groundEdge": "#76624a",
-      "trees": ["pine", "birch"],
-      "undergrowth": ["gorse", "big-stone", "heather"],
-      "groundCover": ["heather", "grass-tuft", "daisies"],
+      "trees": [
+        "pine",
+        "birch"
+      ],
+      "undergrowth": [
+        "gorse",
+        "big-stone",
+        "heather"
+      ],
+      "groundCover": [
+        "heather",
+        "grass-tuft",
+        "daisies"
+      ],
       "ambience": "heath-wind",
       "music": "woods-bright",
-      "sky": ["#9cc0dc", "#f0eedc", "#b4a37e"],
-      "names": ["A High and Heathery Place", "Where the Sky Was Big", "Up on the Open Forest"]
+      "sky": [
+        "#9cc0dc",
+        "#f0eedc",
+        "#b4a37e"
+      ],
+      "names": [
+        "A High and Heathery Place",
+        "Where the Sky Was Big",
+        "Up on the Open Forest"
+      ],
+      "scatter": {
+        "trees": [
+          2,
+          4
+        ],
+        "under": [
+          12,
+          18
+        ]
+      },
+      "accents": [
+        "daisies",
+        "gorse"
+      ]
     },
     "mossy": {
       "backdrop": "mossy",
       "name": "mossy stones and ferns",
       "ground": "#7f9456",
       "groundEdge": "#6a5e44",
-      "trees": ["oak", "beech-tree"],
-      "undergrowth": ["moss-stone", "fern", "big-stone"],
-      "groundCover": ["fern", "grass-tuft", "bluebells"],
+      "trees": [
+        "oak",
+        "beech-tree"
+      ],
+      "undergrowth": [
+        "moss-stone",
+        "fern",
+        "big-stone"
+      ],
+      "groundCover": [
+        "fern",
+        "grass-tuft",
+        "bluebells"
+      ],
       "ambience": "summer-woods",
       "music": "woods-bright",
-      "sky": ["#a4c0cf", "#e4e9d4", "#8c9e6a"],
-      "names": ["Among the Mossy Stones", "A Ferny, Stony Sort of Place", "Where the Moss Grew Thick"]
+      "sky": [
+        "#a4c0cf",
+        "#e4e9d4",
+        "#8c9e6a"
+      ],
+      "names": [
+        "Among the Mossy Stones",
+        "A Ferny, Stony Sort of Place",
+        "Where the Moss Grew Thick"
+      ],
+      "scatter": {
+        "trees": [
+          4,
+          6
+        ],
+        "under": [
+          14,
+          20
+        ]
+      },
+      "accents": [
+        "bluebells",
+        "moss-stone"
+      ]
     },
     "bluebell": {
       "backdrop": "bluebell",
       "name": "bluebell dell",
       "ground": "#8a9a5e",
       "groundEdge": "#6e6248",
-      "trees": ["beech-tree", "birch"],
-      "undergrowth": ["bluebells", "fern", "stump"],
-      "groundCover": ["bluebells", "grass-tuft", "fern"],
+      "trees": [
+        "beech-tree",
+        "birch"
+      ],
+      "undergrowth": [
+        "foxglove",
+        "fern",
+        "stump"
+      ],
+      "groundCover": [
+        "bluebells",
+        "grass-tuft",
+        "fern"
+      ],
       "ambience": "birdsong",
       "music": "woods-bright",
-      "sky": ["#b0c8e0", "#ece9e4", "#9aa780"],
-      "names": ["A Bluebell Dell", "Where the Bluebells Were", "A Blue and Green Sort of Place"]
+      "sky": [
+        "#b0c8e0",
+        "#ece9e4",
+        "#9aa780"
+      ],
+      "names": [
+        "A Bluebell Dell",
+        "Where the Bluebells Were",
+        "A Blue and Green Sort of Place"
+      ],
+      "scatter": {
+        "trees": [
+          4,
+          6
+        ],
+        "under": [
+          10,
+          15
+        ]
+      },
+      "accents": [
+        "bluebells",
+        "foxglove"
+      ]
     },
     "misty": {
       "backdrop": "misty",
       "name": "misty hollow",
       "ground": "#8b9470",
       "groundEdge": "#6c6450",
-      "trees": ["alder", "willow"],
-      "undergrowth": ["rushes", "fern", "log"],
-      "groundCover": ["grass-tuft", "fern", "rushes"],
+      "trees": [
+        "alder",
+        "willow"
+      ],
+      "undergrowth": [
+        "rushes",
+        "fern",
+        "log"
+      ],
+      "groundCover": [
+        "grass-tuft",
+        "fern",
+        "heather"
+      ],
       "ambience": "mist-hush",
       "music": "woods-misty",
       "misty": true,
-      "sky": ["#c4ccd0", "#dfe2da", "#a8ae98"],
-      "names": ["Where the Mist Was", "A Misty, Moisty Place", "Somewhere in the Mist"]
+      "sky": [
+        "#c4ccd0",
+        "#dfe2da",
+        "#a8ae98"
+      ],
+      "names": [
+        "Where the Mist Was",
+        "A Misty, Moisty Place",
+        "Somewhere in the Mist"
+      ],
+      "scatter": {
+        "trees": [
+          4,
+          6
+        ],
+        "under": [
+          8,
+          13
+        ]
+      },
+      "accents": [
+        "bluebells",
+        "toadstool"
+      ]
     },
     "stream": {
       "backdrop": "stream",
       "name": "stream-side alders",
       "ground": "#88a05e",
       "groundEdge": "#6a6046",
-      "trees": ["alder", "willow", "birch"],
-      "undergrowth": ["rushes", "big-stone", "fern"],
-      "groundCover": ["grass-tuft", "rushes", "fern"],
+      "trees": [
+        "alder",
+        "willow",
+        "birch"
+      ],
+      "undergrowth": [
+        "rushes",
+        "big-stone",
+        "fern"
+      ],
+      "groundCover": [
+        "grass-tuft",
+        "fern",
+        "bluebells"
+      ],
       "ambience": "stream",
       "music": "woods-bright",
       "stream": true,
-      "sky": ["#a9c8dc", "#e8ecd8", "#93ac74"],
-      "names": ["By a Little Stream", "Where the Alders Grew", "A Burbly Sort of Place"]
+      "sky": [
+        "#a9c8dc",
+        "#e8ecd8",
+        "#93ac74"
+      ],
+      "names": [
+        "By a Little Stream",
+        "Where the Alders Grew",
+        "A Burbly Sort of Place"
+      ],
+      "scatter": {
+        "trees": [
+          4,
+          6
+        ],
+        "under": [
+          10,
+          14
+        ]
+      },
+      "accents": [
+        "daisies",
+        "bluebells"
+      ]
     }
   },
-  "grounds": {"moss": "#8f9e5c", "sand": "#c9ad7c", "needles": "#a08a5e", "heath": "#9c8a6a", "bog": "#7f8a5e"},
+  "grounds": {
+    "moss": "#8f9e5c",
+    "sand": "#c9ad7c",
+    "needles": "#a08a5e",
+    "heath": "#9c8a6a",
+    "bog": "#7f8a5e"
+  },
   "pathColour": "#c9a878"
 }

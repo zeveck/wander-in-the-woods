@@ -46,8 +46,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 
 /* ---------- labels, bubbles, fade */
 .paper-label { position: absolute; transform: translate(-50%, -100%); padding: 3px 12px 4px; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px 10px 7px 11px; font-size: calc(18px * var(--ts)); box-shadow: 0 2px 5px rgba(40, 30, 20, 0.3); white-space: nowrap; pointer-events: none; }
-.bubble { position: absolute; max-width: min(380px, 44vw); transform: translate(-50%, -100%); padding: 8px 14px 10px; background: #fbf5e6; border: 2px solid #8a7458; border-radius: 16px 18px 15px 19px; font-size: calc(19px * var(--ts)); line-height: 1.22; box-shadow: 0 3px 8px rgba(40, 30, 20, 0.3); pointer-events: auto; text-wrap: pretty; }
-.bubble::after { content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -9px; border: 9px solid transparent; border-top-color: #8a7458; border-bottom: 0; }
+.bubble { position: absolute; max-width: min(380px, 44vw); transform: none; padding: 8px 14px 10px; background: #fbf5e6; border: 2px solid #8a7458; border-radius: 16px 18px 15px 19px; font-size: calc(19px * var(--ts)); line-height: 1.22; box-shadow: 0 3px 8px rgba(40, 30, 20, 0.3); pointer-events: auto; text-wrap: pretty; }
+.bubble::after { content: ''; position: absolute; left: var(--tx, 50%); bottom: -11px; margin-left: -9px; border: 9px solid transparent; border-top-color: #8a7458; border-bottom: 0; }
 .bubble .who { letter-spacing: 0.02em; font-size: 0.82em; color: #7a6040; }
 .bubble .more { position: absolute; right: 9px; bottom: 6px; width: 0; height: 0; border: 6px solid transparent; border-left: 8px solid #8a7458; border-right: 0; }
 .bubble .more.none { display: none; }

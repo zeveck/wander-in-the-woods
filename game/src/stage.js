@@ -1,13 +1,17 @@
-// stage.js: builds a diorama from a layout (layout.js): the clay ground slab with its paths and moss in vertex
-// colours, water with ripples that scroll on twos, banks, the set pieces and dressing, exit markers, signposts,
-// crossing glints, the far bank with its trees and the painted backdrop card. Nothing here boils.
+// stage.js: builds a diorama from a layout (layout.js): the lumpy clay ground (its colour, moss and trodden paths
+// in vertex colours) with its far bank, side mounds and soft front lip (ground.js), clay water in carved channels
+// with ripple marks that step on twos, banks, the set pieces, the ground cover massed along the edges (dress.js),
+// reeds at the water, exit markers, signposts, crossing glints, far trees and the painted backdrop card.
+// Nothing here boils.
 
 import * as THREE from 'three';
 import { clay } from '../vendor/claygen/kit/clay.js';
 import { instance, instanced, modelInfo } from './models.js';
 import { signPlane } from './signs.js';
 import { DIRS, STAGE_VEC, makeRng, hash, inPoly } from './util.js';
-import { HW, HD } from './layout.js';
+import { HW, HD, exitPoint, resolveModel } from './layout.js';
+import { groundField, fbm, noise2, smooth, sdPoly, distToSegs, WATER_Y, EXTENT } from './ground.js';
+import { coverPlan, reedPlan } from './dress.js';
 
 const texLoader = new THREE.TextureLoader();
 const backdropCache = {};
@@ -21,18 +25,23 @@ function backdropTexture(id) {
   return backdropCache[id];
 }
 
+// Ripple marks: pale little arcs across the flow on a mid grey, so they lighten the water's own colour.
+const RIPPLE_BASE = 0.6;   // the map's linear value where there is no mark
 let rippleTex = null;
 function rippleTexture() {
   if (rippleTex) return rippleTex;
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d');
-  g.fillStyle = '#d8dcd4'; g.fillRect(0, 0, 128, 128);
-  const rng = makeRng(7);
-  g.strokeStyle = '#f4f2ea'; g.lineCap = 'round';
-  for (let i = 0; i < 18; i++) {
-    const x = rng() * 128, y = rng() * 128, l = 8 + rng() * 18;
-    g.lineWidth = 1.5 + rng() * 2.5; g.globalAlpha = 0.5 + rng() * 0.5;
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 3, x + l, y); g.stroke();
+  g.fillStyle = '#cbcbcb'; g.fillRect(0, 0, S, S);   // sRGB 203 is about linear 0.6
+  const rng = makeRng(11);
+  g.lineCap = 'round';
+  for (let i = 0; i < 46; i++) {
+    const x = rng() * S, y = rng() * S, l = 10 + rng() * 26, bow = 3 + rng() * 5;
+    g.strokeStyle = rng() < 0.3 ? '#ffffff' : '#eef2ec';
+    g.lineWidth = 1.6 + rng() * 2.4; g.globalAlpha = 0.45 + rng() * 0.5;
+    for (const ox of [0, -S, S]) for (const oy of [0, -S, S]) {
+      g.beginPath(); g.moveTo(x + ox, y + oy - l / 2); g.quadraticCurveTo(x + ox + bow, y + oy, x + ox, y + oy + l / 2); g.stroke();
+    }
   }
   rippleTex = new THREE.CanvasTexture(cv);
   rippleTex.wrapS = rippleTex.wrapT = THREE.RepeatWrapping;
@@ -65,93 +74,136 @@ function shapeFrom(poly, hole) {
   return sh;
 }
 
-// Distance from a point to a polyline.
-function distToPath(x, z, pts) {
-  let best = Infinity;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
-    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-    best = Math.min(best, Math.hypot(x - ax - t * dx, z - az - t * dz));
-  }
-  return best;
-}
+const C = (c) => new THREE.Color(c);
 
-function groundSlab(L, pathColour, edgeColour) {
-  const W = HW * 2 + 0.3, D = HD * 2 + 0.3, sx = 96, sz = 64;
-  const geom = new THREE.PlaneGeometry(W, D, sx, sz).rotateX(-Math.PI / 2);
+// ------------------------------------------------------------------ the ground
+function groundMesh(L, field, wd, mood) {
+  const W = EXTENT.x1 - EXTENT.x0, D = EXTENT.z1 - EXTENT.z0, sx = 110, sz = 76;
+  const geom = new THREE.PlaneGeometry(W, D, sx, sz).rotateX(-Math.PI / 2).translate((EXTENT.x0 + EXTENT.x1) / 2, 0, (EXTENT.z0 + EXTENT.z1) / 2);
   const pos = geom.attributes.position, col = new Float32Array(pos.count * 3);
-  const base = new THREE.Color(L.ground), moss = base.clone().lerp(new THREE.Color('#6f8a48'), 0.45), path = new THREE.Color(pathColour), dark = base.clone().multiplyScalar(0.72);
-  const low = base.clone().lerp(new THREE.Color('#4f5a34'), 0.45).multiplyScalar(0.7);
-  const rng = makeRng(hash('ground:' + L.id));
-  const blobs = Array.from({ length: 9 }, () => [rng.range(-1.5, 1.5), rng.range(-1, 1), rng.range(0.15, 0.4)]);
-  const c = new THREE.Color();
+  const seed = field.seed;
+  const base = C(L.ground), mossDeep = C('#66803f'), mossFresh = C('#a5b45c'), earth = C(mood.groundEdge || '#7a6a48').lerp(base, 0.35);
+  const path = C(wd.pathColour || '#c9a878'), pathDark = path.clone().multiplyScalar(0.82), mud = C('#6c6345'), bed = C('#4e5a45'), pit = C('#4a3a28');
+  // trodden paths run on out past their exits
+  const paths = (L.paths || []).map((p) => {
+    const [a, b] = p, dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz) || 1;
+    return [[a[0] + (dx / l) * 1.4, a[1] + (dz / l) * 1.4], ...p];
+  });
+  const pits = (L.walls || []).filter((w) => w.kind === 'pit');
+  const c = new THREE.Color(), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
-    const ex = Math.max(0, Math.abs(x) - HW), ez = Math.max(0, Math.abs(z) - HD), out = Math.hypot(ex, ez);
-    // a pillowy rounded edge: the slab falls away just past the stage
-    let y = -Math.min(0.12, (out / 0.15) ** 2 * 0.06);
-    y += 0.004 * Math.sin(x * 7.1 + z * 3.3) * Math.cos(z * 5.7 - x * 2.1);
+    const y = field.h(x, z);
     pos.setY(i, y);
+    const ex = Math.max(0, Math.abs(x) - HW), ez = Math.max(0, Math.abs(z) - HD), out = Math.hypot(ex, ez);
+    const edge = Math.max(smooth(0.55, 0.05, Math.min(HW - Math.abs(x), HD - Math.abs(z))), out > 0 ? 1 : 0);
     c.copy(base);
-    let m = 0; for (const [bx, bz, r] of blobs) m = Math.max(m, 1 - Math.hypot(x - bx, z - bz) / r);
-    c.lerp(moss, Math.max(0, m) * 0.7);
-    let pd = Infinity; for (const p of L.paths) pd = Math.min(pd, distToPath(x, z, p));
-    if (pd < 0.2) c.lerp(path, Math.min(1, (0.2 - pd) / 0.08) * 0.85);
-    if (L.water.some((w) => inPoly(x, z, w.poly) && !(w.hole && inPoly(x, z, w.hole)))) c.lerp(dark, 0.6);
-    for (const w of L.walls) if (w.kind === 'pit' && inPoly(x, z, w.poly)) c.lerp(new THREE.Color('#4a3a28'), 0.8);
-    if (out > 0) c.lerp(low, Math.min(1, out / 0.12));
-    col.set([c.r, c.g, c.b], i * 3);
+    // colour drifts in the clay: lighter and darker, warmer and greener
+    const n1 = fbm(x * 2.2, z * 2.2, seed + 7), n2 = noise2(x * 11, z * 11, seed + 9);
+    c.offsetHSL((n1 - 0.5) * 0.05, (n1 - 0.5) * 0.12, (n1 - 0.5) * 0.14 + (n2 - 0.5) * 0.04);
+    // bare earth here and there
+    const e1 = fbm(x * 1.7 + 9, z * 1.7, seed + 13);
+    c.lerp(earth, smooth(0.6, 0.74, e1) * 0.45 * (1 - edge * 0.6));
+    // moss patches, thicker at the edges and corners
+    const m1 = fbm(x * 1.9, z * 1.9, seed + 11), m2 = fbm(x * 3.4, z * 3.4, seed + 21);
+    c.lerp(mossDeep, smooth(0.48 - edge * 0.12, 0.6 - edge * 0.1, m1) * (0.55 + edge * 0.35));
+    c.lerp(mossFresh, smooth(0.55, 0.66, m2) * 0.6);
+    // the trodden paths: soft edges, a darker trodden rim, a speckle of grit
+    let pd = Infinity; for (const p of paths) pd = Math.min(pd, distToSegs(x, z, p, false));
+    if (pd < 0.24) {
+      const wob = (noise2(x * 7, z * 7, seed + 3) - 0.5) * 0.05;
+      const t = 1 - smooth(0.09, 0.18, pd + wob);
+      tmp.copy(path).offsetHSL(0, 0, (n2 - 0.5) * 0.08);
+      c.lerp(pathDark, smooth(0.19, 0.16, pd + wob) * (1 - t) * 0.2);
+      c.lerp(tmp, t * 0.9);
+    }
+    // water: muddy banks, a dark bed
+    if (field.waters.length) {
+      const d = field.sdWater(x, z);
+      if (d < 0.08) { c.lerp(mud, smooth(0.08, 0.0, d) * 0.6); c.lerp(bed, smooth(0.0, -0.1, d) * 0.8); }
+    }
+    for (const w of pits) { const d = sdPoly(x, z, w.poly); if (d < 0.05) c.lerp(pit, smooth(0.05, -0.08, d) * 0.85); }
+    // the far bank a little darker; hollows darker, mounds lighter
+    if (z < -HD) c.multiplyScalar(1 - 0.12 * smooth(-HD, -HD - 0.35, z));
+    c.multiplyScalar(Math.max(0.78, Math.min(1.12, 1 + y * 1.6)));
+    // the front: mossier, as it rolls softly down out of the frame
+    if (z > HD) c.lerp(mossDeep, smooth(HD, HD + 0.5, z) * 0.3);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geom.computeVertexNormals();
-  const top = new THREE.Mesh(geom, clay(0xffffff, { boil: 0, vertexColors: true, scale: 6, prints: 0.4 }));
-  top.receiveShadow = true;
-  // the apron: the Forest floor carries on all round, lower and darker, out of focus
-  const ax = 96, az = 60, AW = 9, AD = 6;
-  const outPaths = DIRS.filter((d) => L.edges[d].kind === 'path' || L.edges[d].kind === 'crossing');
-  const ag = new THREE.PlaneGeometry(AW, AD, ax, az).rotateX(-Math.PI / 2);
-  const ap = ag.attributes.position, acol = new Float32Array(ap.count * 3);
-  for (let i = 0; i < ap.count; i++) {
-    const x = ap.getX(i), z = ap.getZ(i) + 0.4;
-    ap.setZ(i, z);
-    const inside = Math.abs(x) < W / 2 - 0.05 && Math.abs(z) < D / 2 - 0.05;
-    ap.setY(i, inside ? -0.2 : -0.125 + 0.012 * Math.sin(x * 3.1) * Math.cos(z * 2.3) + Math.max(0, -z - 1.5) * 0.08);
-    c.copy(low).lerp(moss, 0.15 + 0.15 * Math.sin(x * 1.7 + z * 2.9));
-    for (const d of outPaths) {
-      const [vx, vz] = STAGE_VEC[d], ox = vx * (W / 2), oz = vz * (D / 2);
-      const along = (x - ox) * vx + (z - oz) * vz, across = Math.abs((x - ox) * vz - (z - oz) * vx);
-      if (along > -0.2 && across < 0.17) c.lerp(path, 0.55 * Math.min(1, (0.17 - across) / 0.07) * Math.max(0, 1 - along / 2.5));
-    }
-    acol.set([c.r, c.g, c.b], i * 3);
+  // soft thumbed lumps in the shading (the walking surface itself stays nearly flat)
+  const nr = geom.attributes.normal;
+  for (let i = 0; i < nr.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), e = 0.02;
+    const gx = fbm((x + e) * 4.2, z * 4.2, seed + 51) - fbm((x - e) * 4.2, z * 4.2, seed + 51);
+    const gz = fbm(x * 4.2, (z + e) * 4.2, seed + 51) - fbm(x * 4.2, (z - e) * 4.2, seed + 51);
+    const k = 1.6;
+    const nx = nr.getX(i) - gx * k, ny = nr.getY(i), nz = nr.getZ(i) - gz * k, l = Math.hypot(nx, ny, nz);
+    nr.setXYZ(i, nx / l, ny / l, nz / l);
   }
-  ag.setAttribute('color', new THREE.BufferAttribute(acol, 3));
-  ag.computeVertexNormals();
-  const apron = new THREE.Mesh(ag, clay(0xffffff, { boil: 0, vertexColors: true, scale: 6, prints: 0 }));
-  apron.receiveShadow = true;
-  const g = new THREE.Group(); g.add(top, apron); g.name = 'ground';
-  return g;
+  const mesh = new THREE.Mesh(geom, clay(0xffffff, { boil: 0, vertexColors: true, scale: 6, prints: 0.45, tint: 0.7 }));
+  mesh.receiveShadow = true;
+  mesh.name = 'ground';
+  return mesh;
 }
 
-// Build the stage for a layout. opts: { world, known(placeId), mood, phone, tint }
+// ------------------------------------------------------------------ water
+function waterMesh(w, field) {
+  const step = 0.04, poly = w.poly;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  x0 = Math.max(EXTENT.x0, x0 - 0.08); x1 = Math.min(EXTENT.x1, x1 + 0.08); z0 = Math.max(EXTENT.z0, z0 - 0.08); z1 = Math.min(EXTENT.z1, z1 + 0.08);
+  const nx = Math.max(2, Math.ceil((x1 - x0) / step)), nz = Math.max(2, Math.ceil((z1 - z0) / step));
+  const sd = (x, z) => { let s = sdPoly(x, z, poly); if (w.hole) s = Math.max(s, -sdPoly(x, z, w.hole)); return s; };
+  const [fx, fz] = w.flow; const fl = Math.hypot(fx, fz) || 1, ux = fx / fl, uz = fz / fl;
+  const deep = C('#557f7e'), shallow = C('#86a99a'), foam = C('#b9cbbd');
+  const P = [], N = [], U = [], Cc = [], idx = [];
+  const vid = new Map();
+  const vert = (i, j) => {
+    const k = i * 10000 + j; if (vid.has(k)) return vid.get(k);
+    const x = x0 + (i / nx) * (x1 - x0), z = z0 + (j / nz) * (z1 - z0);
+    const s = sd(x, z);
+    const y = WATER_Y + (fbm(x * 6, z * 6, field.seed + 31) - 0.5) * 0.004;
+    P.push(x, y, z); N.push(0, 1, 0);
+    U.push((x * ux + z * uz) / 0.42, (-x * uz + z * ux) / 0.42);
+    const c = shallow.clone().lerp(deep, smooth(-0.02, -0.22, s)).lerp(foam, smooth(-0.03, 0.03, s) * 0.5);
+    Cc.push(c.r / RIPPLE_BASE, c.g / RIPPLE_BASE, c.b / RIPPLE_BASE);
+    vid.set(k, P.length / 3 - 1); return P.length / 3 - 1;
+  };
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const cx = x0 + ((i + 0.5) / nx) * (x1 - x0), cz = z0 + ((j + 0.5) / nz) * (z1 - z0);
+    if (sd(cx, cz) > 0.06) continue;
+    const a = vert(i, j), b = vert(i + 1, j), c = vert(i + 1, j + 1), d = vert(i, j + 1);
+    idx.push(a, d, b, b, d, c);
+  }
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geom.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geom.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geom.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
+  geom.setIndex(idx);
+  geom.computeVertexNormals();
+  const tex = rippleTexture().clone(); tex.needsUpdate = true;
+  const m = clay(0xffffff, { boil: 0, shine: 0.95, prints: 0.05, scale: 6, vertexColors: true, tint: 0.4 });
+  m.map = tex; m.needsUpdate = true;
+  const mesh = new THREE.Mesh(geom, m); mesh.receiveShadow = true; mesh.name = 'water';
+  return { mesh, tex, speed: Math.min(0.12, fl) };
+}
+
+// ------------------------------------------------------------------ build
+// Build the stage for a layout. opts: { world, known(placeId), phone, coverBudget }
 export async function buildStage(L, opts) {
-  const W = opts.world, wd = W.data.woods;
+  const W = opts.world, wd = W.data.woods, models = W.data.models.models;
   const mood = wd.moods[L.mood] || wd.moods.beech;
   const root = new THREE.Group(); root.name = 'stage:' + L.id;
   const out = { root, layout: L, markers: {}, glints: {}, water: [], pieces: [], signposts: [], spots: {} };
-  root.add(groundSlab(L, wd.pathColour, mood.groundEdge || '#7a6a48'));
+  const field = groundField(L);
+  out.field = field;
+  root.add(groundMesh(L, field, wd, mood));
 
-  // water
-  for (const w of L.water) {
-    const geom = new THREE.ShapeGeometry(shapeFrom(w.poly, w.hole), 6).rotateX(-Math.PI / 2);
-    const tex = rippleTexture().clone(); tex.needsUpdate = true; tex.repeat.set(2.5, 2.5);
-    const m = clay(0x7f9ea4, { boil: 0, shine: 0.9, prints: 0.1, scale: 6 });
-    m.map = tex; m.needsUpdate = true;
-    const mesh = new THREE.Mesh(geom, m); mesh.position.y = 0.012; mesh.receiveShadow = true;
-    root.add(mesh);
-    out.water.push({ tex, flow: w.flow || [0.03, 0] });
-  }
-  // visible walls: banks, rocks and logs as raised clay; pits as a dark hollow with sticks over
+  for (const w of field.waters) { const wm = waterMesh(w, field); root.add(wm.mesh); out.water.push(wm); }
+  // visible walls: banks as raised clay
   for (const w of L.walls) {
     if (w.invisible || ['band', 'water', 'crossing', 'spinney', 'pit'].includes(w.kind)) continue;
     const colour = { bank: '#b09468', rock: '#9a9890', log: '#7a5a40' }[w.kind] || '#9a8a6a';
@@ -163,23 +215,28 @@ export async function buildStage(L, opts) {
   // set pieces and dressing
   const jobs = L.pieces.map(async (pc) => {
     const o = await instance(pc.model, { scale: pc.scale });
-    o.position.set(pc.at[0], pc.y ?? 0, pc.at[1]);
+    o.position.set(pc.at[0], pc.y ?? Math.max(0, field.h(pc.at[0], pc.at[1])) * (Math.abs(pc.at[0]) > HW || Math.abs(pc.at[1]) > HD ? 1 : 0), pc.at[1]);
     o.rotation.y = (pc.rot * Math.PI) / 180;
     if (pc.tilt) o.rotation.z = (pc.tilt * Math.PI) / 180;
     const info = modelInfo(pc.model) || {};
     if (pc.sign && info.signFace) o.add(signPlane(pc.sign, info.signFace, { bg: o.userData.standIn || pc.model === 'notice' ? '#ece2c8' : null }));
-    const casts = info.kind === 'puppet' || info.kind === 'house' || (info.kind === 'tree' && !pc.dressing) || (info.kind === 'tree' && !opts.phone);
+    const casts = info.kind === 'puppet' || info.kind === 'house' || info.kind === 'tree' || (info.kind === 'set' && (info.height ?? 0) > 0.15);
     o.traverse((m) => { if (m.isMesh && m.name !== 'sign') m.castShadow = casts; });
     o.userData.piece = pc;
     out.pieces.push(o);
     root.add(o);
   });
-  // ground cover, instanced
-  if (L.cover?.length) {
-    const byKind = {};
-    for (const c of L.cover) (byKind[c.model] ||= []).push(c);
-    for (const [k, list] of Object.entries(byKind)) jobs.push(instanced(k, list).then((g) => root.add(g)));
-  }
+  // ground cover massed at the edges and corners, on the lip and at the sides; reeds at the water
+  // the ground cover gets what the screen's triangle budget leaves after the pieces and four puppets
+  const pieceTris = L.pieces.reduce((t, p) => t + (models[p.model]?.triangles || 2000), 0);
+  const coverBudget = opts.coverBudget ?? Math.max(50000, Math.min(125000, 300000 - 4 * 28000 - 32000 - pieceTris));
+  out.pieceTris = pieceTris;
+  const cover = coverPlan(L, mood, models, field, { budget: coverBudget, max: L.kind === 'woods' ? 200 : 190, kinds: L.coverKinds || null });
+  out.cover = cover;
+  const reeds = reedPlan(L, models, field);
+  const byKind = {};
+  for (const c of [...cover.list, ...reeds]) (byKind[c.model] ||= []).push({ ...c, y: field.h(c.at[0], c.at[1]) - 0.004 });
+  for (const [k, list] of Object.entries(byKind)) jobs.push(instanced(k, list).then((g) => { g.name = 'cover:' + k; root.add(g); }));
   // signposts, for path edges (shown once the place is known)
   for (const s of L.signs) {
     jobs.push(instance('signpost').then((o) => {
@@ -206,37 +263,43 @@ export async function buildStage(L, opts) {
     const holder = new THREE.Group(); holder.add(arrow); holder.position.y = 0.075;
     holder.rotation.y = Math.atan2(-vz, vx);
     g.add(holder);
-    g.castShadow = true;
     out.markers[d] = g; root.add(g);
     const e = L.edges[d];
     if (e.kind === 'crossing') { const gl = makeGlint(0.09); gl.position.set(L.markers[d][0] + vx * 0.06, 0.12, L.markers[d][1] + vz * 0.06); gl.visible = false; out.glints[d] = gl; root.add(gl); }
   }
-  // far bank, far trees and the backdrop card
-  const bank = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 3.6, 6, 16).rotateZ(Math.PI / 2), clay(new THREE.Color(L.ground).multiplyScalar(0.85), { boil: 0, scale: 6 }));
-  bank.scale.set(1, 0.6, 1); bank.position.set(0, 0.06, -HD - 0.32); bank.receiveShadow = true;
-  root.add(bank);
+  // far trees along the top of the far bank, a few trees at the sides beyond the stage
   const rng = makeRng(hash('far:' + L.id));
-  const kinds = { pine: 'far-pine', heath: 'far-pine', birch: 'far-birch', stream: 'far-birch' }[L.mood] || 'far-beech';
-  const fars = []; for (let x = -2.1; x <= 2.1; x += rng.range(0.22, 0.36)) fars.push({ at: [x, -HD - 0.38 - rng.range(0, 0.12)], y: 0.13, rot: rng.int(360), scale: rng.range(0.5, 0.75) });
-  jobs.push(instanced(rng.chance(0.3) ? 'far-beech' : kinds, fars).then((g) => root.add(g)));
-  const flank = { trees: [], under: [] };
-  for (const side of [-1, 1]) {
-    for (let z = -1.2; z <= 1.6; z += rng.range(0.45, 0.7)) flank.trees.push({ at: [side * rng.range(2.0, 2.6), z], y: -0.12, rot: rng.int(360), scale: rng.range(0.8, 1.1) });
-    for (let z = -1.1; z <= 1.8; z += rng.range(0.18, 0.3)) flank.under.push({ at: [side * rng.range(1.72, 1.95), z], y: -0.12, rot: rng.int(360), scale: rng.range(0.9, 1.4) });
+  if (!field.view) {
+    const kinds = { pine: 'far-pine', heath: 'far-pine', birch: 'far-birch', stream: 'far-birch', misty: 'far-birch' }[L.mood] || 'far-beech';
+    const fars = [];
+    for (let x = -2.4; x <= 2.4; x += rng.range(0.2, 0.32)) {
+      const z = -HD - 0.4 - rng.range(0, 0.16);
+      if (field.sdWater(x, z) < 0.12) continue;
+      fars.push({ at: [x, z], y: field.h(x, z) - 0.02, rot: rng.int(360), scale: rng.range(0.55, 0.8) });
+    }
+    jobs.push(instanced(rng.chance(0.25) ? 'far-beech' : kinds, fars).then((g) => { g.name = 'far-trees'; root.add(g); }));
   }
-  jobs.push(instanced(mood.trees?.[0] || 'beech-tree', flank.trees).then((g) => root.add(g)));
-  jobs.push(instanced((mood.undergrowth || ['fern']).find((u) => u !== 'log') || 'fern', flank.under).then((g) => root.add(g)));
+  const flank = [];
+  const treeKind = resolveModel((mood.trees || ['beech-tree'])[0], [hash(L.id) % 7, 0]);
+  if (!field.view) for (const side of [-1, 1]) {
+    for (let z = -1.25; z <= 0.2; z += rng.range(0.5, 0.75)) {
+      const x = side * rng.range(1.95, 2.35);
+      if (field.sdWater(x, z) < 0.2) continue;
+      flank.push({ at: [x, z], y: field.h(x, z) - 0.01, rot: rng.int(360), scale: rng.range(0.85, 1.1) });
+    }
+  }
+  if (flank.length) jobs.push(instanced(treeKind, flank).then((g) => { g.name = 'flank-trees'; root.add(g); }));
   const bd = (W.place[L.id]?.backdrop) || mood.backdrop || L.mood;
   const tex = backdropTexture(bd);
-  const cardH = 1.333, cardW = 6.8;
+  const cardH = 1.5, cardW = 7.4;
   const card = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false }));
   card.material.map = tex; tex.repeat.set(cardW / (cardH * 2.667), 1);
-  card.position.set(0, -0.2 + cardH / 2, -2.2);
+  card.position.set(0, (field.view ? -0.45 : -0.2) + cardH / 2, -2.3);
   root.add(card);
   out.card = card;
   await Promise.all(jobs);
   out.setTint = (c) => card.material.color.set(c);
-  // Water ripples scroll on twos (called on each new stop-motion frame).
-  out.tick = (frame) => { for (const w of out.water) { w.tex.offset.x -= w.flow[0] / 12 * 2.5; w.tex.offset.y += w.flow[1] / 12 * 2.5; } };
+  // Water ripples move on twos (called on each new stop-motion frame), along the flow.
+  out.tick = () => { for (const w of out.water) w.tex.offset.x -= (w.speed / 12) / 0.42; };
   return out;
 }

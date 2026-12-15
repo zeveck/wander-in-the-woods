@@ -949,7 +949,7 @@
    "bytes": 277512,
    "clips": [],
    "castsShadow": true,
-   "notes": "Spans along X (east-west); the stream runs N-S under it. Deck (walkable strip): x -0.69..0.69, z -0.16..0.16; top height profile [x,y] m: [[-0.69,0.026],[-0.6,0.068],[-0.5,0.109],[-0.45,0.12],[0.45,0.12],[0.5,0.11],[0.6,0.07],[0.69,0.026]] (flat 0.12 in the middle, ramps to the banks). Rails (walls, top at ~0.31 m): boxes {x:0,z:-0.2,w:1.18,d:0.08} and {x:0,z:0.2,w:1.18,d:0.08}; posts at (±0.45, ±0.2) r 0.04 inside those boxes. Upstream rail is -Z (north), downstream +Z (south). The ramp ends beyond |x|>0.59 have no rails. Posts go down to y=0 (stand in the water/bed)."
+   "notes": "Spans along X (east-west); the stream runs N-S under it. Deck (walkable strip): x -0.69..0.69, z -0.16..0.16; top height profile [x,y] m: [[-0.69,0.026],[-0.6,0.068],[-0.5,0.109],[-0.45,0.12],[0.45,0.12],[0.5,0.11],[0.6,0.07],[0.69,0.026]] (flat 0.12 in the middle, ramps to the banks). Rails (walls, top at ~0.31 m): boxes {x:0,z:-0.2,w:1.18,d:0.08} and {x:0,z:0.2,w:1.18,d:0.08}; posts at (\u00b10.45, \u00b10.2) r 0.04 inside those boxes. Upstream rail is -Z (north), downstream +Z (south). The ramp ends beyond |x|>0.59 have no rails. Posts go down to y=0 (stand in the water/bed)."
   },
   "washing-line": {
    "file": "washing-line.glb",
@@ -971,7 +971,7 @@
    "bytes": 212420,
    "clips": [],
    "castsShadow": true,
-   "notes": "Line along X between two forked poles at x ±0.39 m; rope at about 0.34 m (sags to 0.31 in the middle); vest, cloth and sock hang down to about 0.2 m. Kanga's 'tidy' idle reaches up to it. Collider is only the two pole feet really: circles r 0.05 at (±0.39, 0) would do."
+   "notes": "Line along X between two forked poles at x \u00b10.39 m; rope at about 0.34 m (sags to 0.31 in the middle); vest, cloth and sock hang down to about 0.2 m. Kanga's 'tidy' idle reaches up to it. Collider is only the two pole feet really: circles r 0.05 at (\u00b10.39, 0) would do."
   },
   "kanga-cupboard": {
    "file": "kanga-cupboard.glb",
@@ -1082,7 +1082,7 @@
    "bytes": 66632,
    "clips": [],
    "castsShadow": true,
-   "notes": "One section 0.66 m long along X (posts at ±0.26 m, rails overhang to ±0.33): lay sections every 0.6 m so the rails overlap, rotate for other edges. Rails on the +Z face."
+   "notes": "One section 0.66 m long along X (posts at \u00b10.26 m, rails overhang to \u00b10.33): lay sections every 0.6 m so the rails overlap, rotate for other edges. Rails on the +Z face."
   },
   "gate": {
    "file": "gate.glb",
@@ -1104,7 +1104,7 @@
    "bytes": 122516,
    "clips": [],
    "castsShadow": true,
-   "notes": "Two posts at x ±0.235 m; the gate leaf is its own node 'leaf' (pivot at the left post, x -0.2 m, local translation -0.85 in the model's units) so the game can swing it open by turning 'leaf' about y (about -1.4 rad opens it toward +Z). Gap when open about 0.4 m."
+   "notes": "Two posts at x \u00b10.235 m; the gate leaf is its own node 'leaf' (pivot at the left post, x -0.2 m, local translation -0.85 in the model's units) so the game can swing it open by turning 'leaf' about y (about -1.4 rad opens it toward +Z). Gap when open about 0.4 m."
   },
   "piglet-table": {
    "file": "piglet-table.glb",
@@ -1147,7 +1147,7 @@
    "bytes": 140112,
    "clips": [],
    "castsShadow": true,
-   "notes": "Root arch: opening runs front to back (along Z) under the root: about 0.11 m wide at the ground and 0.11 m high at x 0 — only a squeezing Piglet fits (play his 'squeeze' through it). Total 0.4 x 0.19 m, 0.18 m tall (the design's 0.1 m was too low for the opening; 0.18 keeps it low). Blocking: two boxes for the mounds {x:-0.13,z:0,w:0.14,d:0.18} and {x:0.13,z:0,w:0.14,d:0.18}; the middle strip |x|<0.055 is the squeeze way."
+   "notes": "Root arch: opening runs front to back (along Z) under the root: about 0.11 m wide at the ground and 0.11 m high at x 0 \u2014 only a squeezing Piglet fits (play his 'squeeze' through it). Total 0.4 x 0.19 m, 0.18 m tall (the design's 0.1 m was too low for the opening; 0.18 keeps it low). Blocking: two boxes for the mounds {x:-0.13,z:0,w:0.14,d:0.18} and {x:0.13,z:0,w:0.14,d:0.18}; the middle strip |x|<0.055 is the squeeze way."
   },
   "signpost": {
    "file": "signpost.glb",
@@ -1355,9 +1355,9 @@
    "file": "stick-heap.glb",
    "kind": "set",
    "height": 0.12,
-   "status": "standin",
-   "triangles": null,
-   "primitives": null,
+   "status": "arranged",
+   "triangles": 20160,
+   "primitives": 1,
    "still": true,
    "castsShadowPhone": false,
    "standIn": {
@@ -1368,15 +1368,16 @@
     "type": "circle",
     "r": 0.15
    },
-   "signFace": null
+   "signFace": null,
+   "notes": "arranged in code from stick (models.js ARRANGE), instanced"
   },
   "stick-pile": {
    "file": "stick-pile.glb",
    "kind": "set",
    "height": 0.08,
-   "status": "standin",
-   "triangles": null,
-   "primitives": null,
+   "status": "arranged",
+   "triangles": 11340,
+   "primitives": 1,
    "still": true,
    "castsShadowPhone": false,
    "standIn": {
@@ -1387,15 +1388,16 @@
     "type": "circle",
     "r": 0.08
    },
-   "signFace": null
+   "signFace": null,
+   "notes": "arranged in code from stick (models.js ARRANGE), instanced"
   },
   "stick-house": {
    "file": "stick-house.glb",
    "kind": "set",
    "height": 0.3,
-   "status": "standin",
-   "triangles": null,
-   "primitives": null,
+   "status": "arranged",
+   "triangles": 32760,
+   "primitives": 1,
    "still": true,
    "castsShadowPhone": false,
    "standIn": {
@@ -1406,15 +1408,16 @@
     "type": "circle",
     "r": 0.22
    },
-   "signFace": null
+   "signFace": null,
+   "notes": "arranged in code from stick (models.js ARRANGE), instanced"
   },
   "veg-patch": {
    "file": "veg-patch.glb",
    "kind": "set",
    "height": 0.06,
-   "status": "standin",
-   "triangles": null,
-   "primitives": null,
+   "status": "arranged",
+   "triangles": 29640,
+   "primitives": 3,
    "still": true,
    "castsShadowPhone": false,
    "standIn": {
@@ -1425,7 +1428,8 @@
     "type": "circle",
     "r": 0.18
    },
-   "signFace": null
+   "signFace": null,
+   "notes": "arranged in code from carrot (models.js ARRANGE), instanced"
   },
   "oak": {
    "file": "oak.glb",
@@ -1477,7 +1481,7 @@
    "file": "pine.glb",
    "kind": "tree",
    "height": 1.25,
-   "status": "standin",
+   "status": "alias",
    "triangles": null,
    "primitives": null,
    "still": true,
@@ -1490,7 +1494,12 @@
    "collider": {
     "type": "circle",
     "r": 0.07
-   }
+   },
+   "alias": [
+    "pine-a",
+    "pine-b"
+   ],
+   "notes": "one of pine-a / pine-b, chosen by where it stands (layout.js ALIASES)"
   },
   "larch": {
    "file": "larch.glb",

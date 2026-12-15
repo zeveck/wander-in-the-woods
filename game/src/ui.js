@@ -80,23 +80,33 @@ export function showBubble(b) {
 }
 export function hideBubble() { bub = null; el.bubble.hidden = true; }
 export const bubbleOpen = () => !!bub;
+// Where the bubble goes: above the speaker's head if it can, else beside them, never over the speaker, the other
+// friends or the thing being talked about (bub.avoid() gives their screen boxes). Its tail points at the speaker.
+const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
 export function placeBubble() {
   if (!bub) return;
   const p = bub.at?.();
-  const r = el.bubble.getBoundingClientRect();
-  let x = p ? p[0] : innerWidth / 2, y = p ? p[1] - 8 : innerHeight * 0.3;
-  const top = innerHeight < 500 ? 8 : 70;
-  // no room above the speaker (a short phone screen): beside them instead, without the tail
-  const side = !!p && y - r.height < top;
-  el.bubble.classList.toggle('side', side);
-  if (side) {
-    const right = p[0] + 40 + r.width < innerWidth - 8;
-    x = right ? p[0] + 40 + r.width / 2 : p[0] - 40 - r.width / 2;
-    y = Math.max(r.height + top, p[1] + r.height / 2 + 20);
+  const w = el.bubble.offsetWidth, h = el.bubble.offsetHeight;
+  const top = innerHeight < 500 ? 6 : 64, bottom = innerHeight - (el.touch.hidden ? 44 : 104), left = 8, right = innerWidth - 8;
+  const avoid = (bub.avoid?.() || []).filter(Boolean);
+  const cands = p
+    ? [[p[0] - w / 2, p[1] - 14 - h, 'up', 0], [p[0] - w + 34, p[1] - 14 - h, 'up', 8], [p[0] - 34, p[1] - 14 - h, 'up', 8],
+      [p[0] + 30, p[1] - h * 0.35, 'side', 30], [p[0] - 30 - w, p[1] - h * 0.35, 'side', 30],
+      [p[0] - w / 2, p[1] - 70 - h, 'up', 40], [p[0] + 30, p[1] + 10, 'side', 60], [p[0] - 30 - w, p[1] + 10, 'side', 60]]
+    : [[innerWidth / 2 - w / 2, innerHeight * 0.28 - h, 'up', 0]];
+  let best = null;
+  for (const [x0, y0, kind, pref] of cands) {
+    const x = Math.max(left, Math.min(right - w, x0)), y = Math.max(top, Math.min(bottom - h, y0));
+    const box = { x0: x, y0: y, x1: x + w, y1: y + h };
+    let cost = pref + Math.hypot(x - x0, y - y0) * 0.6;
+    for (const a of avoid) cost += overlap(box, a) * (a.weight ?? 1) * 0.05;
+    // a tail must reach down to the head: an "up" bubble pushed below the head is no good
+    if (p && kind === 'up' && y + h > p[1] - 4) cost += 400;
+    if (!best || cost < best.cost) best = { x, y, kind, cost };
   }
-  x = Math.max(r.width / 2 + 8, Math.min(innerWidth - r.width / 2 - 8, x));
-  y = Math.max(r.height + top, Math.min(innerHeight - 10, y));
-  el.bubble.style.left = x + 'px'; el.bubble.style.top = y + 'px';
+  el.bubble.classList.toggle('side', best.kind !== 'up' || !p);
+  if (p) el.bubble.style.setProperty('--tx', Math.max(18, Math.min(w - 18, p[0] - best.x)) + 'px');
+  el.bubble.style.left = best.x + 'px'; el.bubble.style.top = best.y + 'px';
 }
 
 export function showExitLabel(text, sx, sy) {

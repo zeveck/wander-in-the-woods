@@ -70,41 +70,72 @@ function scatterOnce(W, b, attempt, sparse = false) {
     for (let i = 0; i < tries; i++) { const [x, z] = zoneFn(); if (clearOf(x, z, r) && !nearExit(x, z, r)) { placed.push([x, z, r]); return [x, z]; } }
     return null;
   };
-  // A stream-side mood has a brook across one side of the back.
-  if (M.stream && rng.chance(0.6)) {
-    const x0 = rng.range(-1.1, 0.4);
-    const poly = [[x0, -0.62], [x0 + 0.7, -0.66], [x0 + 0.75, -0.45], [x0 + 0.05, -0.42]];
-    L.water.push({ poly, flow: [0.05, 0] });
-    placed.push([x0 + 0.37, -0.54, 0.4]);
+  const density = M.scatter || {};
+  // A stream-side mood has a brook in a back corner: in from the north edge, out through the east or west.
+  if (M.stream && rng.chance(0.7)) {
+    const side = rng.pick([-1, 1]), xIn = side * rng.range(0.55, 0.95), zOut = rng.range(-0.78, -0.5);
+    const pts = [];
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8, a = t * Math.PI / 2;
+      pts.push([xIn + side * (1.55 - Math.abs(xIn)) * Math.sin(a), -1.0 + (zOut + 1.0) * (1 - Math.cos(a))]);
+    }
+    const w = 0.12, left = [], right = [];
+    for (let i = 0; i < pts.length; i++) {
+      const [x0, z0] = pts[Math.max(0, i - 1)], [x1, z1] = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1;
+      left.push([pts[i][0] - (dz / l) * w, pts[i][1] + (dx / l) * w]); right.push([pts[i][0] + (dz / l) * w, pts[i][1] - (dx / l) * w]);
+    }
+    const poly = [...left, ...right.reverse()].map(([x, z]) => [Math.max(-1.5, Math.min(1.5, x)), Math.max(-1, Math.min(1, z))]);
+    L.water.push({ poly, flow: [side * 0.05, 0.03] });
+    for (const p of pts) placed.push([p[0], p[1], 0.17]);
   }
-  // Trees: up to 8, up to 3 kinds, at the back and the sides.
-  const treeKinds = M.trees.slice(0, wd.caps.treeKinds);
-  const nTrees = sparse ? 3 : 5 + rng.int(wd.caps.trees - 4);
+  // Trees: up to 8 in up to 3 kinds (one main kind), at the back and the sides so their trunks show, a few just
+  // beyond the stage's edge; never in the walking middle or an exit.
+  const kinds = M.trees.slice(0, wd.caps.treeKinds);
+  const main = kinds[0];
+  const [t0, t1] = density.trees || [4, 7];
+  const nTrees = sparse ? 3 : Math.min(wd.caps.trees, t0 + rng.int(t1 - t0 + 1));
+  const treeZone = () => {
+    const r = rng();
+    if (r < 0.45) return [rng.range(-1.6, 1.6), rng.range(-1.08, -0.55)];           // the back
+    if (r < 0.85) return [rng.pick([-1, 1]) * rng.range(1.05, 1.62), rng.range(-0.9, 0.42)];   // the sides
+    return [rng.pick([-1, 1]) * rng.range(1.5, 1.75), rng.range(-1.1, 0.1)];          // just outside
+  };
   for (let i = 0; i < nTrees; i++) {
-    const at = tryPlace(() => (rng.chance(0.55) ? [rng.range(-1.35, 1.35), rng.range(-0.95, -0.5)] : [rng.pick([-1, 1]) * rng.range(1.0, 1.4), rng.range(-0.8, 0.4)]), 0.3);
-    if (at) L.pieces.push(pieceFrom(models, { model: rng.pick(treeKinds), at, rot: rng.int(360), scale: rng.range(0.85, 1.15) }));
+    const at = tryPlace(treeZone, 0.24);
+    if (at) L.pieces.push(pieceFrom(models, { model: rng.chance(0.6) ? main : rng.pick(kinds), at, rot: rng.int(360), scale: rng.range(0.85, 1.15) }));
   }
-  // Undergrowth: up to 24 in up to 3 kinds, out of the middle; only low things near the front.
-  const nUnder = sparse ? 4 : 8 + rng.int(9);
-  for (let i = 0; i < nUnder; i++) {
-    const at = tryPlace(() => { let x, z; do { x = rng.range(-1.35, 1.35); z = rng.range(-0.85, 0.85); } while (central(x, z)); return [x, z]; }, 0.14);
-    if (!at) continue;
-    let kinds = M.undergrowth;
-    if (at[1] > 0.55) kinds = kinds.filter((k) => (models[k]?.height ?? 0.2) <= 0.15).concat(['fern']);
-    L.pieces.push(pieceFrom(models, { model: rng.pick(kinds), at, rot: rng.int(360), scale: rng.range(0.8, 1.2) }));
+  // Undergrowth: up to 24 in up to 3 kinds, in clumps at the edges and corners and at the feet of trees; only
+  // low things near the front.
+  const under = M.undergrowth.slice(0, wd.caps.undergrowthKinds);
+  const [u0, u1] = density.under || [9, 16];
+  const nUnder = sparse ? 4 : Math.min(wd.caps.undergrowth, u0 + rng.int(u1 - u0 + 1));
+  const edgeZone = () => {
+    for (let k = 0; k < 20; k++) {
+      const x = rng.range(-1.42, 1.42), z = rng.range(-0.92, 0.9);
+      if (!central(x * 0.92, z * 0.92)) return [x, z];
+    }
+    return [rng.pick([-1.3, 1.3]), rng.range(-0.8, 0.8)];
+  };
+  let made = 0;
+  const most = { log: 2, stump: 2, 'big-stone': 3, gorse: 4, 'moss-stone': 4 }, count = {};
+  for (let c = 0; c < 14 && made < nUnder; c++) {
+    const centre = tryPlace(edgeZone, 0.1);
+    if (!centre) continue;
+    placed.pop();
+    const kind = rng.pick(under), n = 1 + rng.int(4);
+    for (let k = 0; k < n && made < nUnder; k++) {
+      const at = tryPlace(() => [centre[0] + rng.range(-0.2, 0.2), centre[1] + rng.range(-0.16, 0.16)], 0.08, 6);
+      if (!at || central(at[0], at[1]) || Math.abs(at[0]) > 1.48 || Math.abs(at[1]) > 0.97) continue;
+      let model = rng.chance(0.75) ? kind : rng.pick(under);
+      if (at[1] > 0.5 && (models[model]?.height ?? 0.2) > 0.15) model = under.find((u) => (models[u]?.height ?? 0.2) <= 0.15) || 'fern';
+      if ((count[model] || 0) >= (most[model] ?? 99)) model = under.find((u) => (count[u] || 0) < (most[u] ?? 99)) || 'fern';
+      count[model] = (count[model] || 0) + 1;
+      L.pieces.push(pieceFrom(models, { model, at, rot: rng.int(360), scale: rng.range(0.8, 1.15) }));
+      made++;
+    }
   }
-  // Ground cover: 150 to 200 tufts, no colliders, out of the exits and the middle path.
-  const [gc0, gc1] = wd.caps.groundCover;
-  const nCover = sparse ? 80 : gc0 + rng.int(gc1 - gc0 + 1);
-  L.cover = [];
-  for (let i = 0; i < nCover; i++) {
-    let x, z, k = 0;
-    do { x = rng.range(-1.45, 1.45); z = rng.range(-0.95, 0.95); k++; } while ((central(x * 1.15, z * 1.1) || nearExit(x, z, -0.1)) && k < 20);
-    const model = rng.pick(M.groundCover), h = models[model]?.height ?? 0.08;
-    // ground cover stays low: taller kinds (rushes) are kept short and few
-    if (h > 0.15 && rng.chance(0.7)) continue;
-    L.cover.push({ model, at: [x, z], rot: rng.int(360), scale: rng.range(0.6, 1.3) * Math.min(1, 0.12 / h) });
-  }
+  L.coverKinds = M.groundCover.filter((k) => models[k]?.kind === 'ground-cover' || k === 'daisies').slice(0, wd.caps.groundCoverKinds);
   // The knack spot, in the open part of the screen.
   if (b.spot) {
     const at = tryPlace(() => [rng.range(-0.9, 0.9), rng.range(-0.45, 0.35)], 0.22) || [0.6, -0.3];

@@ -256,11 +256,40 @@ function nextLine() {
   const who = l.who;
   const name = FR[who]?.name || W.npcs[who]?.name || '';
   const speaker = () => {
-    if (who === G.friend || who === 'roo') { const w = who === 'roo' && G.roo ? G.roo : G.player; return { pos: w.pos, h: w.def.height + w.y }; }
-    const n = G.npcs.find((x) => x.id === who); return n ? { pos: n.pos, h: n.height } : null;
+    if (who === G.friend || who === 'roo') { const w = who === 'roo' && G.roo ? G.roo : G.player; return { pos: w.pos, h: w.def.height, y: w.puppet.holder.position.y }; }
+    const n = G.npcs.find((x) => x.id === who); return n ? { pos: n.pos, h: n.height, y: n.puppet.holder.position.y } : null;
   };
   G.bubbleFrom = { pos: [...(G.ctrl === 'roo' ? G.roo.pos : G.player.pos)], t: 0, thought: !!l.thought };
-  UI.showBubble({ who: l.thought ? '' : name, text: l.text, more: G.lines.length > 0, thought: l.thought, at: () => { const s = speaker(); return s ? toScreen([s.pos[0], s.h + 0.05, s.pos[1]]) : null; } });
+  UI.showBubble({ who: l.thought ? '' : name, text: l.text, more: G.lines.length > 0, thought: l.thought,
+    at: () => { const s = speaker(); return s ? toScreen([s.pos[0], s.y + s.h + 0.03, s.pos[1]]) : null; },
+    avoid: () => bubbleAvoid(speaker()) });
+}
+// Screen boxes the bubble must keep off: every friend on the screen, the finds, and the set piece next to the
+// speaker (the bridge they lean on, the door they stand at).
+function screenBox(pos, y0, h, wide = 0.55) {
+  const a = toScreen([pos[0], y0, pos[1]]), b = toScreen([pos[0], y0 + h, pos[1]]), r = Math.abs(a[1] - b[1]) * wide * 0.5 + 6;
+  return { x0: Math.min(a[0], b[0]) - r, x1: Math.max(a[0], b[0]) + r, y0: Math.min(a[1], b[1]) - 6, y1: Math.max(a[1], b[1]) + 4 };
+}
+const pieceBox = new THREE.Box3(), pieceV = new THREE.Vector3();
+function bubbleAvoid(sp) {
+  const out = [];
+  for (const w of [G.player, G.roo]) if (w && w.puppet.holder.parent) out.push({ ...screenBox(w.pos, w.puppet.holder.position.y, w.def.height, w.def.height < 0.3 ? 1 : 0.6), weight: 3 });
+  for (const n of G.npcs) out.push({ ...screenBox(n.pos, n.puppet.holder.position.y, n.height, 0.6), weight: 3 });
+  for (const f of G.finds) if (f.obj.visible) out.push(screenBox(f.at, f.y || 0, 0.12, 1.2));
+  if (sp && G.stage) {
+    for (const o of G.stage.pieces) {
+      const pc = o.userData.piece; if (!pc || pc.dressing || pc.kind === 'tree') continue;
+      if (Math.hypot(pc.at[0] - sp.pos[0], pc.at[1] - sp.pos[1]) > 0.55) continue;
+      pieceBox.setFromObject(o);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i < 8; i++) {
+        pieceV.set(i & 1 ? pieceBox.max.x : pieceBox.min.x, i & 2 ? Math.min(pieceBox.max.y, 0.6) : pieceBox.min.y, i & 4 ? pieceBox.max.z : pieceBox.min.z);
+        const s = toScreen([pieceV.x, pieceV.y, pieceV.z]); x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]);
+      }
+      if ((x1 - x0) * (y1 - y0) < innerWidth * innerHeight * 0.3) out.push({ x0, y0, x1, y1, weight: 1 });
+    }
+  }
+  return out;
 }
 const tmpV = new THREE.Vector3();
 function toScreen([x, y, z]) {
@@ -879,6 +908,7 @@ window.__game = {
     scene.traverse((o) => { if (o.isMesh && o.visible) { meshes++; const g = o.geometry; const n = (g.index ? g.index.count : g.attributes.position.count) / 3; tris += n * (o.isInstancedMesh ? o.count : 1); } });
     return { renderer: { calls: r.calls, triangles: r.triangles }, scene: { meshes, triangles: Math.round(tris) } };
   },
+  stageInfo: () => G.stage && { cover: G.stage.cover?.list.length, coverTris: G.stage.cover?.triangles, pieces: G.stage.pieces.length, water: G.stage.water.length },
   clearSave: () => { clearSave(); G.save = freshSave(); return true; },
   audioState: () => ({ context: 'none', musicMuted: G.save.settings.mute, sfxMuted: G.save.settings.mute }),
   visit: () => G.visit && { seed: G.visit.seed, woods: Object.keys(G.visit.woods).length, pathEdges: { ...G.visit.pathEdges } },

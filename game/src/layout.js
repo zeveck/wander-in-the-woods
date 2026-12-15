@@ -28,7 +28,15 @@ function onEdge(dir, along, inset) {
 }
 const edgeLen = (dir) => (dir === 'n' || dir === 's' ? HW : HD);
 
-export function pieceFrom(models, p, extra = {}) {
+// Models that stand for a family: 'pine' is one of the two pine sculpts, chosen by where it stands.
+export const ALIASES = { pine: ['pine-a', 'pine-b'] };
+export function resolveModel(id, at = [0, 0]) {
+  const a = ALIASES[id];
+  return a ? a[hash(`${id}:${at[0].toFixed(2)}:${at[1].toFixed(2)}`) % a.length] : id;
+}
+
+export function pieceFrom(models, p0, extra = {}) {
+  const p = ALIASES[p0.model] && models[resolveModel(p0.model, p0.at)] ? { ...p0, model: resolveModel(p0.model, p0.at) } : p0;
   const m = models[p.model] || {};
   const scale = p.scale ?? 1;
   return { model: p.model, at: p.at, rot: p.rot ?? 0, scale, sign: p.sign ?? null, role: p.role ?? null, tilt: p.tilt ?? 0,
@@ -36,7 +44,7 @@ export function pieceFrom(models, p, extra = {}) {
 }
 
 // Dressing for one edge, by what it is. Returns { pieces, water, walls, crossing }.
-export function edgeDressing(models, dir, e, rng, mood) {
+export function edgeDressing(models, dir, e, rng, mood, { woods = false } = {}) {
   const out = { pieces: [], water: [], walls: [] };
   const L = edgeLen(dir);
   const flowAlong = dir === 'n' || dir === 's' ? [0.05, 0] : [0, 0.05];
@@ -50,15 +58,14 @@ export function edgeDressing(models, dir, e, rng, mood) {
     const h = tall ? 0.3 : 0.1;
     out.walls.push({ kind: 'band', height: h, poly: rectPoly(edgeRect(dir, BAND, -Infinity, -EXIT_HALF)), invisible: true });
     out.walls.push({ kind: 'band', height: h, poly: rectPoly(edgeRect(dir, BAND, EXIT_HALF, Infinity)), invisible: true });
-    // Trees and bushes either side of the gap (low things on the south edge).
+    // Woods screens dress their open edges in their own scatter (woods.js), within the caps.
+    if (woods) return out;
+    // Path places: a tree either side of a north gap, a bush or two either side of an east or west one; the south
+    // edge stays low (its ground cover is drawn by stage.js, with no colliders).
     for (const side of [-1, 1]) {
-      const n = Math.max(2, Math.round((L - 0.45) / 0.32));
-      for (let i = 0; i < n; i++) {
-        const a = side * (0.5 + (i + rng.range(0.1, 0.9)) * ((L - 0.5) / n));
-        if (!tall) put(rng.pick(['fern', 'heather', 'grass-tuft', 'big-stone']), a, rng.range(0.03, 0.1), { scale: rng.range(0.4, 0.6) });
-        else if (dir === 'n' && i % 2 === 0) put(rng.pick(mood?.trees || ['beech-tree']), a, rng.range(-0.06, 0.04), { scale: rng.range(0.8, 1.0) });
-        else put(rng.pick(mood?.undergrowth?.filter((u) => u !== 'log') || ['fern']), a, rng.range(0.03, 0.09));
-      }
+      if (dir === 's') break;
+      if (dir === 'n') { put(rng.pick(mood?.trees || ['beech-tree']), side * rng.range(0.75, 1.25), rng.range(-0.08, 0.02), { scale: rng.range(0.85, 1.0) }); continue; }
+      put(rng.pick(mood?.undergrowth?.filter((u) => u !== 'log' && u !== 'rushes') || ['fern']), side * rng.range(0.55, 0.8), rng.range(0.03, 0.09));
     }
     return out;
   }
@@ -118,7 +125,7 @@ export function finishLayout(W, L, rng, mood) {
   const models = W.data.models.models;
   for (const d of DIRS) {
     const e = L.edges[d];
-    const dr = edgeDressing(models, d, e, rng, mood);
+    const dr = edgeDressing(models, d, e, rng, mood, { woods: L.kind === 'woods' });
     L.pieces.push(...dr.pieces); L.water.push(...dr.water); L.walls.push(...dr.walls);
     if (e.kind === 'path' || e.kind === 'crossing') {
       L.paths.push([exitPoint(d, 0), exitPoint(d, 0.45), [0, 0.05]]);
