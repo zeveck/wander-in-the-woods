@@ -51,7 +51,7 @@ export function runOn(poly, far = 0.95) {
 }
 
 // ------------------------------------------------------------------ the field
-export const WATER_Y = -0.014;
+export const WATER_Y = -0.028;
 export const EXTENT = { x0: -2.75, x1: 2.75, z0: -1.7, z1: 2.05 };
 
 export function groundField(L) {
@@ -67,7 +67,7 @@ export function groundField(L) {
       if (w.hole) s = Math.max(s, -sdPoly(x, z, w.hole));
       d = Math.min(d, s);
     }
-    return d === Infinity ? d : d + (noise2(x * 9, z * 9, seed + 5) - 0.5) * 0.035;
+    return d === Infinity ? d : d + (noise2(x * 3.5, z * 3.5, seed + 5) - 0.5) * 0.09 + (noise2(x * 11, z * 11, seed + 6) - 0.5) * 0.025;
   }
   function h(x, z) {
     const ax = Math.abs(x), inside = ax <= HW && Math.abs(z) <= HD;
@@ -86,10 +86,10 @@ export function groundField(L) {
     // water: a soft rounded channel with a little raised bank
     if (waters.length) {
       const d = sdWater(x, z);
-      if (d < 0.2) {
-        y += 0.006 * smooth(0.02, 0.07, d) * (1 - smooth(0.1, 0.2, d));
-        const bed = -0.05 * smooth(0.035, -0.07, d);
-        y = Math.min(y + bed * 0.15, y * smooth(-0.04, 0.04, d) + bed);
+      if (d < 0.17) {
+        // a soft bank sloping down to the water's edge (d = 0), then the bed
+        const bank = smooth(0.16, 0.0, d), bed = smooth(0.0, -0.12, d);
+        y = y * (1 - bank) + (WATER_Y + 0.006) * bank * (1 - bed) + (-0.075) * bed;
       }
     }
     return y;

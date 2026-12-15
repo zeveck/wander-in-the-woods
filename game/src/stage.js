@@ -15,12 +15,14 @@ import { coverPlan, reedPlan } from './dress.js';
 
 const texLoader = new THREE.TextureLoader();
 const backdropCache = {};
+// Loaded before the stage is shown, so a screen never opens on a blank sky.
 function backdropTexture(id) {
   if (!backdropCache[id]) {
-    const t = texLoader.load(`assets/img/backdrop-${id}.jpg`);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = THREE.MirroredRepeatWrapping;
-    backdropCache[id] = t;
+    backdropCache[id] = texLoader.loadAsync(`assets/img/backdrop-${id}.jpg`).then((t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = THREE.MirroredRepeatWrapping;
+      return t;
+    }, () => new THREE.Texture());
   }
   return backdropCache[id];
 }
@@ -35,10 +37,10 @@ function rippleTexture() {
   g.fillStyle = '#cbcbcb'; g.fillRect(0, 0, S, S);   // sRGB 203 is about linear 0.6
   const rng = makeRng(11);
   g.lineCap = 'round';
-  for (let i = 0; i < 46; i++) {
-    const x = rng() * S, y = rng() * S, l = 10 + rng() * 26, bow = 3 + rng() * 5;
-    g.strokeStyle = rng() < 0.3 ? '#ffffff' : '#eef2ec';
-    g.lineWidth = 1.6 + rng() * 2.4; g.globalAlpha = 0.45 + rng() * 0.5;
+  for (let i = 0; i < 60; i++) {
+    const x = rng() * S, y = rng() * S, l = 16 + rng() * 34, bow = 4 + rng() * 7;
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 2.2 + rng() * 3; g.globalAlpha = 0.55 + rng() * 0.45;
     for (const ox of [0, -S, S]) for (const oy of [0, -S, S]) {
       g.beginPath(); g.moveTo(x + ox, y + oy - l / 2); g.quadraticCurveTo(x + ox + bow, y + oy, x + ox, y + oy + l / 2); g.stroke();
     }
@@ -83,7 +85,7 @@ function groundMesh(L, field, wd, mood) {
   const pos = geom.attributes.position, col = new Float32Array(pos.count * 3);
   const seed = field.seed;
   const base = C(L.ground), mossDeep = C('#66803f'), mossFresh = C('#a5b45c'), earth = C(mood.groundEdge || '#7a6a48').lerp(base, 0.35);
-  const path = C(wd.pathColour || '#c9a878'), pathDark = path.clone().multiplyScalar(0.82), mud = C('#6c6345'), bed = C('#4e5a45'), pit = C('#4a3a28');
+  const path = C(wd.pathColour || '#c9a878'), pathDark = path.clone().multiplyScalar(0.82), mud = C('#7a6a48'), bed = C('#4e5a45'), pit = C('#4a3a28');
   // trodden paths run on out past their exits
   const paths = (L.paths || []).map((p) => {
     const [a, b] = p, dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz) || 1;
@@ -103,7 +105,7 @@ function groundMesh(L, field, wd, mood) {
     c.offsetHSL((n1 - 0.5) * 0.05, (n1 - 0.5) * 0.12, (n1 - 0.5) * 0.14 + (n2 - 0.5) * 0.04);
     // bare earth here and there
     const e1 = fbm(x * 1.7 + 9, z * 1.7, seed + 13);
-    c.lerp(earth, smooth(0.6, 0.74, e1) * 0.45 * (1 - edge * 0.6));
+    c.lerp(earth, smooth(0.62, 0.76, e1) * 0.32 * (1 - edge * 0.6));
     // moss patches, thicker at the edges and corners
     const m1 = fbm(x * 1.9, z * 1.9, seed + 11), m2 = fbm(x * 3.4, z * 3.4, seed + 21);
     c.lerp(mossDeep, smooth(0.48 - edge * 0.12, 0.6 - edge * 0.1, m1) * (0.55 + edge * 0.35));
@@ -120,7 +122,7 @@ function groundMesh(L, field, wd, mood) {
     // water: muddy banks, a dark bed
     if (field.waters.length) {
       const d = field.sdWater(x, z);
-      if (d < 0.08) { c.lerp(mud, smooth(0.08, 0.0, d) * 0.6); c.lerp(bed, smooth(0.0, -0.1, d) * 0.8); }
+      if (d < 0.17) { c.lerp(mud, smooth(0.17, 0.03, d) * 0.7); c.lerp(bed, smooth(0.02, -0.1, d) * 0.85); }
     }
     for (const w of pits) { const d = sdPoly(x, z, w.poly); if (d < 0.05) c.lerp(pit, smooth(0.05, -0.08, d) * 0.85); }
     // the far bank a little darker; hollows darker, mounds lighter
@@ -142,7 +144,11 @@ function groundMesh(L, field, wd, mood) {
     const nx = nr.getX(i) - gx * k, ny = nr.getY(i), nz = nr.getZ(i) - gz * k, l = Math.hypot(nx, ny, nz);
     nr.setXYZ(i, nx / l, ny / l, nz / l);
   }
-  const mesh = new THREE.Mesh(geom, clay(0xffffff, { boil: 0, vertexColors: true, scale: 6, prints: 0.45, tint: 0.7 }));
+  // clay() takes its sheen from the base colour, which here is white (the colour is in the vertices): give the
+  // sheen the ground's own colour instead, or it washes every dark patch out
+  const gm = clay(0xffffff, { boil: 0, vertexColors: true, scale: 6, prints: 0.45, tint: 0.7 });
+  gm.sheen = 0.25; gm.sheenColor.copy(base).multiplyScalar(0.55);
+  const mesh = new THREE.Mesh(geom, gm);
   mesh.receiveShadow = true;
   mesh.name = 'ground';
   return mesh;
@@ -153,11 +159,11 @@ function waterMesh(w, field) {
   const step = 0.04, poly = w.poly;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-  x0 = Math.max(EXTENT.x0, x0 - 0.08); x1 = Math.min(EXTENT.x1, x1 + 0.08); z0 = Math.max(EXTENT.z0, z0 - 0.08); z1 = Math.min(EXTENT.z1, z1 + 0.08);
+  x0 = Math.max(EXTENT.x0, x0 - 0.14); x1 = Math.min(EXTENT.x1, x1 + 0.14); z0 = Math.max(EXTENT.z0, z0 - 0.14); z1 = Math.min(EXTENT.z1, z1 + 0.14);
   const nx = Math.max(2, Math.ceil((x1 - x0) / step)), nz = Math.max(2, Math.ceil((z1 - z0) / step));
   const sd = (x, z) => { let s = sdPoly(x, z, poly); if (w.hole) s = Math.max(s, -sdPoly(x, z, w.hole)); return s; };
   const [fx, fz] = w.flow; const fl = Math.hypot(fx, fz) || 1, ux = fx / fl, uz = fz / fl;
-  const deep = C('#557f7e'), shallow = C('#86a99a'), foam = C('#b9cbbd');
+  const deep = C('#3d7075'), shallow = C('#6b9a92'), foam = C('#a9c5b5');
   const P = [], N = [], U = [], Cc = [], idx = [];
   const vid = new Map();
   const vert = (i, j) => {
@@ -166,14 +172,14 @@ function waterMesh(w, field) {
     const s = sd(x, z);
     const y = WATER_Y + (fbm(x * 6, z * 6, field.seed + 31) - 0.5) * 0.004;
     P.push(x, y, z); N.push(0, 1, 0);
-    U.push((x * ux + z * uz) / 0.42, (-x * uz + z * ux) / 0.42);
+    U.push((x * ux + z * uz) / 0.5, (-x * uz + z * ux) / 0.5);
     const c = shallow.clone().lerp(deep, smooth(-0.02, -0.22, s)).lerp(foam, smooth(-0.03, 0.03, s) * 0.5);
     Cc.push(c.r / RIPPLE_BASE, c.g / RIPPLE_BASE, c.b / RIPPLE_BASE);
     vid.set(k, P.length / 3 - 1); return P.length / 3 - 1;
   };
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const cx = x0 + ((i + 0.5) / nx) * (x1 - x0), cz = z0 + ((j + 0.5) / nz) * (z1 - z0);
-    if (sd(cx, cz) > 0.06) continue;
+    if (sd(cx, cz) > 0.12) continue;
     const a = vert(i, j), b = vert(i + 1, j), c = vert(i + 1, j + 1), d = vert(i, j + 1);
     idx.push(a, d, b, b, d, c);
   }
@@ -184,8 +190,16 @@ function waterMesh(w, field) {
   geom.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
   geom.setIndex(idx);
   geom.computeVertexNormals();
+  // a slightly lumpy surface that catches the light
+  const nr = geom.attributes.normal, ps = geom.attributes.position;
+  for (let i = 0; i < nr.count; i++) {
+    const x = ps.getX(i), z = ps.getZ(i);
+    const a = (noise2(x * 7, z * 7, field.seed + 61) - 0.5) * 0.5, b = (noise2(x * 7 + 3, z * 7, field.seed + 67) - 0.5) * 0.5;
+    const l = Math.hypot(a, 1, b); nr.setXYZ(i, a / l, 1 / l, b / l);
+  }
   const tex = rippleTexture().clone(); tex.needsUpdate = true;
   const m = clay(0xffffff, { boil: 0, shine: 0.95, prints: 0.05, scale: 6, vertexColors: true, tint: 0.4 });
+  m.sheen = 0.3; m.sheenColor.copy(shallow).multiplyScalar(0.8);
   m.map = tex; m.needsUpdate = true;
   const mesh = new THREE.Mesh(geom, m); mesh.receiveShadow = true; mesh.name = 'water';
   return { mesh, tex, speed: Math.min(0.12, fl) };
@@ -290,16 +304,16 @@ export async function buildStage(L, opts) {
   }
   if (flank.length) jobs.push(instanced(treeKind, flank).then((g) => { g.name = 'flank-trees'; root.add(g); }));
   const bd = (W.place[L.id]?.backdrop) || mood.backdrop || L.mood;
-  const tex = backdropTexture(bd);
+  const tex = (await backdropTexture(bd)).clone();
   const cardH = 1.5, cardW = 7.4;
   const card = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false }));
-  card.material.map = tex; tex.repeat.set(cardW / (cardH * 2.667), 1);
+  tex.repeat.set(cardW / (cardH * 2.667), 1); tex.needsUpdate = true;
   card.position.set(0, (field.view ? -0.45 : -0.2) + cardH / 2, -2.3);
   root.add(card);
   out.card = card;
   await Promise.all(jobs);
   out.setTint = (c) => card.material.color.set(c);
   // Water ripples move on twos (called on each new stop-motion frame), along the flow.
-  out.tick = () => { for (const w of out.water) w.tex.offset.x -= (w.speed / 12) / 0.42; };
+  out.tick = () => { for (const w of out.water) w.tex.offset.x -= (w.speed / 12) / 0.5; };
   return out;
 }

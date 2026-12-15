@@ -9,7 +9,7 @@ import { distToSegs, smooth } from './ground.js';
 const OPEN = (e) => e && (e.kind === 'path' || e.kind === 'woods' || e.kind === 'crossing');
 
 // What a place may not have cover on. Returns (x, z, r) => true if it's clear.
-export function clearance(L, field) {
+export function clearance(L, field, { middle = true } = {}) {
   const stops = [];
   for (const [, p] of Object.entries(L.stands || {})) stops.push(p);
   for (const s of L.spots || []) stops.push(s.at);
@@ -27,7 +27,7 @@ export function clearance(L, field) {
   const pieces = (L.pieces || []).map((p) => ({ at: p.at, r: Math.max(p.collider?.r ?? 0, p.kind === 'house' ? 0.25 : p.kind === 'tree' ? 0.09 : 0.05) }));
   return (x, z, r = 0.03) => {
     const inside = Math.abs(x) < HW && Math.abs(z) < HD;
-    if (inside && (x / 1.12) ** 2 + ((z - 0.02) / 0.62) ** 2 < 1) return false;   // the walking middle
+    if (middle && inside && (x / 1.12) ** 2 + ((z - 0.02) / 0.62) ** 2 < 1) return false;   // the walking middle
     if (z < -1.32 || z > HD + 0.7 || Math.abs(x) > 1.85 + (0.25 - z) * 0.45) return false;   // in the frame, on the lip
     for (const [a, b] of corridors) if (distToSegs(x, z, [a, b], false) < 0.36 + r) return false;
     for (const p of L.paths || []) if (distToSegs(x, z, p, false) < 0.17 + r) return false;
@@ -117,19 +117,20 @@ export function coverPlan(L, mood, models, field, { budget = 95000, max = 200, k
 }
 
 // Reeds and tufts along water banks (inside the frame), away from exits, paths and decks.
-export function reedPlan(L, models, field, { max = 14 } = {}) {
+export function reedPlan(L, models, field, { max = 22 } = {}) {
   if (!field.waters.length) return [];
   const rng = makeRng(hash('reeds:' + L.id));
-  const ok = clearance({ ...L, water: [] }, null);
+  const ok = clearance({ ...L, water: [] }, null, { middle: false });
   const out = [];
   for (let tries = 0; tries < 500 && out.length < max; tries++) {
     const x = rng.range(-1.9, 1.9), z = rng.range(-1.1, 1.45);
     const d = field.sdWater(x, z);
-    if (d < 0.02 || d > 0.11 || !ok(x, z, 0.0)) continue;
+    if (d < 0.0 || d > 0.1 || !ok(x, z, 0.0)) continue;
     if (out.some((o) => Math.hypot(o.at[0] - x, o.at[1] - z) < 0.09)) continue;
-    const reed = rng() < 0.6 && models.rushes;
-    const lowFront = z > HD - 0.3;
-    out.push({ model: reed && !lowFront ? 'rushes' : 'grass-tuft', at: [x, z], rot: rng.int(360), scale: reed && !lowFront ? rng.range(0.4, 0.62) : rng.range(1.0, 1.5) });
+    const r = rng(), lowFront = z > HD - 0.3;
+    if (r < 0.25 && models.stone) out.push({ model: 'stone', at: [x, z], rot: rng.int(360), scale: rng.range(2.5, 4.5) });
+    else if (r < 0.75 && models.rushes && !lowFront) out.push({ model: 'rushes', at: [x, z], rot: rng.int(360), scale: rng.range(0.4, 0.62) });
+    else out.push({ model: 'grass-tuft', at: [x, z], rot: rng.int(360), scale: rng.range(1.2, 1.7) });
   }
   return out;
 }

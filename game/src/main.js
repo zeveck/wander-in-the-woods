@@ -908,6 +908,7 @@ window.__game = {
     scene.traverse((o) => { if (o.isMesh && o.visible) { meshes++; const g = o.geometry; const n = (g.index ? g.index.count : g.attributes.position.count) / 3; tris += n * (o.isInstancedMesh ? o.count : 1); } });
     return { renderer: { calls: r.calls, triangles: r.triangles }, scene: { meshes, triangles: Math.round(tris) } };
   },
+  three: () => ({ scene, camera: cam.camera, renderer, lens, G, THREE }),
   stageInfo: () => G.stage && { cover: G.stage.cover?.list.length, coverTris: G.stage.cover?.triangles, pieces: G.stage.pieces.length, water: G.stage.water.length },
   clearSave: () => { clearSave(); G.save = freshSave(); return true; },
   audioState: () => ({ context: 'none', musicMuted: G.save.settings.mute, sfxMuted: G.save.settings.mute }),
