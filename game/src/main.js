@@ -17,6 +17,7 @@ import { makeCamera } from './camera.js';
 import { makeInput } from './input.js';
 import { Puppet, Walker } from './friends.js';
 import { makeTaleHost } from './play-tales.js';
+import { taleFinds } from './tales.js';
 import * as UI from './ui.js';
 import { audio } from './audio.js';
 import * as Sound from './sound.js';
@@ -75,6 +76,19 @@ const G = {
   lastTalk: {}, flags: {},
 };
 audio.init(W.data.audio, G.save.settings);
+// Mend older saves: a tale done whose find was lost (the page closed during the moment that gave it).
+const TALE_FINDS = taleFinds(W.data.tales);
+function mendSave(save) {
+  let mended = false;
+  for (const [fr, f] of Object.entries(save.friends || {})) for (const t of TALE_FINDS) {
+    if ((t.friend && t.friend !== fr) || f.tales?.[t.tale]?.state !== 'done' || f.finds.includes(t.find)) continue;
+    if (W.data.finds.finds.find((x) => x.id === t.find)?.friend !== fr) continue;
+    f.finds.push(t.find); mended = true;
+  }
+  if (mended) writeSave(save);
+  return save;
+}
+mendSave(G.save);
 const fs = () => friendSave(G.save, G.friend);
 const saved = () => { if (G.friend) G.save.last = G.friend; writeSave(G.save); };
 const playerId = () => (G.ctrl === 'roo' ? 'roo' : G.friend);

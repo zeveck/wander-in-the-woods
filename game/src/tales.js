@@ -14,6 +14,17 @@ const NPCS = [...FRIENDS, 'roo', 'robin'];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const REACH = 0.3;
 
+// Every find a tale gives: [{ tale, friend (null: whoever plays it), find }] (for mending old saves).
+export function taleFinds(T) {
+  const out = [];
+  const scan = (tale, friend, steps) => { for (const s of steps || []) for (const a of s.actions || []) if (a.find) out.push({ tale, friend, find: a.find }); };
+  for (const [id, t] of Object.entries(T.tales || {})) {
+    scan(id, null, t.steps);
+    for (const [fr, v] of Object.entries(t.variants || {})) { scan(id, fr, v.steps); scan(id, fr, Object.values(v.replace || {})); }
+  }
+  return out;
+}
+
 export function makeTales(W, G) {
   const T = W.data.tales;
   const FR = W.friends;
@@ -221,7 +232,9 @@ export function makeTales(W, G) {
     if (a.stage) beats.push({ stage: a.stage, vars: { ...ctx, tale: id } });
     if (a.say) beats.push({ say: sayLines(id, a.say, ctx) });
     if (a.cue) beats.push({ cue: a.cue });
-    if (a.find) beats.push({ find: a.find });
+    // a tale's find is the friend's at once (saved with the step), so it's kept even if the page closes during the
+    // moment that shows it; the beat only plays its chime, its flight to the journal and its line
+    if (a.find) { if (!f.finds.includes(a.find)) f.finds.push(a.find); G.saved(); beats.push({ find: a.find, given: true }); }
     if (a.goto) beats.push({ goto: resolvePlace(a.goto) });
     if (a.count) { const [k1, k2] = a.count.split('.'); if (k1 === 'poohsticks') f.poohsticks[k2] = (f.poohsticks[k2] || 0) + 1; else { const s = st(id); s.n[a.count] = (s.n[a.count] || 0) + 1; } }
     if (a.countIfWon && ctx.won) f.poohsticks.won = (f.poohsticks.won || 0) + 1;
@@ -441,7 +454,7 @@ export function makeTales(W, G) {
   function playToy(t) {
     const beats = [];
     if (t.stage) beats.push({ stage: t.stage });
-    if (t.find && !G.knownFind(t.find)) beats.push({ find: t.find });
+    if (t.find && !G.knownFind(t.find)) { fs().finds.push(t.find); G.saved(); beats.push({ find: t.find, given: true }); }
     if (t.say) beats.push({ say: sayLines(null, t.say) });
     G.play(beats);
   }

@@ -82,18 +82,19 @@ export function makeTaleHost(X) {
         X.preload(models).catch(() => {}).finally(() => { loadingStage = false; staging.play(b.stage, def, vars); });
       } else if (def) staging.play(b.stage, def, vars);
     }
-    if (b.find) giveFind(b.find);
+    if (b.find) giveFind(b.find, b.given);
     if (b.goto) {
       const loc = { type: 'path', place: b.goto };
       if (G.loc?.type === 'path' && G.loc.place === b.goto) { rebuilding = true; X.enter(loc, null, { keepPos: [...X.me().pos] }).finally(() => { rebuilding = false; }); }
       else { X.startTransition(loc, null, W.place[b.goto].name, null); waitTrans = true; }
     }
   }
-  function giveFind(id) {
+  // given: already recorded when the step ran (tales.js), so only the chime, the flight and the line are left
+  function giveFind(id, given = false) {
     const f = fs();
     const def = W.data.finds.finds.find((x) => x.id === id);
-    if (!def || f.finds.includes(id)) return;
-    f.finds.push(id); X.saved();
+    if (!def || (!given && f.finds.includes(id))) return;
+    if (!f.finds.includes(id)) { f.finds.push(id); X.saved(); }
     X.audio.chime(G.friend);
     X.flyToJournal?.(X.toScreen([X.me().pos[0], 0.3, X.me().pos[1]]));
     const lines = [{ who: G.friend, text: fill(def.line, { you: nameOf(G.friend) }) }];
