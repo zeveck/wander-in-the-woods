@@ -1,3 +1,29 @@
+stage swap
+stage bath
+stage medicine
+stage poohsticks-drop
+stage poohsticks-race
+stage eeyore-floats
+stage tigger-arrives
+stage bait-in
+stage heffalump-caught
+stage bell-pull
+stage tail-nailed
+stage more-tracks
+stage robin-branch
+stage woozle-peek
+stage birthday
+stage build-stick
+stage eeyore-arrives
+stage umbrella-open
+stage umbrella-boat
+stage roo-climbs
+stage tunic-jump-kanga
+stage small-found
+stage small-home
+stage roo-falls-in
+stage pole-rescue-kanga
+stage enchanted
 16:welcome enter sandy-pit
 16:look do sandy-pit
 16:bath do kangas-house
@@ -27,6 +53,7 @@
 4:nail do gloomy-place
 4:nail do gloomy-place
 3:tracks enter spinney
+3:round ring spinney
 3:round ring spinney
 5:give source kangas-house
 5:give source kangas-house
@@ -72,6 +99,7 @@ null:null morning kangas-house
 8:jump do tall-pine
 11:search enter rabbits-house
 11:find do bramble-hollow
+11:home talk rabbits-house
 11:home talk rabbits-house
 11:home talk rabbits-house
 12:swim enter north-pole

@@ -1,3 +1,34 @@
+stage poohsticks-drop
+stage poohsticks-race
+stage eeyore-floats
+stage tigger-arrives
+stage bait-in
+stage hoffalump
+stage jar-off
+stage heffalump-glimpse
+stage pouch-ride
+stage bath-piglet
+stage bell-pull
+stage tail-nailed
+stage more-tracks
+stage robin-branch
+stage woozle-peek
+stage balloon-pop
+stage birthday
+stage crash-card
+stage squeeze-out
+stage rope-out
+stage wolery
+stage build-stick
+stage eeyore-arrives
+stage piglet-writes
+stage bottle-throw
+stage piglet-rescued
+stage tunic-jump
+stage small-found
+stage small-home
+stage pole-rescue
+stage enchanted
 1:arrive enter poohsticks-bridge
 1:pick do poohsticks-bridge
 1:drop do poohsticks-bridge
@@ -26,8 +57,10 @@
 4:nail do gloomy-place
 3:tracks enter spinney
 3:round ring spinney
+3:round ring spinney
 5:give source piglets-house
 5:give source piglets-house
+5:give do gloomy-place
 5:give do gloomy-place
 5:give do gloomy-place
 null:null morning piglets-house

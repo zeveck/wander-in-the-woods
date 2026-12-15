@@ -1,3 +1,28 @@
+stage malt
+stage poohsticks-drop
+stage poohsticks-race
+stage eeyore-floats
+stage tigger-arrives
+stage bait-in
+stage heffalump-caught
+stage bell-pull
+stage tail-nailed
+stage more-tracks
+stage robin-branch
+stage woozle-peek
+stage mist-rolls
+stage rabbit-found
+stage birthday
+stage build-stick
+stage eeyore-arrives
+stage umbrella-open
+stage umbrella-boat
+stage tigger-climbs
+stage tigger-down
+stage small-found
+stage small-home
+stage pole-rescue
+stage enchanted
 10:try find kangas-house
 10:try find kangas-house
 10:try find gloomy-place
@@ -28,6 +53,7 @@
 4:nail do gloomy-place
 4:nail do gloomy-place
 3:tracks enter spinney
+3:round ring spinney
 3:round ring spinney
 15:fetch talk kangas-house
 15:fetch talk kangas-house

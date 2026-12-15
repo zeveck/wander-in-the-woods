@@ -1,3 +1,26 @@
+stage poohsticks-drop
+stage poohsticks-race
+stage eeyore-floats
+stage tigger-arrives
+stage bell-pull
+stage tail-nailed
+stage more-tracks
+stage robin-branch
+stage woozle-peek
+stage crash-card
+stage owl-waits
+stage wolery
+stage owl-writes
+stage birthday
+stage build-stick
+stage eeyore-arrives
+stage umbrella-open
+stage umbrella-boat
+stage tunic-jump
+stage small-found
+stage small-home
+stage pole-rescue
+stage enchanted
 1:arrive enter poohsticks-bridge
 1:pick do poohsticks-bridge
 1:drop do poohsticks-bridge
@@ -11,6 +34,7 @@
 4:nail do gloomy-place
 4:nail do gloomy-place
 3:tracks enter spinney
+3:round ring spinney
 3:round ring spinney
 null:null morning owls-house
 14:crash talk owls-house
