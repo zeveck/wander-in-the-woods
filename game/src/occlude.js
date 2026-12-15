@@ -74,8 +74,9 @@ export function makeOccluder() {
         const pc = o.userData.piece;
         if (!o.visible || !pc || pc.dressing) continue;
         // only what stands nearer the camera than the friend (south of them) can come between
-        // up in a tree (floating by the bee tree's hole, perched): the tree he's in fades, so he and what he holds show
-        if (aloft && (pc.kind === 'tree' || pc.kind === 'house') && Math.hypot(pc.at[0] - who.pos[0], pc.at[1] - who.pos[1]) < 0.6) { want.set(o, 0.15); continue; }
+        // up in a tree (perched in its branches): the tree he's in fades, so he and what he holds show. A tree he
+        // floats in front of (Pooh at the bee tree's hole) stays solid: it's behind him, and hides nothing.
+        if (aloft && (pc.kind === 'tree' || pc.kind === 'house') && pc.at[1] >= who.pos[1] - 0.25 && Math.hypot(pc.at[0] - who.pos[0], pc.at[1] - who.pos[1]) < 0.6) { want.set(o, 0.15); continue; }
         if (pc.at[1] < who.pos[1] - 0.25) continue;
         if (blocks(o, true)) want.set(o, FADED);
       }

@@ -158,7 +158,12 @@ export function makeStaging(ctx) {
       // (you may not have been moved yet when the attach comes first: take you as you are)
       const host = S.actors[op.attach] || (op.attach === '@you' && readyActor(S, { who: '@you' })) || (ctx.find(op.attach) && { obj: ctx.find(op.attach).puppet.holder, puppet: ctx.find(op.attach).puppet });
       const node = host?.puppet?.inner.getObjectByName(op.node || 'HeadTop') || host?.obj;
-      if (node) { a.heldScale = a.obj.scale.x; node.add(a.obj); a.obj.position.set(0, 0, 0); a.attached = node; place(a); }
+      if (node) {
+        a.heldScale = a.obj.scale.x; node.add(a.obj); a.obj.position.set(0, 0, 0); a.attached = node;
+        // off: [x, y, z] in metres from the node (Small on Pooh's shoulder, behind his head)
+        if (op.off) { node.updateWorldMatrix(true, false); node.matrixWorld.decompose(_p, _q, _s); a.obj.position.set(op.off[0] / _s.x, op.off[1] / _s.y, op.off[2] / _s.z); }
+        place(a);
+      }
     }
     if (op.say) ctx.bubble(op.who, op.say, () => a.pos, () => (a.puppet?.info?.height || 0.3) + a.y);
     if (op.to || op.y2 !== undefined || op.spin) {

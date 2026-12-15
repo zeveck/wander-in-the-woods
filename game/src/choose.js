@@ -31,7 +31,8 @@ export function makeChoose({ W, G, UI, audio, start, shot = () => {} }) {
     G.chosen = id;
     const fr = FR[id], f = G.save.friends[id];
     const found = f?.finds.length || 0, tl = f ? Object.values(f.tales).filter((t) => t.state === 'done').length : 0;
-    detail.innerHTML = `<b>${fr.fullName || fr.name}</b> <span>lives at ${W.place[fr.home].name}. Knack: ${fr.knack.label}. ${found} of 12 ${fr.collects.name} · ${tl} ${tl === 1 ? 'tale' : 'tales'}</span>`;
+    const both = / and /.test(fr.fullName || '');
+    detail.innerHTML = `<b>${fr.fullName || fr.name}</b> <span>${both ? 'live' : 'lives'} at ${W.place[fr.home].name}. Knack: ${fr.knack.label}. ${found} of 12 ${fr.collects.name} · ${tl} ${tl === 1 ? 'tale' : 'tales'}</span>`;
     const carry = f?.started && f.stopped?.place && f.stopped.place !== fr.home ? `<button data-act="carry">Carry on from ${W.place[f.stopped.place].name}</button>` : '';
     const html = `${carry}<button data-act="start">${f?.started ? 'Start at home in the morning' : 'Step out of the front door'}</button>`;
     if (starts.dataset.key !== id + html) { starts.innerHTML = html; starts.dataset.key = id + html; }
@@ -48,6 +49,8 @@ export function makeChoose({ W, G, UI, audio, start, shot = () => {} }) {
     for (const p of G.title?.cast || []) {
       p.base ||= [p.holder.position.x, p.holder.position.z];
       if (p.id === id) { p.play(p.has('wave') ? 'wave' : p.has('cheer') ? 'cheer' : 'idle', { restart: true }); p.waveT = 1.6; }
+      // the one who was waving stops, and steps back into line
+      else if (p.waveT > 0) { p.waveT = 0; p.play('idle'); }
     }
   }
   function tick() {

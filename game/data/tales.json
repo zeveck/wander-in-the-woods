@@ -546,13 +546,21 @@
               "id": "laugh",
               "trigger": {"type": "enter", "place": "heffalump-trap"},
               "cast": {"robin": {"at": "heffalump-trap", "stand": "robin"}},
-              "actions": [{"stage": "jar-off"}, {"done": true}],
-              "say": [
-                {"who": "robin", "line": "Silly old Bear!"},
+              "actions": [
+                {"stage": "jar-off"},
                 {
-                  "who": "@partner",
-                  "line": "I was only looking to see if there was any honey left. There was a little. At the bottom."
+                  "say": [
+                    {"who": "robin", "line": "Silly old Bear!"},
+                    {
+                      "who": "@partner",
+                      "line": "I was only looking to see if there was any honey left. There was a little. At the bottom."
+                    }
+                  ]
                 },
+                {"stage": "heffalump-glimpse"},
+                {"done": true}
+              ],
+              "say": [
                 {
                   "who": "@you",
                   "line": "And just for a moment, between the trees, Piglet saw a real one. He didn't tell anybody.",
@@ -1663,9 +1671,33 @@
                 "n": 3,
                 "npcs": ["piglet", "eeyore", "owl", "kanga", "tigger", "robin"],
                 "lines": {
+                  "piglet": [
+                    {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
+                    {"who": "@npc", "line": "Small? Lost? Oh d-dear. I shall look. Somewhere not too big, I think."}
+                  ],
+                  "eeyore": [
+                    {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
+                    {"who": "@npc", "line": "Lost. Small. Well, that's what happens. Nobody tells me anything, but I'll look. Under a thistle, I expect."}
+                  ],
+                  "owl": [
+                    {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
+                    {"who": "@npc", "line": "Lost? Ah. A Search. My Uncle Robert once lost a Very Small Relation... but I shall look. From above, naturally."}
+                  ],
+                  "kanga": [
+                    {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
+                    {"who": "@npc", "line": "Oh, the poor little thing. I'll look on the way home, Rabbit dear. Small things are always somewhere."}
+                  ],
+                  "tigger": [
+                    {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
+                    {"who": "@npc", "line": "Small? Finding things is what Tiggers do best! Hoo-hoo! I'll bounce about and look everywhere!"}
+                  ],
+                  "robin": [
+                    {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
+                    {"who": "@npc", "line": "Small? I'll look under things. That's where small things mostly get to."}
+                  ],
                   "default": [
                     {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
-                    {"who": "@npc", "line": "Small? Lost? I shall look at once.", "for": {}}
+                    {"who": "@npc", "line": "Small? Lost? I shall look at once."}
                   ]
                 }
               },
@@ -3119,6 +3151,14 @@
         }
       ]
     },
+    "heffalump-glimpse": {
+      "ops": [
+        {"t": 0, "who": "heff", "model": "heffalump", "at": [0.45, -0.98], "face": 1.57, "clip": "walk"},
+        {"t": 0.05, "who": "heff", "to": [1.55, -1.02], "dur": 3.4, "clip": "walk"},
+        {"t": 0.3, "who": "@you", "face": [1.0, -1.0]},
+        {"t": 3.5, "who": "heff", "hide": true}
+      ]
+    },
     "small-found": {"ops": [{"t": 0, "who": "@you", "clip": "lift"}, {"t": 0.4, "cue": "find-chime"}]},
     "small-home": {
       "ops": [
@@ -3129,8 +3169,10 @@
     },
     "small-on-back": {
       "ops": [
-        {"t": 0, "who": "small", "model": "beetle", "attach": "pooh", "node": "Back", "clip": "wave"},
+        {"t": 0, "who": "pooh", "face": 1.9},
+        {"t": 0, "who": "small", "model": "beetle", "attach": "pooh", "node": "HeadTop", "off": [0.045, -0.075, -0.05], "clip": "wave"},
         {"t": 0.3, "who": "pooh", "clip": "talk"},
+        {"t": 2.6, "who": "pooh", "face": "by:@you,0,0"},
         {"t": 1.4, "who": "@you", "clip": "cheer"},
         {"t": 1.4, "cue": "find-chime"}
       ]

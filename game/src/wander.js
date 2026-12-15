@@ -15,6 +15,14 @@ function makeWoods(W, visit, { parent, dir, departure, N, vec, back }) {
   const entry = OPP[dir];
   const depMood = W.place[departure]?.mood;
   const basics = woodsBasics(W, { id, entry, friend: visit.friend, departureMood: depMood });
+  // never the same name as the screen you came from (or the one before it): two "Bracken Hollow"s side by side
+  // read as going round in a circle. Picked from the id, so a screen is named the same whenever it's made.
+  const near = [];
+  for (let k = visit.woods[parent], i = 0; k && i < 2; k = k.exits[k.entry]?.type === 'woods' ? visit.woods[k.exits[k.entry].id] : null, i++) near.push(k.basics.name);
+  if (near.includes(basics.name)) {
+    const names = W.data.woods.moods[basics.mood].names.filter((n) => !near.includes(n));
+    if (names.length) basics.name = names[hash('name:' + id) % names.length];
+  }
   const scr = { id, departure, N, vec, entry, basics, exits: { [entry]: back } };
   visit.woods[id] = scr;
   return scr;
