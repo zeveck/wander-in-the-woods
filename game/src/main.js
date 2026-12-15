@@ -696,19 +696,16 @@ function openBurrow(list, b) {
   if (!s) {
     s = document.createElement('section');
     s.id = 'burrow'; s.className = 'screen paper small'; s.setAttribute('data-screen', ''); s.hidden = true;
-    s.innerHTML = '<h2>Down the burrow</h2><p class="sub" style="margin:0">Which way up?</p><div class="menu" role="menu"></div>';
+    s.innerHTML = '<div class="sheet"><h2 class="fell">Down the burrow</h2><p class="sub" style="margin:0">Which way up?</p><div class="menu" role="menu"></div></div>';
     document.getElementById('pause').after(s);
-    const css = document.createElement('style');
-    css.textContent = '#burrow.screen::before { height: min(80vh, 400px); }';
-    document.head.appendChild(css);
   }
   const ring = s.querySelector('.menu'), n = list.length;
-  // on a short screen (a phone on its side) the ring has no room: a plain list, "Stay here" last
+  // on a short screen (a phone on its side) the ring has no room: two columns, "Stay here" last across both
   const short = innerHeight < 520;
-  ring.style.cssText = short ? 'position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:auto;height:auto;margin:6px auto 0'
+  ring.style.cssText = short ? 'position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;width:auto;height:auto;margin:6px auto 0'
     : 'position:relative;display:block;width:min(460px,84vw);height:min(260px,50vh);margin:6px auto 0';
   const at = (x, y) => (short ? '' : `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);`);
-  const btn = (act, text, x, y) => `<button data-act="${act}" style="${at(x, y)}min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))${short ? ';min-height:34px' : ''}">${text}</button>`;
+  const btn = (act, text, x, y) => `<button data-act="${act}" style="${at(x, y)}min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))${short && act === 'stay' ? ';grid-column:1 / -1;justify-self:center;min-width:180px' : ''}">${text}</button>`;
   // round the ring, stretched to fill its height (top 10%, bottom 88%), "Stay here" in the middle of it
   const pos = list.map((id, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [50 + Math.cos(a) * 34, Math.sin(a)]; });
   const s0 = Math.min(...pos.map((p) => p[1])), s1 = Math.max(...pos.map((p) => p[1]));
@@ -993,7 +990,7 @@ async function startChosen(act) {
   try { await startFriend(G.chosen, { carryOn: act === 'carry' }); } finally { G.starting = false; G.dirty = true; }
 }
 // while choosing, the camera looks a little lower so the friends stand clear above the strip
-const TITLE_SHOT = { target: [0.05, 0.22, -0.05], dir: [0, Math.sin(0.33), Math.cos(0.33)], width: 2.4, height: 1.05, fov: 30, tallFov: 30 };
+const TITLE_SHOT = { target: [0.05, 0.22, -0.05], dir: [0, Math.sin(0.33), Math.cos(0.33)], width: 2.7, height: 1.1, fov: 30, tallFov: 30 };
 const CHOOSE_SHOT = { target: [-0.06, 0.0, 0.36], dir: [0, Math.sin(0.3), Math.cos(0.3)], width: 2.75, height: 1.25, fov: 30, tallFov: 30 };
 const chooser = makeChoose({ W, G, UI, audio, start: startChosen, shot: (on) => { if (G.screen === 'title') { cam.stillShot(on ? CHOOSE_SHOT : TITLE_SHOT); G.dirty = true; } } });
 function openChoose() { chooser.open(); }
@@ -1005,7 +1002,7 @@ async function buildTitle() {
   const st = await buildStage(L, { world: W, known: () => false, phone });
   for (const d of DIRS) st.markers[d].visible = false;
   for (const s of st.signposts) s.visible = false;
-  const spots = { pooh: [0.15, 0.05], piglet: [0.42, 0.12], eeyore: [-1.1, 0.0], owl: [-0.45, -0.25], rabbit: [-0.25, 0.3], kanga: [0.75, 0.15], tigger: [-0.55, 0.45], robin: [1.05, -0.15] };
+  const spots = { pooh: [0.15, 0.05], piglet: [0.42, 0.12], eeyore: [-1.0, -0.1], owl: [-0.45, -0.25], rabbit: [-0.25, 0.3], kanga: [0.75, 0.15], tigger: [-0.55, 0.45], robin: [1.05, -0.15] };
   const cast = [];
   for (const [id, at] of Object.entries(spots)) {
     const p = await makePuppet(id); p.id = id;
@@ -1062,6 +1059,12 @@ function pwaNote() {
   const show = calm && !!text;
   if (el.hidden !== !show) el.hidden = !show;
   if (show && el.textContent !== text) el.textContent = text;
+  if (!show) return;
+  // on a paper menu it's part of the sheet, under its buttons; on the title (and choosing) it sits in the top corner,
+  // clear of the buttons along the bottom
+  const top = UI.topScreen(), sec = top && document.getElementById(top);
+  const home = sec?.querySelector(':scope > .sheet') || sec?.querySelector(':scope > .page') || document.body;
+  if (el.parentElement !== home) { home.appendChild(el); el.classList.toggle('in-sheet', home !== document.body); }
 }
 document.getElementById('pwaNote').addEventListener('click', () => { if (window.gamePwa?.ready) window.gamePwa.restart(() => writeSave(G.save)); });
 // A controller can't start the sound (browsers wait for a key, click or tap): say so, small, on the title.

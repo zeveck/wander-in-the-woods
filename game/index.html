@@ -74,15 +74,17 @@
   </section>
 
   <section id="pause" class="screen paper small" data-screen hidden>
-    <h2 class="fell">Paused</h2>
-    <div class="menu" role="menu">
-      <button data-act="resume">Resume</button>
-      <button data-act="journal">Journal</button>
-      <button data-act="howto">How to Play</button>
-      <button data-act="settings">Settings</button>
-      <button data-act="report" hidden>Report a bug</button>
-      <button data-act="choose">Choose a different friend</button>
-      <button data-act="title">Back to the title</button>
+    <div class="sheet">
+      <h2 class="fell">Paused</h2>
+      <div class="menu" role="menu">
+        <button data-act="resume">Resume</button>
+        <button data-act="journal">Journal</button>
+        <button data-act="howto">How to Play</button>
+        <button data-act="settings">Settings</button>
+        <button data-act="report" hidden>Report a bug</button>
+        <button data-act="choose">Choose a different friend</button>
+        <button data-act="title">Back to the title</button>
+      </div>
     </div>
   </section>
 
@@ -95,47 +97,53 @@
   </section>
 
   <section id="howto" class="screen paper small" data-screen hidden>
-    <h2 class="fell">How to Play</h2>
-    <div class="howto-body"></div>
-    <ul class="lines">
-      <li>Walk about, and look for things.</li>
-      <li>Hold your knack if you're not sure where to go.</li>
-      <li>If you're lost, go South three times.</li>
-    </ul>
-    <div class="menu" role="menu"><button data-act="back">Back</button></div>
+    <div class="sheet">
+      <h2 class="fell">How to Play</h2>
+      <div class="howto-body"></div>
+      <ul class="lines">
+        <li>Walk about, and look for things.</li>
+        <li>Hold your knack if you're not sure where to go.</li>
+        <li>If you're lost, go South three times.</li>
+      </ul>
+      <div class="menu" role="menu"><button data-act="back">Back</button></div>
+    </div>
   </section>
 
   <section id="settings" class="screen paper" data-screen hidden>
-    <h2 class="fell">Settings</h2>
-    <div class="menu" role="menu">
-      <button data-act="music" data-adjust></button>
-      <button data-act="sounds" data-adjust></button>
-      <button data-act="mute"></button>
-      <button data-act="vibration"></button>
-      <button data-act="text"></button>
-      <button data-act="reduce"></button>
-      <button data-act="controls">Controls</button>
-      <div class="app-sec" hidden>
-        <h3 class="fell">App</h3>
-        <button data-act="install">Install as an app</button>
-        <p class="ios" hidden>To install, tap Share, then Add to Home Screen.</p>
-        <button data-act="update">Check for updates</button>
-        <p class="status"></p>
-        <p class="version"></p>
+    <div class="sheet">
+      <h2 class="fell">Settings</h2>
+      <div class="menu" role="menu">
+        <button data-act="music" data-adjust></button>
+        <button data-act="sounds" data-adjust></button>
+        <button data-act="mute"></button>
+        <button data-act="vibration"></button>
+        <button data-act="text"></button>
+        <button data-act="reduce"></button>
+        <button data-act="controls">How to Play</button>
+        <div class="app-sec" hidden>
+          <h3 class="fell">App</h3>
+          <button data-act="install">Install as an app</button>
+          <p class="ios" hidden>To install, tap Share, then Add to Home Screen.</p>
+          <button data-act="update">Check for updates</button>
+          <p class="status"></p>
+          <p class="version"></p>
+        </div>
+        <button data-act="report" hidden>Report a bug</button>
+        <button data-act="erase">Erase all progress</button>
+        <button data-act="back">Back</button>
       </div>
-      <button data-act="report" hidden>Report a bug</button>
-      <button data-act="erase">Erase all progress</button>
-      <button data-act="back">Back</button>
     </div>
   </section>
 
   <section id="credits" class="screen paper small" data-screen hidden>
-    <h2 class="fell">Credits</h2>
-    <p>Made by Rich Conlan (idea), after <i>Winnie-the-Pooh</i> (1926) and <i>The House at Pooh Corner</i> (1928) by A.&nbsp;A.&nbsp;Milne, with drawings by E.&nbsp;H.&nbsp;Shepard.</p>
-    <p>Made with <a href="https://github.com/zeveck/gamegen" target="_blank" rel="noopener">gamegen</a> and <a href="https://github.com/zeveck/claygen" target="_blank" rel="noopener">claygen</a>, whose clay look began with <a href="https://github.com/fournarin/claymation" target="_blank" rel="noopener">claymation by Narinthon Yangngam</a>.</p>
-    <p>Music and sound made with ElevenLabs.</p>
-    <p>Fonts: IM Fell English and Patrick Hand (SIL Open Font License).</p>
-    <div class="menu" role="menu"><button data-act="back">Back</button></div>
+    <div class="sheet">
+      <h2 class="fell">Credits</h2>
+      <p>Made by Rich Conlan (idea), after <i>Winnie-the-Pooh</i> (1926) and <i>The House at Pooh Corner</i> (1928) by A.&nbsp;A.&nbsp;Milne, with drawings by E.&nbsp;H.&nbsp;Shepard.</p>
+      <p>Made with <a href="https://github.com/zeveck/gamegen" target="_blank" rel="noopener">gamegen</a> and <a href="https://github.com/zeveck/claygen" target="_blank" rel="noopener">claygen</a>, whose clay look began with <a href="https://github.com/fournarin/claymation" target="_blank" rel="noopener">claymation by Narinthon Yangngam</a>.</p>
+      <p>Music and sound made with ElevenLabs.</p>
+      <p>Fonts: IM Fell English and Patrick Hand (SIL Open Font License).</p>
+      <div class="menu" role="menu"><button data-act="back">Back</button></div>
+    </div>
   </section>
 
   <div id="turn" hidden><img src="assets/img/pooh-sideways.png" alt="" class="tipped"><div class="fell">Turn me sideways</div><div>This wander is made for holding your phone the long way.</div></div>
