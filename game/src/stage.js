@@ -155,7 +155,7 @@ function groundMesh(L, field, wd, mood) {
 }
 
 // ------------------------------------------------------------------ water
-function waterMesh(w, field) {
+function waterMesh(w, field, skip = () => false) {
   const poly = w.poly;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -171,7 +171,7 @@ function waterMesh(w, field) {
   const vert = (i, j) => {
     const k = i * 10000 + j; if (vid.has(k)) return vid.get(k);
     const x = x0 + (i / nx) * (x1 - x0), z = z0 + (j / nz) * (z1 - z0);
-    const s = sd(x, z);
+    const s = Math.min(sd(x, z), field.sdWater(x, z));
     const y = WATER_Y + (fbm(x * 6, z * 6, field.seed + 31) - 0.5) * 0.004;
     P.push(x, y, z); N.push(0, 1, 0);
     U.push((x * ux + z * uz) / 0.5, (-x * uz + z * ux) / 0.5);
@@ -181,7 +181,7 @@ function waterMesh(w, field) {
   };
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const cx = x0 + ((i + 0.5) / nx) * (x1 - x0), cz = z0 + ((j + 0.5) / nz) * (z1 - z0);
-    if (sd(cx, cz) > 0.12) continue;
+    if (sd(cx, cz) > 0.12 || skip(cx, cz)) continue;
     const a = vert(i, j), b = vert(i + 1, j), c = vert(i + 1, j + 1), d = vert(i, j + 1);
     idx.push(a, d, b, b, d, c);
   }
@@ -196,14 +196,15 @@ function waterMesh(w, field) {
   const nr = geom.attributes.normal, ps = geom.attributes.position;
   for (let i = 0; i < nr.count; i++) {
     const x = ps.getX(i), z = ps.getZ(i);
-    const a = (noise2(x * 7, z * 7, field.seed + 61) - 0.5) * 0.5, b = (noise2(x * 7 + 3, z * 7, field.seed + 67) - 0.5) * 0.5;
+    const a = (noise2(x * 7, z * 7, field.seed + 61) - 0.5) * 0.3, b = (noise2(x * 7 + 3, z * 7, field.seed + 67) - 0.5) * 0.3;
     const l = Math.hypot(a, 1, b); nr.setXYZ(i, a / l, 1 / l, b / l);
   }
   const tex = rippleTexture().clone(); tex.needsUpdate = true;
-  const m = clay(0xffffff, { boil: 0, shine: 0.95, prints: 0.05, scale: 6, vertexColors: true, tint: 0.4 });
+  const m = clay(0xffffff, { boil: 0, shine: 0.6, prints: 0.05, scale: 6, vertexColors: true, tint: 0.4 });
   m.sheen = 0.3; m.sheenColor.copy(shallow).multiplyScalar(0.8);
   m.map = tex; m.needsUpdate = true;
-  const mesh = new THREE.Mesh(geom, m); mesh.receiveShadow = true; mesh.name = 'water';
+  // a wide lake takes no shadows: the shadow map is too coarse over that much flat water and it streaks
+  const mesh = new THREE.Mesh(geom, m); mesh.receiveShadow = (x1 - x0) * (z1 - z0) < 3; mesh.name = 'water';
   return { mesh, tex, speed: Math.min(0.12, fl) };
 }
 
@@ -218,7 +219,8 @@ export async function buildStage(L, opts) {
   out.field = field;
   root.add(groundMesh(L, field, wd, mood));
 
-  for (const w of field.waters) { const wm = waterMesh(w, field); root.add(wm.mesh); out.water.push(wm); }
+  // overlapping waters (a stream round an island) sit a hair apart so they never flicker through each other
+  field.waters.forEach((w, i) => { const wm = waterMesh(w, field, (x, z) => field.waters.slice(0, i).some((o) => sdPoly(x, z, o.poly) < 0.1)); wm.mesh.position.y += i * 0.0015; root.add(wm.mesh); out.water.push(wm); });
   // visible walls: banks as raised clay
   for (const w of L.walls) {
     if (w.invisible || ['band', 'water', 'crossing', 'spinney', 'pit'].includes(w.kind)) continue;

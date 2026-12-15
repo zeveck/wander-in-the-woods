@@ -67,8 +67,13 @@ export function groundField(L) {
       if (w.hole) s = Math.max(s, -sdPoly(x, z, w.hole));
       d = Math.min(d, s);
     }
-    return d === Infinity ? d : d + (noise2(x * 3.5, z * 3.5, seed + 5) - 0.5) * 0.09 + (noise2(x * 11, z * 11, seed + 6) - 0.5) * 0.025;
+    if (d === Infinity) return d;
+    // wide water (a lake, the island's stream) ends at a far bank instead of running into the painted sky
+    if (wideBack && !view) d = Math.max(d, -(z + HD + 0.32) * 1.2);
+    return d + (noise2(x * 3.5, z * 3.5, seed + 5) - 0.5) * 0.09 + (noise2(x * 11, z * 11, seed + 6) - 0.5) * 0.025;
   }
+  let wideBack = false;
+  { let n = 0; for (let x = -1.5; x <= 1.5; x += 0.1) if (waters.some((w) => sdPoly(x, -HD - 0.1, w.poly) < 0)) n++; wideBack = n > 0.6 * 31; }
   function h(x, z) {
     const ax = Math.abs(x), inside = ax <= HW && Math.abs(z) <= HD;
     // the stage top: barely lumpy where friends walk
