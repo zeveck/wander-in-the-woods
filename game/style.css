@@ -147,3 +147,4 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 .journal .mappage { overflow: hidden; }
 .journal .mappage .mapbox { flex: 1; min-height: 0; height: auto; }
 @media (max-height: 430px) { .journal .mappage h2 { font-size: 22px; } .journal .mappage { padding: 10px 20px; } .journal .mappage .menu button { min-height: 34px; padding: 2px 14px; } }
+#fps { position: absolute; left: 8px; bottom: 8px; font: 12px monospace; color: #fff; background: rgba(0,0,0,0.5); padding: 2px 6px; z-index: 50; pointer-events: none; }

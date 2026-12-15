@@ -125,7 +125,7 @@ async function stageFor(loc) {
   const key = loc.type === 'path' ? `p:${id}:${variantOf(id) || ''}` : `w:${id}`;
   if (G.cache.has(key)) { const c = G.cache.get(key); G.cache.delete(key); G.cache.set(key, c); return c; }
   const L = loc.type === 'path' ? placeLayout(W, id, variantOf(id)) : woodsLayout(W, G.visit.woods[id].basics, G.friend);
-  const st = await buildStage(L, { world: W, known, phone });
+  const st = await buildStage(L, { world: W, known, phone, scatter: G.scatter ?? 1 });
   G.cache.set(key, st);
   while (G.cache.size > 5) { const [k, old] = G.cache.entries().next().value; if (old === G.stage) break; G.cache.delete(k); disposeTree(old.root); }
   return st;
@@ -966,14 +966,27 @@ function render() {
 }
 
 // ---------------------------------------------------------------- the loop, with frame-time step-down
-let last = performance.now(), acc = 0, slow = 0;
+// Step down when slow: pixel ratio 1 if frames run over 25 ms; then blur 0 and half the scatter if still over 33 ms.
+let last = performance.now(), acc = 0, slowT = 0, slowStep = 0;
+const fpsBox = new URLSearchParams(location.search).has('fps') ? Object.assign(document.body.appendChild(document.createElement('div')), { id: 'fps' }) : null;
+function stepDown(dt) {
+  G.frameMs = (G.frameMs || 16) * 0.95 + dt * 1000 * 0.05;
+  if (fpsBox && clock.frame % 6 === 0) fpsBox.textContent = `${G.frameMs.toFixed(1)} ms  ×${pixelRatio}${G.scatter < 1 ? '  low' : ''}`;
+  if (G.screen !== 'play' || G.trans || document.hidden) { slowT = 0; return; }
+  const limit = slowStep === 0 ? 25 : 33;
+  slowT = G.frameMs > limit ? slowT + dt : 0;
+  if (slowT < 2) return;
+  slowT = 0; G.frameMs = 16;
+  if (slowStep === 0 && pixelRatio > 1) { pixelRatio = 1; resize(); slowStep = 1; }
+  else if (slowStep <= 1) { slowStep = 2; lens.set({ blur: 0 }); lensOpts.blur = 0; G.scatter = 0.5; G.cache.clear(); }
+}
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!G.frozen) { acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 6) { update(1 / 60); acc -= 1 / 60; } if (n >= 6) acc = 0; }
   const still = G.screen !== 'play';
   if (!G.quiet && (!still || G.dirty)) render();
-  if (dt > 0.025 && pixelRatio > 1) { if (++slow > 30) { pixelRatio = 1; resize(); } } else slow = 0;
+  if (!G.quiet && !G.frozen) stepDown(dt);
 }
 addEventListener('resize', resize);
 // sound may start only from a real press
@@ -1014,14 +1027,25 @@ window.__game = {
   npcs: () => G.npcs.map((n) => ({ id: n.id, at: n.pos, why: n.tale ? `tale ${n.tale}` : n.leadIn ? 'lead-in' : n.met ? 'met in the woods' : 'at home' })),
   openTale: (id, step = 0) => { tales.open(String(id)); fs().tales[id].step = step; saved(); return fs().tales[id]; },
   morning: async () => { await morning(); return window.__game.state(); },
+  // renderer.info for this screen: counted across the whole frame (the lens's passes included), once without the
+  // shadow pass and once with it, beside the models.json sum for what's on the stage
   budget: () => {
-    renderer.info.autoReset = false; renderer.info.reset(); renderer.shadowMap.needsUpdate = true;
-    lens.render(clock.frame);
-    const r = { ...renderer.info.render };
-    renderer.info.autoReset = true;
+    const read = (shadow) => {
+      renderer.info.autoReset = false; renderer.info.reset(); renderer.shadowMap.needsUpdate = shadow;
+      lens.render(clock.frame);
+      const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+      renderer.info.autoReset = true; return r;
+    };
+    if (G.player) { G.player.draw(); G.roo?.draw(); }
+    const main = read(false), all = read(true);
+    renderer.shadowMap.needsUpdate = true;
     let tris = 0, meshes = 0;
     scene.traverse((o) => { if (o.isMesh && o.visible) { meshes++; const g = o.geometry; const n = (g.index ? g.index.count : g.attributes.position.count) / 3; tris += n * (o.isInstancedMesh ? o.count : 1); } });
-    return { renderer: { calls: r.calls, triangles: r.triangles }, scene: { meshes, triangles: Math.round(tris) } };
+    const M = W.data.models.models, tri = (id) => M[id]?.triangles || 0;
+    const st = G.stage, puppets = [G.friend, ...G.npcs.map((n) => n.id), G.roo ? 'roo' : null].filter(Boolean).map((id) => FR[id]?.model || W.npcs[id]?.model || id);
+    const sum = st ? (st.pieceTris || 0) + (st.cover?.triangles || 0) + (st.reedTris || 0) + (st.extraTris || 0) + puppets.reduce((t, id) => t + tri(id), 0) + G.finds.reduce((t, f) => t + tri(f.model), 0) : 0;
+    return { main, shadow: { calls: all.calls - main.calls, triangles: all.triangles - main.triangles }, total: all,
+      scene: { meshes, triangles: Math.round(tris) }, models: { sum, puppets: puppets.length }, pixelRatio, scatter: G.scatter ?? 1, blur: lensOpts.blur, frameMs: +(G.frameMs || 0).toFixed(1) };
   },
   three: () => ({ scene, camera: cam.camera, cam, renderer, lens, G, THREE, set, render }),
   stageInfo: () => G.stage && { cover: G.stage.cover?.list.length, coverTris: G.stage.cover?.triangles, pieces: G.stage.pieces.length, water: G.stage.water.length },

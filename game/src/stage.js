@@ -243,11 +243,14 @@ export async function buildStage(L, opts) {
   // ground cover massed at the edges and corners, on the lip and at the sides; reeds at the water
   // the ground cover gets what the screen's triangle budget leaves after the pieces and four puppets
   const pieceTris = L.pieces.reduce((t, p) => t + (models[p.model]?.triangles || 2000), 0);
-  const coverBudget = opts.coverBudget ?? Math.max(50000, Math.min(125000, 300000 - 4 * 28000 - 32000 - pieceTris));
+  // opts.scatter (0..1): less ground cover when the game has stepped down for a slow device
+  const scatter = opts.scatter ?? 1;
+  const coverBudget = (opts.coverBudget ?? Math.max(50000, Math.min(125000, 300000 - 4 * 28000 - 32000 - pieceTris))) * scatter;
   out.pieceTris = pieceTris;
-  const cover = coverPlan(L, mood, models, field, { budget: coverBudget, max: L.kind === 'woods' ? 200 : 190, kinds: L.coverKinds || null });
+  const cover = coverPlan(L, mood, models, field, { budget: coverBudget, max: Math.round((L.kind === 'woods' ? 200 : 190) * scatter), kinds: L.coverKinds || null });
   out.cover = cover;
-  const reeds = reedPlan(L, models, field);
+  const reeds = reedPlan(L, models, field, { max: Math.round(22 * scatter) });
+  out.reedTris = reeds.reduce((t, c) => t + (models[c.model]?.triangles || 0), 0);
   const byKind = {};
   for (const c of [...cover.list, ...reeds]) (byKind[c.model] ||= []).push({ ...c, y: field.h(c.at[0], c.at[1]) - 0.004 });
   for (const [k, list] of Object.entries(byKind)) jobs.push(instanced(k, list).then((g) => { g.name = 'cover:' + k; root.add(g); }));
@@ -291,7 +294,9 @@ export async function buildStage(L, opts) {
       if (field.sdWater(x, z) < 0.12) continue;
       fars.push({ at: [x, z], y: field.h(x, z) - 0.02, rot: rng.int(360), scale: rng.range(0.55, 0.8) });
     }
-    jobs.push(instanced(rng.chance(0.25) ? 'far-beech' : kinds, fars).then((g) => { g.name = 'far-trees'; root.add(g); }));
+    const farKind = rng.chance(0.25) ? 'far-beech' : kinds;
+    out.extraTris = (out.extraTris || 0) + fars.length * (models[farKind]?.triangles || 0);
+    jobs.push(instanced(farKind, fars).then((g) => { g.name = 'far-trees'; root.add(g); }));
   }
   const flank = [];
   const treeKind = resolveModel((mood.trees || ['beech-tree'])[0], [hash(L.id) % 7, 0]);
@@ -302,6 +307,7 @@ export async function buildStage(L, opts) {
       flank.push({ at: [x, z], y: field.h(x, z) - 0.01, rot: rng.int(360), scale: rng.range(0.85, 1.1) });
     }
   }
+  out.extraTris = (out.extraTris || 0) + flank.length * (models[treeKind]?.triangles || 0) + L.signs.length * (models.signpost?.triangles || 0);
   if (flank.length) jobs.push(instanced(treeKind, flank).then((g) => { g.name = 'flank-trees'; root.add(g); }));
   const bd = (W.place[L.id]?.backdrop) || mood.backdrop || L.mood;
   const tex = (await backdropTexture(bd)).clone();
