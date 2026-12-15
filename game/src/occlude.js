@@ -1,0 +1,87 @@
+// occlude.js: anything taller that comes between the camera and the player's friend (a set piece, a tree, a
+// house, another friend) fades to 30% while it does, and back when it doesn't ("Screens and the stage").
+// A faded thing gets its own see-through copies of its materials (the clay shader kept), swapped back once it is
+// solid again, so the set stays opaque (and cheap) the rest of the time.
+
+import * as THREE from 'three';
+
+const FADED = 0.3, RATE = 1 / 0.25;   // fade in a quarter of a second
+const ray = new THREE.Raycaster(), box = new THREE.Box3(), v = new THREE.Vector3(), to = new THREE.Vector3();
+
+function fadeMaterial(m) {
+  const f = m.clone();
+  // clone() doesn't carry the clay shader hooks: keep them, so it still looks like clay
+  f.onBeforeCompile = m.onBeforeCompile;
+  f.customProgramCacheKey = m.customProgramCacheKey;
+  f.userData = m.userData;
+  f.transparent = true; f.depthWrite = true; f.opacity = 1;
+  return f;
+}
+
+export function makeOccluder() {
+  const state = new Map();   // object -> { a (opacity now), meshes: [{ mesh, orig, fade }] }
+
+  function setOpacity(obj, s, a) {
+    s.a = a;
+    if (!s.meshes && obj.userData.fadeMeshes) s.meshes = obj.userData.fadeMeshes;
+    if (!s.meshes) {
+      s.meshes = obj.userData.fadeMeshes = [];
+      obj.traverse((o) => {
+        if (!o.isMesh || o.isSprite || o.userData.glint) return;
+        const orig = o.material, mats = Array.isArray(orig) ? orig : [orig];
+        if (mats.some((m) => m.transparent)) return;   // signs, glass: leave them be
+        s.meshes.push({ mesh: o, orig, fade: Array.isArray(orig) ? mats.map(fadeMaterial) : fadeMaterial(orig) });
+      });
+    }
+    for (const r of s.meshes) {
+      if (a >= 0.999) { r.mesh.material = r.orig; continue; }
+      r.mesh.material = r.fade;
+      for (const m of Array.isArray(r.fade) ? r.fade : [r.fade]) m.opacity = a;
+    }
+  }
+
+  // camera: the play camera. who: { pos:[x,z], y, h } the player's friend. pieces: the stage's set pieces.
+  // npcs: [{ pos, height, puppet }]. dt: seconds since the last call.
+  function update(camera, who, pieces, npcs, dt) {
+    const want = new Map();
+    if (who) {
+      const eye = camera.getWorldPosition(new THREE.Vector3());
+      const pts = [0.2, 0.55, 0.9].map((k) => new THREE.Vector3(who.pos[0], who.y + who.h * k, who.pos[1]));
+      const blocks = (obj, precise) => {
+        box.setFromObject(obj, false);
+        if (box.max.y < who.y + who.h * 0.35) return false;          // low things never hide anyone
+        for (const p of pts) {
+          to.copy(p).sub(eye); const len = to.length(); to.divideScalar(len);
+          ray.set(eye, to); ray.far = len - 0.04;
+          if (!ray.ray.intersectsBox(box)) continue;
+          if (!precise) { if (ray.ray.intersectBox(box, v) && v.distanceTo(eye) < len - 0.06) return true; continue; }
+          if (ray.intersectObject(obj, true).some((h) => h.object.isMesh && !h.object.isSprite && h.distance < len - 0.04)) return true;
+        }
+        return false;
+      };
+      for (const o of pieces || []) {
+        const pc = o.userData.piece;
+        if (!o.visible || !pc || pc.dressing) continue;
+        // only what stands nearer the camera than the friend (south of them) can come between
+        if (pc.at[1] < who.pos[1] - 0.25) continue;
+        if (blocks(o, true)) want.set(o, FADED);
+      }
+      for (const n of npcs || []) {
+        const o = n.puppet?.holder; if (!o || !o.parent) continue;
+        if (n.pos[1] < who.pos[1] + 0.03 || n.height < who.h * 0.6) continue;
+        if (blocks(o, false)) want.set(o, FADED);
+      }
+    }
+    // ease every faded thing toward what it should be now; anything gone from the screen is put back at once
+    for (const o of want.keys()) if (!state.has(o)) state.set(o, { a: 1 });
+    for (const [o, s] of state) {
+      const target = want.get(o) ?? 1;
+      const gone = !o.parent || (!(pieces || []).includes(o) && !(npcs || []).some((n) => n.puppet?.holder === o));
+      const a = gone ? 1 : target < s.a ? Math.max(target, s.a - RATE * dt * (1 - FADED)) : Math.min(target, s.a + RATE * dt * (1 - FADED));
+      if (a !== s.a || gone) setOpacity(o, s, a);
+      if (a >= 0.999) state.delete(o);
+    }
+  }
+  function reset() { for (const [o, s] of state) setOpacity(o, s, 1); state.clear(); }
+  return { update, reset, faded: () => [...state.entries()].map(([o, s]) => ({ name: o.name || o.userData.model, a: +s.a.toFixed(2) })) };
+}

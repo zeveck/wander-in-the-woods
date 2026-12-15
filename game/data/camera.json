@@ -13,5 +13,5 @@
   "title": {"pitch": 24, "target": [0.1, 0.1, 0], "width": 2.6, "height": 1.2},
   "lens": {"blur": 1.2, "blurPhone": 0.8, "blurStill": 1.6, "band": 0.35, "vignette": 0.25, "grain": 0.015},
   "check": {"sizes": [[844, 390], [667, 375], [1280, 720], [1024, 768]], "exitLimit": 0.88, "markerInset": 0.12},
-  "stage": {"width": 3, "depth": 2, "cell": 0.05, "exitWidth": 0.6, "exitReach": 0.5, "labelReach": 0.5}
+  "stage": {"width": 3, "depth": 2, "cell": 0.05, "exitWidth": 0.6, "exitReach": 0.5, "labelReach": 0.7}
 }

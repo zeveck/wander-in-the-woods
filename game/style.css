@@ -25,7 +25,9 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .ico-pause { width: 16px; height: 18px; border-left: 5px solid var(--ink); border-right: 5px solid var(--ink); }
 .ico-book { width: 26px; height: 20px; background: linear-gradient(90deg, #8a5a3a 0 46%, #6e4a30 46% 54%, #8a5a3a 54%); border-radius: 3px 3px 2px 2px; box-shadow: inset 0 -3px 0 #f3e8cf; }
 #bag { position: absolute; left: calc(74px + env(safe-area-inset-left)); top: calc(16px + env(safe-area-inset-top)); display: flex; gap: 6px; }
-#bag .item { width: 44px; height: 44px; border-radius: 10px; background: rgba(243, 232, 207, 0.9); border: 2px solid var(--edge); display: grid; place-items: center; font-size: 13px; text-align: center; line-height: 1; padding: 2px; }
+#bag .item { width: 44px; height: 44px; border-radius: 10px; background: rgba(243, 232, 207, 0.9); border: 2px solid var(--edge); display: grid; place-items: center; font-size: 12px; text-align: center; line-height: 1; padding: 2px; overflow: hidden; }
+#bag .item img { width: 38px; height: 38px; object-fit: contain; display: block; }
+#bag .item span { max-width: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #placeName { position: absolute; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); font-size: calc(26px * var(--ts)); color: #fdf6e4; text-shadow: 0 1px 3px rgba(40, 28, 15, 0.8), 0 0 10px rgba(40, 28, 15, 0.5); white-space: nowrap; transition: opacity 0.8s; pointer-events: auto; }
 #placeName.faded { opacity: 0; }
 
@@ -45,7 +47,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #prompts svg { width: 28px; height: 28px; }
 
 /* ---------- labels, bubbles, fade */
-.paper-label { position: absolute; transform: translate(-50%, -100%); padding: 3px 12px 4px; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px 10px 7px 11px; font-size: calc(18px * var(--ts)); box-shadow: 0 2px 5px rgba(40, 30, 20, 0.3); white-space: nowrap; pointer-events: none; }
+.paper-label { position: absolute; padding: 3px 12px 4px; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px 10px 7px 11px; font-size: calc(18px * var(--ts)); box-shadow: 0 2px 5px rgba(40, 30, 20, 0.3); white-space: nowrap; pointer-events: none; }
 .bubble { position: absolute; max-width: min(380px, 44vw); transform: none; padding: 8px 14px 10px; background: #fbf5e6; border: 2px solid #8a7458; border-radius: 16px 18px 15px 19px; font-size: calc(19px * var(--ts)); line-height: 1.22; box-shadow: 0 3px 8px rgba(40, 30, 20, 0.3); pointer-events: auto; text-wrap: pretty; }
 .bubble::after { content: ''; position: absolute; left: var(--tx, 50%); bottom: -11px; margin-left: -9px; border: 9px solid transparent; border-top-color: #8a7458; border-bottom: 0; }
 .bubble .who { letter-spacing: 0.02em; font-size: 0.82em; color: #7a6040; }
@@ -109,6 +111,7 @@ body.big { --ts: 1.2; }
 #btnDo.idle { opacity: 0.55; }
 /* juice: a find flying to the journal, the journal giving a wobble */
 .flyer { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: 0 0 10px 3px rgba(255, 230, 150, 0.8); pointer-events: none; z-index: 30; }
+.flyer.icon { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 0; box-shadow: none; background: center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(255, 236, 170, 0.95)); }
 @keyframes wobble { 0% { transform: rotate(0) scale(1); } 25% { transform: rotate(-9deg) scale(1.12); } 50% { transform: rotate(7deg) scale(1.08); } 75% { transform: rotate(-4deg) scale(1.03); } 100% { transform: rotate(0) scale(1); } }
 .hudbtn.wobble { animation: wobble 0.5s steps(6); }
 #holdHint { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(64px + env(safe-area-inset-bottom)); padding: 6px 12px; background: var(--paper); border: 2px solid var(--edge); border-radius: 18px; font-size: calc(17px * var(--ts)); box-shadow: 0 3px 10px rgba(30, 20, 10, 0.3); transition: opacity 0.8s; display: flex; align-items: center; gap: 8px; }
@@ -152,6 +155,28 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 @media (max-height: 430px) { .journal .mappage h2 { font-size: 22px; } .journal .mappage { padding: 10px 20px; } .journal .mappage .menu button { min-height: 34px; padding: 2px 14px; } }
 #fps { position: absolute; left: 8px; bottom: 8px; font: 12px monospace; color: #fff; background: rgba(0,0,0,0.5); padding: 2px 6px; z-index: 50; pointer-events: none; }
 /* on a short screen the journal scrolls; its buttons stay in reach at the bottom */
-@media (max-height: 560px) { .journal .page > .menu.row { position: sticky; bottom: -22px; margin: 6px -32px -22px; padding: 10px 0 12px; background: linear-gradient(to bottom, rgba(243, 232, 207, 0), rgba(243, 232, 207, 0.97) 35%); } }
 @media (max-height: 430px) { #pause h2 { font-size: calc(24px * var(--ts)); margin: 0 0 4px; } #pause .menu { gap: 6px; } #pause .menu button { min-height: 36px; padding: 2px 16px; font-size: calc(17px * var(--ts)); } }
 @media (max-width: 760px) { #choose .friends { gap: 6px; } #choose .friends button { width: min(96px, calc((94vw - 90px) / 7)); font-size: 16px; } }
+
+/* the journal: tabs along the top, pages of clay icons (silhouettes until found) */
+.journal .page { display: flex; flex-direction: column; overflow: hidden; }
+.journal .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 6px; }
+.journal .tabs button { min-width: 0; min-height: 36px; padding: 2px 14px; font-size: calc(18px * var(--ts)); }
+.journal .tabs button.on { background: #e2cf9f; border-color: #8a7458; }
+.journal .tabs button.close { margin-left: 10px; }
+.journal .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 4px 6px; }
+.journal .count { text-align: center; margin: 2px 0 6px; color: #6e5a40; }
+.journal ul.cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 12px; }
+.journal ul.cards li { display: flex; gap: 8px; align-items: flex-start; }
+.journal ul.cards li::before { display: none; }
+.journal ul.cards img, .journal ul.cards .noimg { flex: 0 0 64px; width: 64px; height: 64px; object-fit: contain; }
+.journal ul.cards .noimg { border-radius: 50%; background: rgba(138, 116, 88, 0.18); }
+.journal ul.cards b { display: block; font-weight: normal; font-size: 1.02em; line-height: 1.15; }
+.journal ul.cards small { display: block; font-size: 0.84em; line-height: 1.2; color: #5e4c38; margin-top: 2px; }
+.journal ul.cards li.missing b { color: #a8987e; }
+.journal ul.friends img { flex-basis: 72px; width: 72px; height: 72px; }
+.journal ul.friends img.sil { filter: brightness(0) opacity(0.3); }
+.journal li.open::before { background: linear-gradient(90deg, #c9902e 50%, transparent 50%); }
+.journal .body.page-places { display: grid; place-items: center; overflow: hidden; }
+.journal .body.page-places .mapbox { width: 100%; height: 100%; }
+@media (max-height: 430px) { .journal .page { padding: 8px 18px; } .journal h2 { font-size: 22px; } .journal .tabs { margin: 2px 0 4px; gap: 4px; } .journal .tabs button { min-height: 32px; padding: 1px 10px; font-size: 16px; } .journal ul.cards img, .journal ul.cards .noimg { flex-basis: 48px; width: 48px; height: 48px; } .journal ul.cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }

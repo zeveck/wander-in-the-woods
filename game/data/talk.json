@@ -3337,5 +3337,16 @@
   "rooHopIn": "In you get, dear.",
   "rooWait": "Don't be long, dear.",
   "cantCross": "Not that way. Not for me."
+ },
+ "journalFriends": {
+  "pooh": "A Bear of Very Little Brain, who lives under the name of Sanders and is fond of a little something.",
+  "piglet": "A Very Small Animal, entirely surrounded by water now and then, and braver than he knows.",
+  "eeyore": "The old grey Donkey, by the thistles in his Gloomy Place. Thanks for noticing him.",
+  "owl": "Owl, who lives at The Chestnuts and can spell TUESDAY, more or less.",
+  "rabbit": "Rabbit, who has Friends-and-Relations, and Captains them, and likes things Organized.",
+  "kanga": "Kanga, who keeps Roo in her pocket and everybody tidy.",
+  "tigger": "Tigger, who bounces, and is quite sure Tiggers like everything, until they try it.",
+  "roo": "Roo, who is Small, and wants to be Brave, and jumps.",
+  "robin": "Christopher Robin, who knows what to do, mostly, and lives at the top of the Forest."
  }
 }

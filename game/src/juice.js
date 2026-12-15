@@ -136,13 +136,15 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
 }
 
 // The find flies up into the journal icon (HTML), and the icon gives a little wobble.
-export function flyToJournal(from, colour = '#e8c060') {
+export function flyToJournal(from, colour = '#e8c060', icon = null) {
   const target = document.getElementById('btnJournal');
   if (!target || !from) return;
   const r = target.getBoundingClientRect();
   const el = document.createElement('div');
   el.className = 'flyer';
-  el.style.left = from[0] + 'px'; el.style.top = from[1] + 'px'; el.style.background = colour;
+  el.style.left = from[0] + 'px'; el.style.top = from[1] + 'px';
+  // the find itself, as its clay icon, flies into the journal (a golden spark if it has none)
+  if (icon) { el.classList.add('icon'); el.style.backgroundImage = `url(${icon})`; } else el.style.background = colour;
   document.getElementById('game').appendChild(el);
   const dx = r.left + r.width / 2 - from[0], dy = r.top + r.height / 2 - from[1];
   // stepped on twos: 12 positions a second along a curve

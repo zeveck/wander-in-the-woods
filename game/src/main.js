@@ -24,6 +24,9 @@ import * as Sound from './sound.js';
 import { makeJuice, flyToJournal, rumble } from './juice.js';
 import { makeWhereNext } from './wherenext.js';
 import { mapSVG } from './map.js';
+import { makeJournal, findIcon, itemIcon, noteMet } from './journal.js';
+import { makeOccluder } from './occlude.js';
+const occluder = makeOccluder();
 const whereNext = makeWhereNext();
 import { loadSave, writeSave, clearSave, friendSave, freshSave } from './save.js';
 import { DIRS, STAGE_VEC, fill, hash, clamp } from './util.js';
@@ -576,7 +579,7 @@ function collect(f) {
   saved();
   audio.chime(G.ctrl === 'roo' ? 'roo' : G.friend); audio.sfx('pop-crumbs', { vol: 0.8 });
   const fp = f.obj?.position;
-  if (fp) { juice.crumbs([fp.x, fp.z], fp.y + 0.03); flyToJournal(toScreen([fp.x, fp.y + 0.05, fp.z])); }
+  if (fp) { juice.crumbs([fp.x, fp.z], fp.y + 0.03); flyToJournal(toScreen([fp.x, fp.y + 0.05, fp.z]), undefined, findIcon(W, G.friend, f)); }
   rumble(G.save.settings.vibration, 0.35, 90);
   const clip = f.def?.verdict && me().puppet.has('taste') ? 'taste' : 'cheer';
   if (clip === 'taste') audio.sfx('tigger-taste');
@@ -617,6 +620,8 @@ function knack() {
       w.stage('think', 1.4, { clip: w.puppet.has('think') ? 'think' : 'idle' });
       const hidden = G.finds.filter((f) => f.needs === 'think' && !f.obj.visible);
       hidden.forEach((f) => { f.obj.visible = true; });
+      // he turns his head to it, and says where
+      if (hidden[0]) { w.puppet.faceTarget = Math.atan2(hidden[0].at[0] - w.pos[0], hidden[0].at[1] - w.pos[1]); }
       const near = G.finds.filter((f) => f.obj.visible).sort((a, b) => dist(a.at, w.pos) - dist(b.at, w.pos))[0];
       think(hidden.length ? "There's a smell of honey somewhere about. Over there, I think." : near ? 'Something over there, I think. Think, think, think.' : 'Think, think, think. Nothing much here, I think.');
       return;
@@ -766,20 +771,25 @@ function playUpdate(dt) {
 function overlays() {
   if (G.screen !== 'play' || !G.layout) { UI.showExitLabel(null); return; }
   const w = me();
+  // the exit label: only while walking toward an exit, beside its paper arrow, never with a bubble or the place name up
   let best = null;
-  for (const d of DIRS) {
-    const ep = exitPoint(d, 0.12), dd = dist(ep, w.pos);
-    if (dd < cfg.stage.labelReach && (!best || dd < best.dd)) { const l = exitLabel(d); if (l) best = { d, dd, l, ep }; }
+  const sp = Math.hypot(w.vel[0], w.vel[1]), head = sp > 0.05 ? [w.vel[0] / sp, w.vel[1] / sp] : null;
+  if (head && !UI.bubbleOpen() && !UI.placeNameUp()) for (const d of DIRS) {
+    const ep = exitPoint(d, 0.12), dd = dist(ep, w.pos), v = STAGE_VEC[d];
+    if (dd < cfg.stage.labelReach && head[0] * v[0] + head[1] * v[1] > 0.5 && (!best || dd < best.dd)) { const l = exitLabel(d); if (l) best = { d, dd, l }; }
   }
-  if (best && !G.trans && !UI.topScreen()) { const s = toScreen([best.ep[0], 0.12, best.ep[1]]); UI.showExitLabel(best.l, s[0], s[1]); }
-  else UI.showExitLabel(null);
+  if (best && !G.trans && !UI.topScreen()) {
+    const m = G.layout.markers[best.d], s = toScreen([m[0], 0.09, m[1]]);
+    UI.showExitLabel(best.l, s[0], s[1], bubbleAvoid(null));
+  } else UI.showExitLabel(null);
   UI.placeBubble();
   const t = !G.trans && !UI.topScreen() ? doTarget() : null;
   UI.setPrompts(input.device(), input.state.padKind, t?.label || '', knackLabel());
   const menu = !!UI.topScreen();
   UI.el.prompts.style.visibility = menu ? 'hidden' : '';
   UI.el.touch.style.visibility = menu ? 'hidden' : '';
-  UI.setBag(fs().bag.map((it) => W.data.tales.items?.[it]?.name || it));
+  UI.setBag(fs().bag.map((it) => ({ id: it, name: W.data.tales.items?.[it]?.name || it, icon: itemIcon(W, it) })));
+  noteMet(fs(), G.npcs);
   UI.setStreak(G.visit.streak);
 }
 
@@ -806,7 +816,7 @@ UI.onAction(async (screen, act) => {
     else if (act === 'choose') { UI.closeAll(); toTitle(); openChoose(); }
     else if (act === 'title') { UI.closeAll(); toTitle(); }
   } else if (screen === 'journal') {
-    if (act === 'map' || act === 'pages') { journalPage(act === 'map'); audio.sfx('page-turn'); }
+    if (act?.startsWith('page:')) { journal.show(act.slice(5)); audio.sfx('page-turn'); }
     else { UI.closeScreen('journal'); audio.sfx('journal-close'); }
   }
   else if (screen === 'settings') {
@@ -880,33 +890,10 @@ function openPause(note = '') {
   audio.paused(true); UI.openScreen('pause'); G.player?.stop(); input.take('back'); input.take('confirm'); }
 let stampList = null;
 fetch('assets/img/stamps/stamps.json').then((r) => (r.ok ? r.json() : [])).then((l) => { stampList = l; }).catch(() => { stampList = []; });
-function journalPage(map) {
-  const j = document.getElementById('journal');
-  j.querySelector('.page:not(.mappage)').hidden = map;
-  j.querySelector('.mappage').hidden = !map;
-  if (map) {
-    const f = fs(), here = G.loc?.type === 'path' ? G.loc.place : G.visit?.woods?.[G.loc?.id]?.departure || null;
-    const stamps = Object.fromEntries((stampList || []).map((id) => [id, `assets/img/stamps/${id}.webp`]));
-    j.querySelector('.mapbox').innerHTML = mapSVG(W, { visited: f.visited, here, inWoods: G.loc?.type === 'woods', stamps });
-  }
-  UI.refocus?.();
-}
+// the journal (journal.js): five pages, clay icons
+const journal = makeJournal({ W, G, fs, tales, mapSVG, stamps: () => stampList, UI });
 function openJournal() {
-  const f = fs(), fr = FR[G.friend];
-  const j = document.getElementById('journal');
-  j.querySelector('h2').textContent = `${fr.fullName || fr.name}'s Journal`;
-  j.querySelector('.hint').textContent = tales.whereNext(G.loc);
-  const mine = W.data.finds.finds.filter((x) => x.friend === G.friend);
-  const total = 12;
-  j.querySelector('.finds').innerHTML = mine.map((x) => `<li class="${f.finds.includes(x.id) ? 'found' : 'missing'}"${f.finds.includes(x.id) ? ` title="${(x.verdict || x.text || x.line).replace(/"/g, '&quot;')}"` : ''}>${f.finds.includes(x.id) ? x.name + (x.verdict ? `<br><small>${x.verdict}</small>` : '') : '?'}</li>`).join('') +
-    Array.from({ length: Math.max(0, total - mine.length) }, () => '<li class="missing">?</li>').join('');
-  j.querySelector('.extra').textContent = `${f.finds.length} of ${total} ${fr.collects.name}` + (f.woodsFinds ? `, and ${f.woodsFinds} more found wandering` : '') + (f.curiosities.length ? `. Curiosities seen: ${f.curiosities.length} of 20.` : '.');
-  j.querySelector('.tales').innerHTML = (W.data.tales.orders[G.friend] || []).filter((id) => W.data.tales.tales[id]).map((id) => {
-    const s = f.tales[id]; const t = W.data.tales.tales[id];
-    return `<li class="${s?.state === 'done' ? 'found' : 'missing'}">${s ? t.title : '...'}</li>`;
-  }).join('');
-  journalPage(false);
-  UI.openScreen('journal'); audio.sfx('journal-open');
+  journal.open(); audio.sfx('journal-open');
   G.player?.stop(); input.take('back'); input.take('confirm');
 }
 
@@ -1056,6 +1043,7 @@ function render() {
     G.player.draw(); G.roo?.draw();
     for (const n of G.npcs) n.puppet.place(n.pos[0], n.pos[1], G.layout.grid.deckAt(n.pos[0], n.pos[1]) + (n.y || 0));
     cam.update(me().pos, 1 / 60, false, me().flying ? 0 : me().y || 0);
+    { const w = me(), h = w.puppet.holder; occluder.update(cam.camera, h.parent ? { pos: w.pos, y: h.position.y, h: w.def.height } : null, G.stage?.pieces, G.npcs, 1 / 60); }
     overlays();
   } else if (G.title) for (const p of G.title.cast) p.place(p.holder.position.x, p.holder.position.z);
   lens.render(clock.frame);
@@ -1114,6 +1102,7 @@ window.__game = {
   }),
   frames: () => G.frameLog,
   offscreen: () => G.offscreen || [],
+  faded: () => occluder.faded(),
   step: (seconds = 0, draw = false) => { G.frozen = true; const n = Math.round(seconds * 60); for (let i = 0; i < n; i++) update(1 / 60); if (!G.quiet || draw) render(); return window.__game.state(); },
   resume: () => { G.frozen = false; last = performance.now(); },
   quiet: (on = true) => { G.quiet = on; },

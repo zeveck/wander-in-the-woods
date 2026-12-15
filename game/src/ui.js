@@ -108,7 +108,7 @@ export function placeBubble() {
   if (!bub) return;
   const p = bub.at?.();
   const w = el.bubble.offsetWidth, h = el.bubble.offsetHeight;
-  const top = innerHeight < 500 ? 6 : 64, bottom = innerHeight - (el.touch.hidden ? 44 : 104), left = 8, right = innerWidth - 8;
+  const top = hudTop(), bottom = innerHeight - (el.touch.hidden ? 44 : 104), left = 8, right = innerWidth - 8;
   const avoid = (bub.avoid?.() || []).filter(Boolean);
   const cands = p
     ? [[p[0] - w / 2, p[1] - 14 - h, 'up', 0], [p[0] - w + 34, p[1] - 14 - h, 'up', 8], [p[0] - 34, p[1] - 14 - h, 'up', 8],
@@ -130,14 +130,32 @@ export function placeBubble() {
   el.bubble.style.left = best.x + 'px'; el.bubble.style.top = best.y + 'px';
 }
 
-export function showExitLabel(text, sx, sy) {
+// The exit label sits beside its paper arrow (ax, ay), on whichever side keeps it off the friends (avoid: screen
+// boxes) and clear of the HUD along the top.
+export function showExitLabel(text, ax, ay, avoid = []) {
   if (!text) { el.exitLabel.hidden = true; return; }
   el.exitLabel.hidden = false;
   if (el.exitLabel.textContent !== text) el.exitLabel.textContent = text;
-  const r = el.exitLabel.getBoundingClientRect();
-  el.exitLabel.style.left = Math.max(r.width / 2 + 6, Math.min(innerWidth - r.width / 2 - 6, sx)) + 'px';
-  el.exitLabel.style.top = Math.max(r.height + 70, Math.min(innerHeight - 8, sy - 10)) + 'px';
+  const w = el.exitLabel.offsetWidth, h = el.exitLabel.offsetHeight;
+  const top = hudTop(), bottom = innerHeight - (el.touch.hidden ? 8 : 100);
+  const cands = [[ax + 16, ay - h / 2, 0], [ax - 16 - w, ay - h / 2, 0], [ax - w / 2, ay - 18 - h, 6], [ax - w / 2, ay + 12, 10], [ax + 16, ay - h - 30, 20], [ax - 16 - w, ay - h - 30, 20]];
+  let best = null;
+  for (const [x0, y0, pref] of cands) {
+    const x = Math.max(6, Math.min(innerWidth - w - 6, x0)), y = Math.max(top, Math.min(bottom - h, y0));
+    const box = { x0: x, y0: y, x1: x + w, y1: y + h };
+    let cost = pref + Math.hypot(x - x0, y - y0) * 0.5;
+    for (const a of avoid) cost += overlap(box, a) * 0.2;
+    if (!best || cost < best.cost) best = { x, y, cost };
+  }
+  el.exitLabel.style.left = best.x + 'px'; el.exitLabel.style.top = best.y + 'px';
 }
+// Nothing that floats over the play (bubbles, labels) goes above this: the HUD buttons along the top.
+export function hudTop() {
+  let b = 0;
+  for (const e of [$('#btnPause'), $('#hudRight'), el.bag]) { if (!e || el.hud.hidden) continue; const r = e.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom); }
+  return Math.max(innerHeight < 500 ? 58 : 64, b + 6);
+}
+export const placeNameUp = () => !el.placeName.classList.contains('faded') && !!el.placeName.textContent;
 
 let placeTimer = 0;
 export function showPlaceName(name) {
@@ -147,10 +165,12 @@ export function showPlaceName(name) {
 el.placeName.addEventListener('pointerdown', () => showPlaceName(el.placeName.textContent));
 
 export function setStreak(n) { el.streakDots.forEach((d, i) => d.classList.toggle('on', i < n)); }
+// The bag: each thing carried as its little clay icon (its name on hover and for screen readers).
 export function setBag(items) {
-  const key = items.join('|'); if (el.bag.dataset.key === key) return;
+  const key = items.map((it) => it.id).join('|'); if (el.bag.dataset.key === key) return;
   el.bag.dataset.key = key;
-  el.bag.innerHTML = items.map((it) => `<div class="item">${it.replace(/-/g, ' ')}</div>`).join('');
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  el.bag.innerHTML = items.map((it) => `<div class="item" title="${esc(it.name)}" aria-label="${esc(it.name)}">${it.icon ? `<img src="${it.icon}" alt="">` : `<span>${esc(it.name.split(' ')[0])}</span>`}</div>`).join('');
 }
 
 // ---------------------------------------------------------------- prompts
