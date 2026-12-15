@@ -1,38 +1,3337 @@
 {
-  "note": "Lines are chosen by: speaker, you (the playing friend), tale state, time of day, what you have just found; most specific first, then the fallback chain.",
-  "lines": [
+ "note": "Friends' talk. lines: picked by the most particular match (speaker, then you, then each when-condition: time, place (\"home\" = the speaker's own home, \"away\", \"woods\" or a place id), tale (\"<id>\" open or \"<id>:done\"), first (first talk today with this speaker)), taking turns among equals; \"then\" lets another friend add a line (Roo, mostly). {you} is the playing friend's name. arrivals: the first time the playing friend reaches a place. woods: chance meetings in the generated woods. home: the playing friend's own lines at bed, rest, evening and stepping out. thoughts: fixed thoughts used by the code.",
+ "lines": [
+  {
+   "speaker": "pooh",
+   "you": "piglet",
+   "line": "Hallo, Piglet. I was just wondering if it was time for a little something."
+  },
+  {
+   "speaker": "pooh",
+   "you": "piglet",
+   "line": "Piglet, I've made up a hum about you. It's mostly about how Small you are, but in a nice way."
+  },
+  {
+   "speaker": "pooh",
+   "you": "piglet",
+   "line": "If I were a Piglet, I should be very brave. Not that you aren't. You are. Very."
+  },
+  {
+   "speaker": "pooh",
+   "you": "piglet",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Piglet. What's for breakfast? I mean, what are you doing today?"
+  },
+  {
+   "speaker": "pooh",
+   "you": "piglet",
+   "when": {
+    "time": "evening"
+   },
+   "line": "It's getting evening-ish, Piglet. Shall I walk you home? Then you can walk me home. Then we'll see."
+  },
+  {
+   "speaker": "pooh",
+   "you": "eeyore",
+   "line": "Hallo, Eeyore. I've been thinking, and I think you're looking very well. For you."
+  },
+  {
+   "speaker": "pooh",
+   "you": "eeyore",
+   "line": "I was going to bring you a present, Eeyore, but I got hungry on the way. It's the thought, isn't it?"
+  },
+  {
+   "speaker": "pooh",
+   "you": "eeyore",
+   "line": "Tiddely pom. That was a hum, Eeyore. For cheering up. Did it?"
+  },
+  {
+   "speaker": "pooh",
+   "you": "eeyore",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Eeyore. It's a lovely morning. You could be in it, if you liked."
+  },
+  {
+   "speaker": "pooh",
+   "you": "eeyore",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Eeyore. I hope the thistles don't keep you awake. Or the gloom."
+  },
+  {
+   "speaker": "pooh",
+   "you": "owl",
+   "line": "Hallo, Owl. Could you spell me something? Not a long word. A short one, like HUNNY."
+  },
+  {
+   "speaker": "pooh",
+   "you": "owl",
+   "line": "Owl, you know everything. What comes after Elevenses? I know there is something."
+  },
+  {
+   "speaker": "pooh",
+   "you": "owl",
+   "line": "I'm a Bear of Very Little Brain, Owl, and long words Bother me. So if you could use short ones..."
+  },
+  {
+   "speaker": "pooh",
+   "you": "owl",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Owl. Is it a Customary Procedure sort of morning?"
+  },
+  {
+   "speaker": "pooh",
+   "you": "owl",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Owl. You'll be up all night, I expect. I'll be up all night too, in my dreams."
+  },
+  {
+   "speaker": "pooh",
+   "you": "rabbit",
+   "line": "Hallo, Rabbit. Is there anything Organized for lunch? I only ask."
+  },
+  {
+   "speaker": "pooh",
+   "you": "rabbit",
+   "line": "Rabbit, when you have done Organizing, could you come and be ordinary for a bit?"
+  },
+  {
+   "speaker": "pooh",
+   "you": "rabbit",
+   "line": "I don't think I'll stop for a little something today, Rabbit. Unless you were going to say."
+  },
+  {
+   "speaker": "pooh",
+   "you": "rabbit",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Rabbit. You're up early. Is it because of Plans?"
+  },
+  {
+   "speaker": "pooh",
+   "you": "rabbit",
+   "when": {
+    "time": "evening"
+   },
+   "line": "You've been busy all day, Rabbit. I can tell. Your whiskers are all Organized."
+  },
+  {
+   "speaker": "pooh",
+   "you": "kanga",
+   "line": "Hallo, Kanga. Hallo, Roo. I've been practising a hum about jumping. It goes up at the end.",
+   "then": [
     {
-      "speaker": "piglet",
-      "you": "pooh",
-      "when": {"time": "morning"},
-      "line": "Good morning, Pooh! It is a good morning, isn't it?"
-    },
+     "who": "roo",
+     "line": "Sing it, Pooh! I can do the jumping bit!"
+    }
+   ]
+  },
+  {
+   "speaker": "pooh",
+   "you": "kanga",
+   "line": "Roo, if you ever want to be a Bear for the afternoon, just say. It's mostly sitting."
+  },
+  {
+   "speaker": "pooh",
+   "you": "kanga",
+   "line": "Kanga, how do you know when it is bathtime? I never quite do."
+  },
+  {
+   "speaker": "pooh",
+   "you": "kanga",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Kanga. Good morning, Roo. Somebody's bouncy this morning, and it isn't me.",
+   "then": [
     {
-      "speaker": "pooh",
-      "you": "piglet",
-      "line": "Hallo, Piglet. I was just wondering if it was time for a little something."
-    },
-    {"speaker": "pooh", "line": "Hallo, {you}. I was just thinking. At least, I think I was."},
-    {"speaker": "piglet", "line": "Oh! Hallo, {you}. You gave me rather a start."},
-    {"speaker": "eeyore", "line": "Good morning, {you}. If it is a good morning. Which I doubt."},
+     "who": "roo",
+     "line": "It's me! Look at me, Pooh!"
+    }
+   ]
+  },
+  {
+   "speaker": "pooh",
+   "you": "kanga",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Kanga. Goodnight, Roo. If you can't sleep, count honey pots. It's what I do."
+  },
+  {
+   "speaker": "pooh",
+   "you": "tigger",
+   "line": "Hallo, Tigger. You're very bouncy. Is that a Tigger thing, or is it just today?"
+  },
+  {
+   "speaker": "pooh",
+   "you": "tigger",
+   "line": "Tigger, I don't think Tiggers like honey. I'm almost sure. So I'll look after it for you."
+  },
+  {
+   "speaker": "pooh",
+   "you": "tigger",
+   "line": "When you bounce, Tigger, I have to sit down. It is the best way to watch."
+  },
+  {
+   "speaker": "pooh",
+   "you": "tigger",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Tigger. I knew it was you. The bushes were bouncing."
+  },
+  {
+   "speaker": "pooh",
+   "you": "tigger",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Tigger. Try to bounce quietly on the way home. Kanga will like that."
+  },
+  {
+   "speaker": "piglet",
+   "you": "pooh",
+   "line": "Oh, Pooh! I'm so glad it's you. I thought you might be a Heffalump. A small one."
+  },
+  {
+   "speaker": "piglet",
+   "you": "pooh",
+   "line": "Pooh, if anything happens, you'll be there, won't you? Not that anything will. Probably."
+  },
+  {
+   "speaker": "piglet",
+   "you": "pooh",
+   "line": "I like it when you hum, Pooh. It makes the Forest feel more friendly."
+  },
+  {
+   "speaker": "piglet",
+   "you": "pooh",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Pooh! It is a good morning, isn't it?"
+  },
+  {
+   "speaker": "piglet",
+   "you": "pooh",
+   "when": {
+    "time": "evening"
+   },
+   "line": "It's getting dark, Pooh. Dark is when things come out. Nice things, I expect. Mostly."
+  },
+  {
+   "speaker": "piglet",
+   "you": "eeyore",
+   "line": "Hallo, Eeyore. I've been picking violets. They're for you, if you wouldn't mind having them."
+  },
+  {
+   "speaker": "piglet",
+   "you": "eeyore",
+   "line": "Eeyore, are you feeling a little less gloomy today? Only a little?"
+  },
+  {
+   "speaker": "piglet",
+   "you": "eeyore",
+   "line": "I think your Gloomy Place is quite nice, Eeyore. In a damp sort of way."
+  },
+  {
+   "speaker": "piglet",
+   "you": "eeyore",
+   "when": {
+    "time": "morning"
+   },
+   "line": "G-good morning, Eeyore. I hope it is a good one. I hope so very much."
+  },
+  {
+   "speaker": "piglet",
+   "you": "eeyore",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Eeyore. I'll think of you being warm. That might help."
+  },
+  {
+   "speaker": "piglet",
+   "you": "owl",
+   "line": "Hallo, Owl. Do you know a long word for Rather Brave? I'd like to have one ready."
+  },
+  {
+   "speaker": "piglet",
+   "you": "owl",
+   "line": "Owl, is it true you can see in the dark? Is there anything in it? The dark, I mean."
+  },
+  {
+   "speaker": "piglet",
+   "you": "owl",
+   "line": "You know such a lot, Owl. Is there anything about Heffalumps you could tell me? Something small?"
+  },
+  {
+   "speaker": "piglet",
+   "you": "owl",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Owl. I didn't think you'd be awake. Are you just going to bed?"
+  },
+  {
+   "speaker": "piglet",
+   "you": "owl",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Owl. It must be nice being up when it is dark. I think. Is it?"
+  },
+  {
+   "speaker": "piglet",
+   "you": "rabbit",
+   "line": "Hallo, Rabbit. Is there a Plan? I don't mind helping, as long as it isn't a very big one."
+  },
+  {
+   "speaker": "piglet",
+   "you": "rabbit",
+   "line": "Rabbit, I counted your carrots. There were a lot. Then I lost count, so there were even more."
+  },
+  {
+   "speaker": "piglet",
+   "you": "rabbit",
+   "line": "I'll do whatever you say, Rabbit. Unless it's going first. Then I'd rather be second."
+  },
+  {
+   "speaker": "piglet",
+   "you": "rabbit",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Rabbit! I'm up early too. Look, I'm Up and About."
+  },
+  {
+   "speaker": "piglet",
+   "you": "rabbit",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Rabbit. Are you going to Organize the night? It is very big."
+  },
+  {
+   "speaker": "piglet",
+   "you": "kanga",
+   "line": "Hallo, Kanga. Hallo, Roo. I'm very clean today, Kanga. I've checked.",
+   "then": [
     {
-      "speaker": "owl",
-      "line": "Ah, {you}. The customary procedure in such cases is to say Good Morning."
-    },
-    {"speaker": "rabbit", "line": "Hallo, {you}. Can't stop. Busy. Things to Organize."},
-    {"speaker": "kanga", "line": "Hallo, {you} dear. Mind you don't get your feet wet."},
-    {"speaker": "tigger", "line": "Hallo, {you}! Tiggers are ever so glad to see you!"},
-    {"speaker": "robin", "line": "Hallo, {you}! What are you doing today?"},
-    {"speaker": "*", "line": "Hallo, {you}."}
-  ],
-  "thoughts": {
-    "evening": "It's getting on for evening. Perhaps home, and bed.",
-    "lostHint": "...and if I'm lost, South three times.",
-    "nothingOpen": "Nothing in particular to do. The nicest sort of day for wandering.",
-    "restForWeather": "Perhaps I'll go home and have a rest, and see what the morning brings.",
-    "rooNoMama": "Not without Mama.",
-    "rooHopIn": "In you get, dear.",
-    "rooWait": "Don't be long, dear.",
-    "cantCross": "Not that way. Not for me."
+     "who": "roo",
+     "line": "I'm not! Look at me!"
+    }
+   ]
+  },
+  {
+   "speaker": "piglet",
+   "you": "kanga",
+   "line": "Roo, you jump very well. I jump too, only mostly sideways."
+  },
+  {
+   "speaker": "piglet",
+   "you": "kanga",
+   "line": "I don't need a bath, Kanga. I've had one. Once. It was quite enough."
+  },
+  {
+   "speaker": "piglet",
+   "you": "kanga",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Kanga. Good morning, Roo. What a bouncy sort of morning it is!"
+  },
+  {
+   "speaker": "piglet",
+   "you": "kanga",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Kanga. Goodnight, Roo. I'm going home now, the Brave way. Which is quickly."
+  },
+  {
+   "speaker": "piglet",
+   "you": "tigger",
+   "line": "Oh! Tigger! You bounced me. That's all right. I'm only a little bit bounced."
+  },
+  {
+   "speaker": "piglet",
+   "you": "tigger",
+   "line": "Tigger, would you mind not bouncing just at the moment? I'm holding violets."
+  },
+  {
+   "speaker": "piglet",
+   "you": "tigger",
+   "line": "Hallo, Tigger. Are you sure Tiggers aren't fierce? Only you look very stripy today."
+  },
+  {
+   "speaker": "piglet",
+   "you": "tigger",
+   "when": {
+    "time": "morning"
+   },
+   "line": "G-good morning, Tigger. You're very large this morning. It's just the morning, I expect."
+  },
+  {
+   "speaker": "piglet",
+   "you": "tigger",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Tigger. Please don't bounce in the dark. I mightn't see you coming."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "pooh",
+   "line": "Hallo, Pooh Bear. Kind of you to notice me. Most don't."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "pooh",
+   "line": "Not much of a day, Pooh. Not that it matters. Not that anything does."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "pooh",
+   "line": "Thank you for asking, Pooh. Nobody asks. I'm as well as can be expected. Which isn't much."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "pooh",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Pooh. Another one. They keep coming, I find."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "pooh",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Pooh. Off home, I suppose. Some have homes to go off to."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "piglet",
+   "line": "Hallo, little Piglet. Mind you don't get trodden on. It happens to small things."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "piglet",
+   "line": "Violets? For me? Well. Somebody thought of me. I shall have to sit down."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "piglet",
+   "line": "Very kind of you to stop, Piglet. Especially for an Eeyore."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "piglet",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Piglet. Early, aren't you? The early Piglet gets... damp, mostly."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "piglet",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Piglet. Don't worry about me. Nobody does, so you'll be in good company."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "owl",
+   "line": "Hallo, Owl. Saying long words, I expect. Go on. I've nothing better to do."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "owl",
+   "line": "You can spell, Owl. I can't. Not that it's ever done either of us much good."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "owl",
+   "line": "Owl. I was thinking. But don't let me keep you from whatever it is Owls do."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "owl",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Owl. Up late, or up early? With you one never knows."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "owl",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Owl. Your time of day, I believe. Make the most of it."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "rabbit",
+   "line": "Organizing again, Rabbit? Somebody has to, I suppose. I'm glad it isn't me."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "rabbit",
+   "line": "Hallo, Rabbit. Don't mind me. I'm only standing here. It's what I do best."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "rabbit",
+   "line": "If you've got a Plan, Rabbit, I'll be in it, I expect. At the end. Holding something."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "rabbit",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Rabbit. Busy already. I can tell from the ears."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "rabbit",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Rabbit. Counted everything? Good. Count me too. One Eeyore, slightly used."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "kanga",
+   "line": "Hallo, Kanga. Hallo, Roo. Nice to see a family about. Some of us manage on our own."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "kanga",
+   "line": "Bouncing, Roo? Well, somebody should. It isn't going to be me.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Look at me, Eeyore! I'm bouncing for you!"
+    }
+   ]
+  },
+  {
+   "speaker": "eeyore",
+   "you": "kanga",
+   "line": "Kind of you to come all this way, Kanga. Most don't. It's the boggy bit."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "kanga",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Kanga. Morning, Roo. A very clean sort of morning at your house, I expect."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "kanga",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Kanga. Bathtime, I suppose. Lucky Roo. Nobody baths me. Except the rain."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "tigger",
+   "line": "Hallo, Tigger. Bouncing. I thought so. I could hear it."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "tigger",
+   "line": "Don't bounce me, Tigger. I'm not a bouncing sort of animal. I'm more of a standing one."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "tigger",
+   "line": "Thistles, Tigger? No, you won't like them. Nobody does. More for me."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "tigger",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Tigger. Bouncy, I see. Well, it's early. Perhaps it'll wear off."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "tigger",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Tigger. Still bouncing. It must be very tiring. For the rest of us."
+  },
+  {
+   "speaker": "owl",
+   "you": "pooh",
+   "line": "Ah, Pooh. You find me in the middle of a Wise Thought. Kindly wait while I finish it."
+  },
+  {
+   "speaker": "owl",
+   "you": "pooh",
+   "line": "The word, Pooh, is Customary. It means what people usually do. Such as visiting Owls."
+  },
+  {
+   "speaker": "owl",
+   "you": "pooh",
+   "line": "Pooh, my dear fellow, you may lean on my Knowledge whenever you like. It is very sturdy."
+  },
+  {
+   "speaker": "owl",
+   "you": "pooh",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Pooh. I have been up all night, Contemplating. It was most Satisfactory."
+  },
+  {
+   "speaker": "owl",
+   "you": "pooh",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Pooh. The Proper Thing for a bear at this hour is Bed. B, E, D. I believe."
+  },
+  {
+   "speaker": "owl",
+   "you": "piglet",
+   "line": "Ah, Piglet. You look Apprehensive. That is a long word for 'a bit wobbly'."
+  },
+  {
+   "speaker": "owl",
+   "you": "piglet",
+   "line": "Courage, Piglet, is a Matter of Proportion. You are a Very Small proportion, so yours counts double."
+  },
+  {
+   "speaker": "owl",
+   "you": "piglet",
+   "line": "My Uncle Robert once met a Heffalump, Piglet. Or a very large hedge. Accounts differ."
+  },
+  {
+   "speaker": "owl",
+   "you": "piglet",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Piglet. You are up early. I, on the other hand, am up late. It comes to the same."
+  },
+  {
+   "speaker": "owl",
+   "you": "piglet",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Piglet. Nothing to fear in the dark, I assure you. I should know. I'm in it."
+  },
+  {
+   "speaker": "owl",
+   "you": "eeyore",
+   "line": "Ah, Eeyore. You look Despondent. D, E, S... it is a long word. You look it anyway."
+  },
+  {
+   "speaker": "owl",
+   "you": "eeyore",
+   "line": "Eeyore, have you considered a Notice? HAPY THORTS. I could write it for you."
+  },
+  {
+   "speaker": "owl",
+   "you": "eeyore",
+   "line": "Gloominess, Eeyore, is merely Cheerfulness that has been left out in the rain."
+  },
+  {
+   "speaker": "owl",
+   "you": "eeyore",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Eeyore. A Customary greeting, and I make it Sincerely."
+  },
+  {
+   "speaker": "owl",
+   "you": "eeyore",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Good evening, Eeyore. I should go home, if I were you. You have a home. Of sorts."
+  },
+  {
+   "speaker": "owl",
+   "you": "rabbit",
+   "line": "Ah, Rabbit. You and I are the only ones in the Forest with Brains. The rest have Fluff."
+  },
+  {
+   "speaker": "owl",
+   "you": "rabbit",
+   "line": "A Plan, Rabbit? Let me see it. Hmm. It wants a Notice. Everything does."
+  },
+  {
+   "speaker": "owl",
+   "you": "rabbit",
+   "line": "Rabbit, I have written it down. I shan't read it to you. It is the writing that counts."
+  },
+  {
+   "speaker": "owl",
+   "you": "rabbit",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Rabbit. Do sit. No? Busy? Quite. I too am Busy, in a Wiser way."
+  },
+  {
+   "speaker": "owl",
+   "you": "rabbit",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Rabbit. Organization must rest, as must the Organizer. That is a Proverb. Probably."
+  },
+  {
+   "speaker": "owl",
+   "you": "kanga",
+   "line": "Good day, Kanga. And Roo. Roo, you are growing. That is Customary in the young."
+  },
+  {
+   "speaker": "owl",
+   "you": "kanga",
+   "line": "Kanga, I've been meaning to say: your washing line is most Orderly. I approve."
+  },
+  {
+   "speaker": "owl",
+   "you": "kanga",
+   "line": "Roo, the word for what you are doing is Exuberant. No, don't bounce on it.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Exu-bounce! Look at me, Owl!"
+    }
+   ]
+  },
+  {
+   "speaker": "owl",
+   "you": "kanga",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Kanga. Good morning, Roo. A Bracing morning. Good for the Constitution."
+  },
+  {
+   "speaker": "owl",
+   "you": "kanga",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Good evening, Kanga. Bedtime for Roos, I believe. Owls, on the other hand, are just beginning."
+  },
+  {
+   "speaker": "owl",
+   "you": "tigger",
+   "line": "Ah, Tigger. Pray do not bounce in the vicinity of my person. I am an Old Bird."
+  },
+  {
+   "speaker": "owl",
+   "you": "tigger",
+   "line": "Tigger, the Proper Thing for a Tigger, I believe, is Contemplation. No? Bouncing. I see."
+  },
+  {
+   "speaker": "owl",
+   "you": "tigger",
+   "line": "You are what we call Irrepressible, Tigger. It means nobody can sit on you. Nobody has tried."
+  },
+  {
+   "speaker": "owl",
+   "you": "tigger",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Tigger. Kindly bounce a little further off. I have an Important Thought balanced."
+  },
+  {
+   "speaker": "owl",
+   "you": "tigger",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Tigger. Tiggers, I am told, are Most Bouncy at dusk. I am told it by Tiggers."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "pooh",
+   "line": "Hallo, Pooh. Can't stop. Well, I can stop a little. Not long enough for a little something."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "pooh",
+   "line": "Pooh, if you see anything that wants Organizing, tell me. Not your larder. Everything else."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "pooh",
+   "line": "Ah, Pooh. Just the bear. No, wait. That was yesterday's Plan. Never mind."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "pooh",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Pooh. Up already? Good. You can be Item Four on my List."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "pooh",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Pooh. Today went exactly to Plan. Mostly. Some of it. The first bit."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "piglet",
+   "line": "Hallo, Piglet. You're small. Good. There's a Plan that wants somebody small."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "piglet",
+   "line": "Piglet, stand there. No, there. Perfect. Now don't move until I've thought of why."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "piglet",
+   "line": "Can't stop, Piglet. Busy. If anybody asks, I was here, and then I went."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "piglet",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Piglet. Early. Good. Early is when the best Plans get made."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "piglet",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Piglet. Home with you. That's an Order. A kind one."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "eeyore",
+   "line": "Hallo, Eeyore. Cheer up. That isn't a suggestion, it's an Instruction."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "eeyore",
+   "line": "Eeyore, I've put you down for Thursday. I don't know what for yet. But you're down."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "eeyore",
+   "line": "Ah, Eeyore. Standing about? Excellent. Somebody has to be in charge of standing."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "eeyore",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Eeyore. Lovely day. No, don't argue. I've Organized it."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "eeyore",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Eeyore. Bedtime. Do you have a bed? I'll put it on the List."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "owl",
+   "line": "Hallo, Owl. You'll want to write this down. Then I'll want to read it. Then we'll see."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "owl",
+   "line": "Owl, what does it say? No, don't read it out. Just tell me. Quickly. Please."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "owl",
+   "line": "We're the clever ones, Owl, you and I. Somebody has to keep the Forest in order."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "owl",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Owl. I know you're going to bed. I'll be brief. That was it."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "owl",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Owl. You're getting up and I'm going to bed. It's very Disorganized."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "kanga",
+   "line": "Hallo, Kanga. Hallo, Roo. Roo, don't jump on the carrots. That's all. Carry on."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "kanga",
+   "line": "Kanga, I've been meaning to say how nice it is having you in the Forest. There. Said."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "kanga",
+   "line": "Roo, jump to that stump and back, and I'll time you. Go!",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Look at me, Rabbit! Was that fast?"
+    }
+   ]
+  },
+  {
+   "speaker": "rabbit",
+   "you": "kanga",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Kanga. Morning, Roo. Strengthening Medicine already? Ah. Good. Carry on."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "kanga",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Kanga. Roo looks sleepy. So do I. Don't tell anyone."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "tigger",
+   "line": "Hallo, Tigger. Kindly bounce over there. That's the bouncing part of the Forest. I've decided."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "tigger",
+   "line": "Tigger, you're very bouncy today. We may need to have a Talk. Later. When you're slower."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "tigger",
+   "line": "Mind the carrots, Tigger! They're in rows! Rows don't like bouncing."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "tigger",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Morning, Tigger. You've bounced into my Plan. It's all right. I'll make a new one."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "tigger",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Tigger. Even Tiggers go to bed, I'm told. Please go and find out."
+  },
+  {
+   "speaker": "kanga",
+   "you": "pooh",
+   "line": "Hallo, Pooh dear. You look as if you might want a little something. Just a small one."
+  },
+  {
+   "speaker": "kanga",
+   "you": "pooh",
+   "line": "Pooh, dear, you've honey on your nose. No, the other side. There.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Pooh's sticky!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "you": "pooh",
+   "line": "Roo was asking about you, Pooh. He wants to know how bears hum. I said, slowly."
+  },
+  {
+   "speaker": "kanga",
+   "you": "pooh",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Pooh dear. Did you sleep? You have a pillow look about you."
+  },
+  {
+   "speaker": "kanga",
+   "you": "pooh",
+   "when": {
+    "time": "evening"
+   },
+   "line": "It's getting late, Pooh dear. Off home, and a warm drink, and bed."
+  },
+  {
+   "speaker": "kanga",
+   "you": "piglet",
+   "line": "Hallo, Piglet dear. You're looking a little pale. Or pink. Clean, at any rate."
+  },
+  {
+   "speaker": "kanga",
+   "you": "piglet",
+   "line": "Piglet, dear, you're always welcome. Roo likes having somebody his own size.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "I'm bigger! Nearly!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "you": "piglet",
+   "line": "Don't worry about the bath, Piglet dear. Nobody's having one today. Probably."
+  },
+  {
+   "speaker": "kanga",
+   "you": "piglet",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Piglet dear. Have you had breakfast? You must have breakfast."
+  },
+  {
+   "speaker": "kanga",
+   "you": "piglet",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Home now, Piglet dear. It gets dark early for small animals."
+  },
+  {
+   "speaker": "kanga",
+   "you": "eeyore",
+   "line": "Hallo, Eeyore dear. You do look damp. Come by the house and I'll find you a cloth."
+  },
+  {
+   "speaker": "kanga",
+   "you": "eeyore",
+   "line": "Eeyore, dear, Roo has drawn you a picture. It's a thistle. Or it might be you.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "It's both!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "you": "eeyore",
+   "line": "Cheer up, Eeyore dear. Nothing stays gloomy for ever. Not even the Gloomy Place."
+  },
+  {
+   "speaker": "kanga",
+   "you": "eeyore",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Eeyore dear. There is a nice bit of sun coming. You stand in it."
+  },
+  {
+   "speaker": "kanga",
+   "you": "eeyore",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Eeyore dear. Go home and keep your ears warm."
+  },
+  {
+   "speaker": "kanga",
+   "you": "owl",
+   "line": "Hallo, Owl. Roo would love to hear one of your stories. A short one, mind."
+  },
+  {
+   "speaker": "kanga",
+   "you": "owl",
+   "line": "Owl, dear, you've a feather out of place. Just there. Lovely."
+  },
+  {
+   "speaker": "kanga",
+   "you": "owl",
+   "line": "That's a very long word, Owl. Roo, don't try it, dear, you'll sprain something.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Ex-tra-ordi... Look at me, I nearly did it!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "you": "owl",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Owl. You've been up all night again. You want a nice nap."
+  },
+  {
+   "speaker": "kanga",
+   "you": "owl",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Owl. Your bedtime is the morning, I know. Still, wrap up."
+  },
+  {
+   "speaker": "kanga",
+   "you": "rabbit",
+   "line": "Hallo, Rabbit dear. Busy? Of course you are. Sit down for one minute. Just one."
+  },
+  {
+   "speaker": "kanga",
+   "you": "rabbit",
+   "line": "Roo, say thank you to Rabbit for the jumping lessons.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Thank you, Rabbit! Look at me!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "you": "rabbit",
+   "line": "You look tired, Rabbit dear. Plans can wait. That's what Plans are for."
+  },
+  {
+   "speaker": "kanga",
+   "you": "rabbit",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Rabbit. You're very early. Have you had anything at all?"
+  },
+  {
+   "speaker": "kanga",
+   "you": "rabbit",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Rabbit dear. Leave the List till tomorrow. It'll still be there."
+  },
+  {
+   "speaker": "kanga",
+   "you": "tigger",
+   "line": "Tigger, dear, mind the washing. And the bath. And Roo. Thank you, dear."
+  },
+  {
+   "speaker": "kanga",
+   "you": "tigger",
+   "line": "There's a spoonful waiting for you at home, Tigger dear. You know the one.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Tigger likes it best!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "you": "tigger",
+   "line": "Gently, Tigger dear. Gently bouncing is still bouncing."
+  },
+  {
+   "speaker": "kanga",
+   "you": "tigger",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Tigger dear. Have you had your breakfast? Good boy."
+  },
+  {
+   "speaker": "kanga",
+   "you": "tigger",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Bedtime soon, Tigger dear. Bounce home, and wipe your feet."
+  },
+  {
+   "speaker": "tigger",
+   "you": "pooh",
+   "line": "Hallo, Pooh! Tiggers love Pooh! Tiggers love everything! Nearly."
+  },
+  {
+   "speaker": "tigger",
+   "you": "pooh",
+   "line": "Pooh! Is that honey? Tiggers don't like honey. I tried it. It's all sticky inside the mouth."
+  },
+  {
+   "speaker": "tigger",
+   "you": "pooh",
+   "line": "Watch this, Pooh! That was a bounce. Tiggers do that. It's the best thing about them."
+  },
+  {
+   "speaker": "tigger",
+   "you": "pooh",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Pooh! It's a bouncy morning! I can tell by my feet!"
+  },
+  {
+   "speaker": "tigger",
+   "you": "pooh",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Is it night already, Pooh? Tiggers don't get tired. Hardly ever. Yawn."
+  },
+  {
+   "speaker": "tigger",
+   "you": "piglet",
+   "line": "Hallo, Piglet! Did I bounce you? Tiggers are very sorry. Tiggers are always very sorry after."
+  },
+  {
+   "speaker": "tigger",
+   "you": "piglet",
+   "line": "Piglet, you're so little! Tiggers could bounce right over you. Shall I? No? All right."
+  },
+  {
+   "speaker": "tigger",
+   "you": "piglet",
+   "line": "Haycorns, Piglet? Tiggers don't like haycorns. Too much hay. And too much corn."
+  },
+  {
+   "speaker": "tigger",
+   "you": "piglet",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Piglet! Tiggers are up! Everyone's up! Are you up?"
+  },
+  {
+   "speaker": "tigger",
+   "you": "piglet",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Piglet! Tiggers will see you home. Bouncing in front, to frighten things."
+  },
+  {
+   "speaker": "tigger",
+   "you": "eeyore",
+   "line": "Hallo, Eeyore! Cheer up! Tiggers are here! That's better, isn't it?"
+  },
+  {
+   "speaker": "tigger",
+   "you": "eeyore",
+   "line": "Eeyore, Tiggers don't like thistles. Too prickly. How do you eat them? Very carefully?"
+  },
+  {
+   "speaker": "tigger",
+   "you": "eeyore",
+   "line": "Bounce with me, Eeyore! No? Tiggers will bounce for both of us."
+  },
+  {
+   "speaker": "tigger",
+   "you": "eeyore",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Eeyore! What a morning! Is it a good one? Tiggers think it is!"
+  },
+  {
+   "speaker": "tigger",
+   "you": "eeyore",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Eeyore! Tiggers hope your tail stays on all night!"
+  },
+  {
+   "speaker": "tigger",
+   "you": "owl",
+   "line": "Hallo, Owl! Tiggers can't spell. Tiggers can bounce. That's better, isn't it?"
+  },
+  {
+   "speaker": "tigger",
+   "you": "owl",
+   "line": "What's that word, Owl? Tiggers like long words. They're good for bouncing on."
+  },
+  {
+   "speaker": "tigger",
+   "you": "owl",
+   "line": "Owl! Can Tiggers fly? I've never tried. Tiggers can do everything. Probably."
+  },
+  {
+   "speaker": "tigger",
+   "you": "owl",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Owl! Were you asleep? Tiggers are sorry. Tiggers are very loud."
+  },
+  {
+   "speaker": "tigger",
+   "you": "owl",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Evening, Owl! This is when you wake up! Tiggers are going to sleep. Mostly."
+  },
+  {
+   "speaker": "tigger",
+   "you": "rabbit",
+   "line": "Hallo, Rabbit! Tiggers have come to help with your Plan! What is it? Is it bouncing?"
+  },
+  {
+   "speaker": "tigger",
+   "you": "rabbit",
+   "line": "Rabbit, Tiggers don't like carrots. Too crunchy. Tiggers like Rabbit, though!"
+  },
+  {
+   "speaker": "tigger",
+   "you": "rabbit",
+   "line": "Sorry, Rabbit! That row of carrots was in the way of a bounce!"
+  },
+  {
+   "speaker": "tigger",
+   "you": "rabbit",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Rabbit! Tiggers are up early to help! What shall we Organize?"
+  },
+  {
+   "speaker": "tigger",
+   "you": "rabbit",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Rabbit! Tiggers will be quiet. Tiggers will try. Tiggers can't promise."
+  },
+  {
+   "speaker": "tigger",
+   "you": "kanga",
+   "line": "Hallo, Kanga! Hallo, Roo! Want to bounce, Roo? Tiggers will show you how!",
+   "then": [
+    {
+     "who": "roo",
+     "line": "I can bounce already! Look at me!"
+    }
+   ]
+  },
+  {
+   "speaker": "tigger",
+   "you": "kanga",
+   "line": "Kanga, Tiggers have been ever so good today. Ask anyone. Ask Roo."
+  },
+  {
+   "speaker": "tigger",
+   "you": "kanga",
+   "line": "Roo, did you know Tiggers can climb trees? Better than anyone? Nearly?",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Can they get down again?"
+    }
+   ]
+  },
+  {
+   "speaker": "tigger",
+   "you": "kanga",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Kanga! Good morning, Roo! Tiggers have been up for ages! Nearly a minute!"
+  },
+  {
+   "speaker": "tigger",
+   "you": "kanga",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Is it bathtime, Kanga? Tiggers don't like baths. Tiggers like bounces. Can it be a bouncy bath?"
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "line": "Silly old Bear. I've been looking for you everywhere."
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "line": "Hallo, Pooh. Shall we do Nothing today? It's the best sort of thing to do."
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "line": "What are you thinking about, Pooh? Oh, honey. I thought it might be."
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Pooh Bear. What shall we do today?"
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Pooh. I'll see you tomorrow. I'll always see you tomorrow."
+  },
+  {
+   "speaker": "robin",
+   "you": "piglet",
+   "line": "Hallo, Piglet. You're very brave, you know. Braver than you think."
+  },
+  {
+   "speaker": "robin",
+   "you": "piglet",
+   "line": "Piglet, would you like a ride on my shoulder? You can see all the Forest from up there."
+  },
+  {
+   "speaker": "robin",
+   "you": "piglet",
+   "line": "Is that a haycorn, Piglet? Plant it by your door, and one day you'll have a whole oak tree."
+  },
+  {
+   "speaker": "robin",
+   "you": "piglet",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Piglet! You're out early. Was it the birds?"
+  },
+  {
+   "speaker": "robin",
+   "you": "piglet",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Piglet. There's nothing frightening in the Forest, you know. Not really."
+  },
+  {
+   "speaker": "robin",
+   "you": "eeyore",
+   "line": "Hallo, Eeyore. I like your tail today. It looks very well pinned."
+  },
+  {
+   "speaker": "robin",
+   "you": "eeyore",
+   "line": "Eeyore, you're my friend. That's a thing worth knowing, even on a grey day."
+  },
+  {
+   "speaker": "robin",
+   "you": "eeyore",
+   "line": "Hallo, Eeyore! Shall I scratch your ears? There. Is that better?"
+  },
+  {
+   "speaker": "robin",
+   "you": "eeyore",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Eeyore. I came especially to say it."
+  },
+  {
+   "speaker": "robin",
+   "you": "eeyore",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Eeyore. I'll come and see you tomorrow. First thing. Nearly first."
+  },
+  {
+   "speaker": "robin",
+   "you": "owl",
+   "line": "Hallo, Owl. I've brought you a word. Hippopotamus. Can you spell it? Nor can I."
+  },
+  {
+   "speaker": "robin",
+   "you": "owl",
+   "line": "Owl, you read such a lot. Is any of it about the Forest?"
+  },
+  {
+   "speaker": "robin",
+   "you": "owl",
+   "line": "Hallo, Owl! Tell me about your Uncle Robert again. The bit with the hat."
+  },
+  {
+   "speaker": "robin",
+   "you": "owl",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Owl. Have you been up all night? I thought so."
+  },
+  {
+   "speaker": "robin",
+   "you": "owl",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Good evening, Owl! Now it's your turn to be awake."
+  },
+  {
+   "speaker": "robin",
+   "you": "rabbit",
+   "line": "Hallo, Rabbit. You're very good at Plans. Sometimes I need one."
+  },
+  {
+   "speaker": "robin",
+   "you": "rabbit",
+   "line": "Rabbit, could your Plan have a picnic in it? Only, I've brought one."
+  },
+  {
+   "speaker": "robin",
+   "you": "rabbit",
+   "line": "Hallo, Rabbit! How are all your Friends-and-Relations? All of them?"
+  },
+  {
+   "speaker": "robin",
+   "you": "rabbit",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Rabbit. What's on your List today? Is it a long one?"
+  },
+  {
+   "speaker": "robin",
+   "you": "rabbit",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Rabbit. You did a lot today. Even the bits nobody noticed."
+  },
+  {
+   "speaker": "robin",
+   "you": "kanga",
+   "line": "Hallo, Kanga! Hallo, Roo! Roo, how far can you jump today?",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Further than yesterday! Look at me!"
+    }
+   ]
+  },
+  {
+   "speaker": "robin",
+   "you": "kanga",
+   "line": "Kanga, Roo's getting ever so big. He'll be jumping over the stream soon."
+  },
+  {
+   "speaker": "robin",
+   "you": "kanga",
+   "line": "Hallo, Kanga. Thank you for looking after everybody. Somebody has to."
+  },
+  {
+   "speaker": "robin",
+   "you": "kanga",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Kanga! Good morning, Roo!",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Good morning, Christopher Robin! Look at me!"
+    }
+   ]
+  },
+  {
+   "speaker": "robin",
+   "you": "kanga",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Kanga. Goodnight, Roo. Sleep well, both of you."
+  },
+  {
+   "speaker": "robin",
+   "you": "tigger",
+   "line": "Hallo, Tigger! Bounce for me? Oh, well done!"
+  },
+  {
+   "speaker": "robin",
+   "you": "tigger",
+   "line": "Tigger, have you found out what Tiggers like yet? I think it's being a Tigger."
+  },
+  {
+   "speaker": "robin",
+   "you": "tigger",
+   "line": "Hallo, Tigger. You're the only Tigger, you know. That's what makes you the best one."
+  },
+  {
+   "speaker": "robin",
+   "you": "tigger",
+   "when": {
+    "time": "morning"
+   },
+   "line": "Good morning, Tigger! You're bouncier than ever this morning."
+  },
+  {
+   "speaker": "robin",
+   "you": "tigger",
+   "when": {
+    "time": "evening"
+   },
+   "line": "Goodnight, Tigger. Bounce home carefully. Mind the washing line."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "first": true
+   },
+   "line": "Oh, hallo, {you}! You're the first friend I've seen today. Now the day feels properly started."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "first": true
+   },
+   "line": "Hallo, {you}. I was hoping someone would come along. And here you are, the best sort of someone."
+  },
+  {
+   "speaker": "pooh",
+   "you": "piglet",
+   "when": {
+    "first": true
+   },
+   "line": "Piglet! I was just coming to see you. Or you were coming to see me. Either way, here we are."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "first": true
+   },
+   "line": "Oh! {you}! I'm so glad. The first one today, and it's you, and you're not a Heffalump."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "first": true
+   },
+   "line": "Hallo, {you}. I've been very brave all day, waiting for someone. And now you've come."
+  },
+  {
+   "speaker": "piglet",
+   "you": "pooh",
+   "when": {
+    "first": true
+   },
+   "line": "Pooh! Oh, Pooh. I just wanted to be sure of you. That's all."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "first": true
+   },
+   "line": "Oh. {you}. First visitor today. Not that I was counting. One."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "first": true
+   },
+   "line": "Hallo, {you}. You found me. Not many do. Not many try."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "first": true
+   },
+   "line": "Ah, {you}! My first caller of the day. I shall make a Note of it."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "first": true
+   },
+   "line": "{you}! Do come closer. I have a great deal to tell you, and some of it is True."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "first": true
+   },
+   "line": "{you}! Good. You're the first. I've got you down for first, so that works out."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "first": true
+   },
+   "line": "Ah, {you}. Just the one I wanted. Or I will, once I've thought of why."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "first": true
+   },
+   "line": "Hallo, {you} dear. Our first visitor today. Roo, say hallo.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Hallo! Look at me!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "first": true
+   },
+   "line": "Why, {you} dear. Have you had any breakfast? You look a little hollow."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "first": true
+   },
+   "line": "{you}! Tiggers have been waiting for ages! Since this morning! For ever!"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "first": true
+   },
+   "line": "Hallo, {you}! You're the first friend Tiggers have bounced today! Can I bounce you?"
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "first": true
+   },
+   "line": "Hallo, {you}! I was just going to come and find you."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "first": true
+   },
+   "line": "{you}! You're just in time. I haven't decided what to do yet."
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "when": {
+    "first": true
+   },
+   "line": "There you are, Pooh Bear! Silly old Bear. I knew you would come."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "place": "home"
+   },
+   "line": "I'm just sitting on my step, thinking. Or sitting. It's hard to tell which, some days."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "place": "home"
+   },
+   "line": "Come in, {you}. There's a little something in the larder. At least, there was this morning."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "place": "home"
+   },
+   "line": "Excuse my broom, {you}. A very small house still wants sweeping. Especially the corners."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "place": "home"
+   },
+   "line": "That's my grandfather's board. TRESPASSERS W. It's short for Trespassers William."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "place": "home"
+   },
+   "line": "I was looking at myself in the puddle. Pathetic. That is what it is. Pathetic."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "place": "home"
+   },
+   "line": "Welcome to my Gloomy Place, {you}. Mind the bog. It minds you."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "place": "home"
+   },
+   "line": "Do come in, {you}. Mind the books. And the other books. I was just Reading."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "place": "home"
+   },
+   "line": "Ring the bell if an answer is required, {you}. Knock if it isn't. It's all on the Notice."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "place": "home"
+   },
+   "line": "Forty-one, forty-two... oh, {you}. Now I've lost count. Forty-two, I think. Or three."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "place": "home"
+   },
+   "line": "Come in, {you}. Don't touch the carrots. They're in Order."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "place": "home"
+   },
+   "line": "Just hanging the washing, {you} dear. Roo, not on the line. Off the line, dear.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Look at me, I'm a sock!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "place": "home"
+   },
+   "line": "Do come in, {you} dear. Wipe your feet. There's milk, and there's a bath, if anyone wants one."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "place": "home"
+   },
+   "line": "This is where Tiggers live! With Kanga and Roo! It's the best bouncing house in the Forest!"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "place": "home"
+   },
+   "line": "Watch Tiggers bounce on the doorstep, {you}! Kanga says not to. So it's a very little bounce."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "place": "home"
+   },
+   "line": "Hallo, {you}! Come and sit on my step with me. It's the best step in the Forest."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "place": "home"
+   },
+   "line": "I was just thinking what to do, {you}. And then I thought, perhaps Nothing. Nothing's nice."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "place": "poohsticks-bridge"
+   },
+   "line": "I like it here, {you}. You drop a stick on one side and it comes out the other. Nearly always."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "place": "six-pines"
+   },
+   "line": "Six Pine Trees, {you}. I counted them once. Six, and a bit that might have been a seventh."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "place": "bee-tree"
+   },
+   "line": "There's buzzing up there, {you}. And where there's buzzing, there's honey. That's a Fact."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "place": "enchanted-place"
+   },
+   "line": "You can see the whole Forest from here, {you}. Even my house. I think that is my house."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "place": "heffalump-trap"
+   },
+   "line": "Is it... is it empty? Oh good. I mean, oh dear. I mean... good."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "place": "floody-place"
+   },
+   "line": "Puddles, {you}. Only puddles. Nothing to be frightened of. Unless it rains."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "place": "spinney"
+   },
+   "line": "Are those Woozle tracks, {you}? Don't look at them too hard. They might look back."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "place": "poohsticks-bridge"
+   },
+   "line": "Poohsticks. I was a Poohstick once. Backwards. Nobody asked how I felt about it."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "place": "pooh-corner",
+    "tale": "6:done"
+   },
+   "line": "My house, {you}. The wind blew it here. Very thoughtful of the wind. Better than before."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "place": "thistle-field"
+   },
+   "line": "Thistles. As far as the eye can see. I may not be gloomy for a whole minute."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "place": "hundred-acre-wood"
+   },
+   "line": "Beeches, {you}. Most Superior trees. A wise bird could do worse than a beech."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "place": "north-pole"
+   },
+   "line": "The North Pole, {you}. Polar. P, O, L... it is in the North. As one would expect."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "place": "relations"
+   },
+   "line": "My Friends-and-Relations, {you}. There are a great many. That's what Relations are like."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "place": "sandy-pit"
+   },
+   "line": "This is where I taught Roo to jump, {you}. I'm a very good teacher. He's a very good jumper."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "place": "christopher-robins"
+   },
+   "line": "BACKSON. What is a Backson, {you}? It sounds Busy. I should know about it."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "place": "sandy-pit"
+   },
+   "line": "Roo loves the Sandy Pit, {you}. He comes home sandy, and then he has a bath.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "No bath! Sand!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "place": "stream-bend"
+   },
+   "line": "Not too near the water, Roo dear. {you}, keep an eye on him, would you?"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "place": "tall-pine"
+   },
+   "line": "Tiggers can climb trees, {you}! Up is easy. Down is... Tiggers are still thinking about down."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "place": "gorse-bush"
+   },
+   "line": "Ow! Tiggers don't like gorse-bushes. Too many points on them."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "place": "sandy-pit"
+   },
+   "line": "Sand! Tiggers like sand! It's soft for landing on, after bouncing!"
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "place": "enchanted-place"
+   },
+   "line": "This is my favourite place, {you}. Nobody's ever counted the trees here. They're Enchanted."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "place": "six-pines"
+   },
+   "line": "Shall we have a picnic here, {you}? Under the Six Pine Trees? Pooh would say yes."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "place": "poohsticks-bridge"
+   },
+   "line": "Poohsticks, {you}? I'll be the one who says Go."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "1"
+   },
+   "line": "Poohsticks, {you}! At the bridge. Down past Pooh Corner and the Little Pine Wood."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "2"
+   },
+   "line": "Piglet and I have made a Cunning Trap, {you}. By the Six Pine Trees. For Heffalumps."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "3"
+   },
+   "line": "There are tracks round the Larch Spinney, {you}. Woozles, I think. Or Wizzles. Let's go and see."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "4"
+   },
+   "line": "Eeyore's lost his tail, {you}. He's at his Gloomy Place, missing it. Owl might know. Owl knows things."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "5"
+   },
+   "line": "It's Eeyore's birthday, {you}! At the Gloomy Place. I'm taking him honey. Most of it."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "6"
+   },
+   "line": "Eeyore hasn't got a house, {you}. There are sticks in the Little Pine Wood, and a nice spot at Pooh Corner."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "7"
+   },
+   "line": "Piglet's house is all water, {you}. We need Christopher Robin. And something that floats."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "8"
+   },
+   "line": "Tigger and Roo are up the Tall Pine, {you}. Christopher Robin will know how to get them down."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "11"
+   },
+   "line": "Rabbit says Small is lost, {you}. Small is very small. We must look very carefully. Everywhere."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "12"
+   },
+   "line": "It's an Expotition to the North Pole, {you}. Up the stream. I'm bringing Provisions. Lots."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "13"
+   },
+   "line": "Christopher Robin's going up to Galleons Lap, {you}. He said to come. I think he meant everyone."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "1:done"
+   },
+   "line": "I won at Poohsticks once, {you}. Or my stick did. I helped."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "2:done"
+   },
+   "line": "We nearly caught a Heffalump, {you}. Nearly is quite a lot, for a Heffalump."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "3:done"
+   },
+   "line": "Those Woozles were us all along, {you}. I have been feeling foolish and comforted ever since."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "7:done"
+   },
+   "line": "After the rain there was a rainbow, {you}. I think it was for Piglet. He deserved one."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "12:done"
+   },
+   "line": "I found the North Pole, {you}. It says so on the sign. POOH FOUND IT. So I must have."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "tale": "13:done"
+   },
+   "line": "Wherever we go, {you}, and whatever happens on the way, there'll always be the Forest."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "1"
+   },
+   "line": "Poohsticks, {you}? At the bridge, past Pooh Corner and the Little Pine Wood. I've a good stick."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "2"
+   },
+   "line": "There's a Heffalump Trap by the Six Pine Trees, {you}. I hope it's empty. I mean full. I mean... oh dear."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "4"
+   },
+   "line": "Poor Eeyore's lost his tail, {you}. At the Gloomy Place. I'd lend him mine, but it's ever so small."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "5"
+   },
+   "line": "It's Eeyore's birthday, {you}! At the Gloomy Place. I'm giving him a balloon. A red one. Very carefully."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "7"
+   },
+   "line": "Oh, {you}! Is the water going down? Christopher Robin will come. He will. Won't he?"
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "8"
+   },
+   "line": "Tigger and Roo are up the Tall Pine, {you}. Ever so high. I can't look. I'm looking a little."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "11"
+   },
+   "line": "Small is lost, {you}! Rabbit said. I looked under a leaf, but it was only another leaf."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "12"
+   },
+   "line": "Roo's in the stream at the North Pole, {you}! We need something long. A pole, perhaps!"
+  },
+  {
+   "speaker": "piglet",
+   "you": "kanga",
+   "when": {
+    "tale": "16"
+   },
+   "line": "Rabbit says do come to the Sandy Pit, Kanga. There isn't a Plan. I mean, there isn't one at all."
+  },
+  {
+   "speaker": "piglet",
+   "you": "owl",
+   "when": {
+    "tale": "14"
+   },
+   "line": "A Blusterous day, Owl. Pooh and I thought we would call. Is your tree... quite all right?"
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "2:done"
+   },
+   "line": "I saw the Heffalump, {you}. It wasn't Herrible at all. It just said Oh."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "7:done"
+   },
+   "line": "There was a rainbow after the flood, {you}. I think it was the nicest thing I ever saw."
+  },
+  {
+   "speaker": "piglet",
+   "you": "owl",
+   "when": {
+    "tale": "14:done"
+   },
+   "line": "I squeezed out of your letter-box, Owl. It was a Very Grand Thing. Pooh made up a song about it."
+  },
+  {
+   "speaker": "piglet",
+   "you": "kanga",
+   "when": {
+    "tale": "16:done"
+   },
+   "line": "You gave me a bath, Kanga. I said I was Piglet. You said, 'Yes, dear.' I'm still ever so clean."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "tale": "13:done"
+   },
+   "line": "Pooh says the Forest will always be here, {you}. I believe him. I'm almost not frightened of anything."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "1"
+   },
+   "line": "Poohsticks, I hear. At the bridge. Don't mind me. I'll only float under it. Backwards."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "2"
+   },
+   "line": "A Heffalump Trap, by the Six Pine Trees. Somebody will fall into it. It'll be me. Or a Heffalump."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "3"
+   },
+   "line": "Woozles round the Larch Spinney, they say. I don't hold with Woozles. Never have."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "4"
+   },
+   "line": "My tail. Somebody must have taken it. Owl knows things, they say. At The Chestnuts."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "5"
+   },
+   "line": "Nobody's remembered, {you}. Not that it matters. It's only my birthday. Here, at my Gloomy Place."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "6"
+   },
+   "line": "I had a house of sticks in the Little Pine Wood. Nobody's asked about it. Pooh Corner way, it was. Near."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "7"
+   },
+   "line": "Raining. I knew it would. Piglet's at the floody end of things. Somebody should tell Christopher Robin."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "8"
+   },
+   "line": "Tigger is up a tree. The Tall Pine. Bouncing up is one thing. Bouncing down is quite another."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "12"
+   },
+   "line": "An Expotition, to the North Pole, up the stream. I'm at the back. I'm always at the back."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "4:done"
+   },
+   "line": "My tail is back on, {you}. Nailed. I can feel the breeze in it again. Most Pleasant."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "5:done"
+   },
+   "line": "A Useful Pot, {you}, and a balloon that goes in and out of it. I've never been so pleased. Don't tell."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "6:done"
+   },
+   "line": "My house at Pooh Corner, {you}. The wind blew it there. Better than before. Very thoughtful of the wind."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "7:done"
+   },
+   "line": "A rainbow, {you}. Somebody must have arranged it. Nobody arranges one for me. Still. Very nice."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "tale": "13:done"
+   },
+   "line": "Galleons Lap, {you}. Some of us got there. All of us, actually. I was surprised."
+  },
+  {
+   "speaker": "eeyore",
+   "you": "owl",
+   "when": {
+    "tale": "14:done"
+   },
+   "line": "Settled in at the Wolery, Owl? I found it. Nobody asked. Still, I found it."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "1"
+   },
+   "line": "Poohsticks, {you}. A Recreation. At the bridge, beyond the Little Pine Wood. I shall Observe."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "3"
+   },
+   "line": "Tracks round the Larch Spinney, {you}? Woozle, I should say. Possibly Wizzle. I'd go and look."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "4"
+   },
+   "line": "A tail? Missing? How Careless of somebody. Do come to The Chestnuts. I have a new bell-pull. Most Handsome."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "5"
+   },
+   "line": "Eeyore's birthday, {you}. At his Gloomy Place. I shall compose a Message. It is the Customary Thing."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "7"
+   },
+   "line": "A Flood, {you}. A Phenomenon. Piglet is in the middle of it. Christopher Robin should be Informed."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "8"
+   },
+   "line": "Tigger is up the Tall Pine, {you}. Up is one Direction. Down is quite another. Fetch Christopher Robin."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "12"
+   },
+   "line": "The North Pole, {you}, up the stream. A Pole is a pole, you know. P, O, L, E. Or thereabouts."
+  },
+  {
+   "speaker": "owl",
+   "you": "piglet",
+   "when": {
+    "tale": "14"
+   },
+   "line": "A Blusterous day, Piglet. Most Blusterous. Do step into The Chestnuts while it blusters."
+  },
+  {
+   "speaker": "owl",
+   "you": "eeyore",
+   "when": {
+    "tale": "4E"
+   },
+   "line": "Your tail, Eeyore? Certainly not. Although my bell-pull... no. Surely not. Come and look."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "4:done"
+   },
+   "line": "My bell-pull was Eeyore's tail, {you}. An Understandable Mistake. I have a plain rope now. Less Handsome."
+  },
+  {
+   "speaker": "owl",
+   "you": "piglet",
+   "when": {
+    "tale": "14:done"
+   },
+   "line": "The Wolery, Piglet. Eeyore found it. W, O, L, E, R, Y. In the Hundred Acre Wood. Most Satisfactory."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "12:done"
+   },
+   "line": "We Discovered the North Pole, {you}. I'd have spelt the sign differently. More Letters."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "tale": "13:done"
+   },
+   "line": "Galleons Lap, {you}. I composed a Poem about it. It rhymes in places. Most places."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "tale": "1"
+   },
+   "line": "Poohsticks, {you}. At the bridge. Two o'clock. No, now. Go!"
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "tale": "2"
+   },
+   "line": "There's a Heffalump Trap by the Six Pine Trees, {you}. Not my Plan. I'd have made it deeper."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "tale": "3"
+   },
+   "line": "Woozles, {you}? Round the Larch Spinney? I've written them down. Two Woozles. Possibly more."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "tale": "7"
+   },
+   "line": "Too much rain, {you}. Not Organized at all. Piglet's at the floody end. Tell Christopher Robin."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "tale": "11"
+   },
+   "line": "Small is lost, {you}! A Search! You take the Larch Spinney. Someone small should do the Bramble Hollow."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "tale": "12"
+   },
+   "line": "An Expotition, {you}! To the North Pole! Up the stream! Everyone in a line! Bring Provisions!"
+  },
+  {
+   "speaker": "rabbit",
+   "you": "tigger",
+   "when": {
+    "tale": "15"
+   },
+   "line": "Tigger! An Explore! Into the woods. Just us. Come along. No reason. Bounce this way."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "kanga",
+   "when": {
+    "tale": "16"
+   },
+   "line": "Welcome to the Forest, Kanga! Do come to the Sandy Pit. There's something I want Roo to see."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "tale": "11:done"
+   },
+   "line": "Small was found, {you}. On Pooh's back, of all places. I'd Organized everything, and there he was."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "tigger",
+   "when": {
+    "tale": "15:done"
+   },
+   "line": "Thank you for finding me in the mist, Tigger. I'm a humbler Rabbit now. For a while."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "kanga",
+   "when": {
+    "tale": "16:done"
+   },
+   "line": "Roo's a very good jumper now, Kanga. I taught him. Well. He mostly taught himself."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "tale": "13:done"
+   },
+   "line": "Galleons Lap, {you}. I didn't Organize it. It was nicer than anything I've ever Organized."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "tale": "1"
+   },
+   "line": "Poohsticks, {you}? At the bridge. Off you go, dear. Choose a nice straight stick.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "I'll have a fir cone!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "tale": "2"
+   },
+   "line": "A Heffalump Trap by the Six Pine Trees, {you}? Mind you don't fall in, dear."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "tale": "5"
+   },
+   "line": "It's Eeyore's birthday, {you}. At his Gloomy Place. Take him something nice, dear."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "tale": "7"
+   },
+   "line": "Such rain, {you}! Christopher Robin will know what to do. He's at his house, dear."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "tale": "8"
+   },
+   "line": "Roo's up the Tall Pine with Tigger, {you}. I'm not worried. I'm quite calm. Fetch Christopher Robin, dear."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "tale": "12"
+   },
+   "line": "Roo's in the stream by the North Pole, {you}, swimming. Somebody fetch a pole, dear. Calmly."
+  },
+  {
+   "speaker": "kanga",
+   "you": "tigger",
+   "when": {
+    "tale": "10"
+   },
+   "line": "Tigger dear, you haven't tried everything yet. Try three other things, then come home to my cupboard."
+  },
+  {
+   "speaker": "kanga",
+   "you": "piglet",
+   "when": {
+    "tale": "16"
+   },
+   "line": "Hallo, Piglet dear. We're off to the Sandy Pit. Rabbit asked us. So kind of him.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "Rabbit's going to teach me jumping!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "you": "tigger",
+   "when": {
+    "tale": "10:done"
+   },
+   "line": "So that's what Tiggers like, Tigger dear. A spoonful in the morning, and one at night.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "I don't mind sharing!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "you": "piglet",
+   "when": {
+    "tale": "16:done"
+   },
+   "line": "Hallo, Piglet dear. Such a nice clean Piglet you were, after your bath. Pinker than ever."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "tale": "8:done"
+   },
+   "line": "Roo jumped first, {you}. Of course he did. Into Christopher Robin's tunic. Very brave, dear.",
+   "then": [
+    {
+     "who": "roo",
+     "line": "I'd do it again!"
+    }
+   ]
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "tale": "13:done"
+   },
+   "line": "We went up to Galleons Lap, {you}. Roo fell asleep in my pouch on the way down. A lovely day."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "1"
+   },
+   "line": "Poohsticks! At the bridge! Tiggers are ever so good at Poohsticks! Tiggers think so!"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "2"
+   },
+   "line": "A Heffalump Trap? By the Six Pine Trees? Tiggers aren't frightened of Heffalumps! What's a Heffalump?"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "7"
+   },
+   "line": "Rain, rain, rain! Tiggers don't like rain. Piglet's in the water, {you}! Christopher Robin will know!"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "8"
+   },
+   "line": "Tiggers can climb trees, {you}! Up the Tall Pine! Tiggers just aren't coming down yet. Fetch Christopher Robin?"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "12"
+   },
+   "line": "An Expotition, {you}! To the North Pole! Up the stream! Tiggers will bounce the whole way!"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "13"
+   },
+   "line": "Christopher Robin's going up to Galleons Lap, {you}! Right at the top! Tiggers will get there first!"
+  },
+  {
+   "speaker": "tigger",
+   "you": "rabbit",
+   "when": {
+    "tale": "15"
+   },
+   "line": "An Explore, Rabbit? Tiggers love Explores! Into the woods? Lead on! Tiggers will be right behind!"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "1:done"
+   },
+   "line": "I didn't bounce Eeyore, {you}. I coughed. Tiggers cough very bouncily."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "8:done"
+   },
+   "line": "Christopher Robin's tunic caught us, {you}! Tiggers are good at jumping down. Now."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "tale": "10:done"
+   },
+   "line": "Tiggers like Extract of Malt, {you}! Kanga keeps it in the cupboard. It's the best thing in the Forest!"
+  },
+  {
+   "speaker": "tigger",
+   "you": "rabbit",
+   "when": {
+    "tale": "15:done"
+   },
+   "line": "Were you lost, Rabbit? Tiggers never get lost. Tiggers just bounce till it's somewhere."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "1"
+   },
+   "line": "Poohsticks, {you}? Down at the bridge. I'll meet you there."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "2"
+   },
+   "line": "A Heffalump Trap? By the Six Pine Trees? What are you going to put in it for bait?"
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "3"
+   },
+   "line": "Tracks round the Larch Spinney? Go round again and see, {you}. I'll watch from a tree."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "4"
+   },
+   "line": "Eeyore's tail's gone? We'll find it, {you}. Try Owl's, at The Chestnuts. Owl finds things."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "6"
+   },
+   "line": "A house for Eeyore? What a good idea. There are sticks in the Little Pine Wood, and Pooh Corner is out of the wind."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "7"
+   },
+   "line": "Piglet's in the flood? Don't worry, {you}. I've got my umbrella. Meet me at the Floody Place."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "8"
+   },
+   "line": "Tigger and Roo up the Tall Pine? I'll bring my tunic, {you}. I'll go the quick way."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "11"
+   },
+   "line": "Small's lost? Rabbit's Organized a Search. Have you looked in the Larch Spinney, {you}?"
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "12"
+   },
+   "line": "An Expotition to the North Pole, {you}! Up the stream, past Rabbit's. Bring something to eat."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "13"
+   },
+   "line": "I'm going up to Galleons Lap, {you}. Will you come? It's at the very top of the Forest."
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "when": {
+    "tale": "9"
+   },
+   "line": "A balloon, Pooh? A blue one, so the bees think you're only the sky? Meet me at the Bee Tree."
+  },
+  {
+   "speaker": "robin",
+   "you": "eeyore",
+   "when": {
+    "tale": "4E"
+   },
+   "line": "Oh, Eeyore! Your tail! We'll find it. Ask round the houses, and have a look at Owl's."
+  },
+  {
+   "speaker": "robin",
+   "you": "piglet",
+   "when": {
+    "tale": "14"
+   },
+   "line": "Owl's house blew down, Piglet? Then I'll bring a rope. Meet me at The Chestnuts."
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "when": {
+    "tale": "9:done"
+   },
+   "line": "You looked just like a little black rain-cloud, Pooh. Nearly. The bees weren't sure."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "5:done"
+   },
+   "line": "Eeyore's still putting that balloon in and out of his pot. I've never seen him so pleased."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "7:done"
+   },
+   "line": "Did you see the rainbow, {you}? Right over the Forest. I think it came because Piglet was safe."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "tale": "13:done"
+   },
+   "line": "Whatever happens, {you}, you'll remember Galleons Lap, won't you? I will."
+  },
+  {
+   "speaker": "pooh",
+   "you": "eeyore",
+   "when": {
+    "tale": "4E"
+   },
+   "line": "Your tail, Eeyore? I haven't seen it. I'd have noticed. I notice tails. Have you tried Owl's?"
+  },
+  {
+   "speaker": "piglet",
+   "you": "eeyore",
+   "when": {
+    "tale": "4E"
+   },
+   "line": "I haven't seen your tail, Eeyore. I looked under my table, in case. Only crumbs."
+  },
+  {
+   "speaker": "rabbit",
+   "you": "eeyore",
+   "when": {
+    "tale": "4E"
+   },
+   "line": "Tail? Not here. I'd know. I keep a List. Try Owl. Owl collects things. On his door."
+  },
+  {
+   "speaker": "kanga",
+   "you": "eeyore",
+   "when": {
+    "tale": "4E"
+   },
+   "line": "No, dear, no tail here. I'd have washed it if there were. Have you asked Owl?"
+  },
+  {
+   "speaker": "tigger",
+   "you": "eeyore",
+   "when": {
+    "tale": "4E"
+   },
+   "line": "Tiggers haven't got your tail, Eeyore! Tiggers have their own! Look! Bouncy!"
+  },
+  {
+   "speaker": "pooh",
+   "line": "Hallo, {you}. I was just thinking. At least, I think I was."
+  },
+  {
+   "speaker": "piglet",
+   "line": "Oh! Hallo, {you}. You gave me rather a start."
+  },
+  {
+   "speaker": "eeyore",
+   "line": "Good morning, {you}. If it is a good morning. Which I doubt."
+  },
+  {
+   "speaker": "owl",
+   "line": "Ah, {you}. The customary procedure in such cases is to say Good Morning."
+  },
+  {
+   "speaker": "rabbit",
+   "line": "Hallo, {you}. Can't stop. Busy. Things to Organize."
+  },
+  {
+   "speaker": "kanga",
+   "line": "Hallo, {you} dear. Mind you don't get your feet wet."
+  },
+  {
+   "speaker": "tigger",
+   "line": "Hallo, {you}! Tiggers are ever so glad to see you!"
+  },
+  {
+   "speaker": "robin",
+   "line": "Hallo, {you}! What are you doing today?"
+  },
+  {
+   "speaker": "*",
+   "line": "Hallo, {you}."
   }
+ ],
+ "arrivals": {
+  "enchanted-place": {
+   "default": "Galleons Lap. The very top of the Forest. It feels like a place for remembering.",
+   "pooh": "Galleons Lap. I don't know why, but I feel like humming very quietly here.",
+   "eeyore": "Galleons Lap. A great deal of Forest down there. And I live in the gloomiest bit.",
+   "tigger": "Galleons Lap! Tiggers can see everything! Tiggers can see Kanga's washing!"
+  },
+  "six-pines": {
+   "default": "The Six Pine Trees. I've always thought there were six of them.",
+   "pooh": "The Six Pine Trees. I counted them once, and got six, so that's all right.",
+   "rabbit": "The Six Pine Trees. Six. I checked. Somebody has to."
+  },
+  "heffalump-trap": {
+   "default": "A Very Deep Pit, covered with sticks. Somebody has been Cunning here.",
+   "piglet": "The Heffalump Trap. I'm not frightened. I'm just standing very far back.",
+   "pooh": "The Heffalump Trap. A Cunning one. I helped dig it, or I helped think about it.",
+   "tigger": "A pit! Tiggers could bounce right over it! Tiggers could bounce right into it. Tiggers won't."
+  },
+  "big-stones": {
+   "default": "Big Stones and Rocks. High up, with heather, and a great deal of sky.",
+   "owl": "Big Stones and Rocks. An Elevated Position. Ideal for Thinking.",
+   "tigger": "Big Stones and Rocks! Tiggers bounced all the way up! Tiggers are good at Up!",
+   "kanga": "Big Stones and Rocks. What a view, Roo. Hold on tight, dear."
+  },
+  "tall-pine": {
+   "default": "The Tall Pine. It goes up, and up, and then a bit further up.",
+   "piglet": "The Tall Pine. Very tall. I'll look at it from down here, thank you.",
+   "tigger": "The Tall Pine! Tiggers can climb trees! Tiggers can climb anything! Up, anyway.",
+   "kanga": "The Tall Pine. Roo, dear, we are not climbing it today."
+  },
+  "north-pole": {
+   "default": "The North Pole. Or near it. It's north, at any rate.",
+   "pooh": "The North Pole. I found it once. It was a pole, and it was North, so it must have been.",
+   "owl": "The North Pole. I always knew it was hereabouts. Roughly."
+  },
+  "owls-house": {
+   "default": "The Chestnuts. A knocker and a bell-pull, and a notice about both.",
+   "owl": "The Chestnuts. My Ancestral Residence. Or my house. Same thing.",
+   "piglet": "The Chestnuts. Owl's house. I must remember to knock. Or ring. One of those.",
+   "eeyore": "The Chestnuts. Owl's. That bell-pull. I've a feeling I've seen it somewhere."
+  },
+  "hundred-acre-wood": {
+   "default": "The Hundred Acre Wood. All beeches, and dappled, and quiet.",
+   "owl": "The Hundred Acre Wood. Beeches. Most Distinguished trees, beeches."
+  },
+  "bee-tree": {
+   "default": "The Bee Tree. A buzzing. And a buzzing means somebody is making honey.",
+   "pooh": "The Bee Tree. Buzzing. And the only reason for buzzing that I know of is honey.",
+   "tigger": "The Bee Tree! Buzzy! Tiggers like buzzy! Tiggers don't like stingy."
+  },
+  "christopher-robins": {
+   "default": "Christopher Robin's house. A green door in a tree, and a notice: GON OUT. BACKSON.",
+   "pooh": "Christopher Robin's house. If he's in, I might be asked to stay. If he's out, BACKSON.",
+   "owl": "GON OUT. BACKSON. BISY. BACKSON. A very fine notice. I may have written it.",
+   "rabbit": "BACKSON? What's a Backson? I shall have to Organize a Search for one."
+  },
+  "rabbits-house": {
+   "default": "Rabbit's house. A hole in a sandy bank, and carrots in very straight rows.",
+   "pooh": "Rabbit's house. Rabbit means Company, and Company means Food. Usually.",
+   "rabbit": "Home. All carrots present. I counted on the way in."
+  },
+  "stream-head": {
+   "default": "Up the stream, where it begins to get wide.",
+   "eeyore": "Up the stream. Wet. Thought so."
+  },
+  "spinney": {
+   "default": "The Larch Spinney. A path goes all the way round it, and round, and round.",
+   "piglet": "The Larch Spinney. Those might be Woozle tracks. Or they might be mine. I hope mine.",
+   "rabbit": "The Larch Spinney. Somebody has been walking round and round it. Not very Organized."
+  },
+  "piglets-house": {
+   "default": "Piglet's house, in the beech tree. TRESPASSERS W.",
+   "pooh": "Piglet's house. I'll just see if he's in. He usually is, when it's me.",
+   "tigger": "Piglet's house! It's very small! Tiggers would bounce the roof off. Tiggers won't."
+  },
+  "pooh-house": {
+   "default": "Pooh's house. MR SANDERS, it says, over the door.",
+   "piglet": "Pooh's house. It always smells a little of honey. And of Pooh.",
+   "tigger": "Pooh's house! Is there honey? Tiggers don't like honey. Tiggers like Pooh, though!"
+  },
+  "sandy-pit": {
+   "default": "The Sandy Pit. A good place for jumping, if you're a jumping sort of animal.",
+   "rabbit": "The Sandy Pit. Good digging. Very good digging. Tunnels in every direction.",
+   "kanga": "The Sandy Pit. Roo, dear, you can jump here. Not too high."
+  },
+  "kangas-house": {
+   "default": "Kanga's house. Washing on the line, and a tin bath by the door.",
+   "piglet": "Kanga's house. There's the bath. I'll just walk past it, quite quickly.",
+   "eeyore": "Kanga's house. Very clean. I'd better stand outside."
+  },
+  "stream-bend": {
+   "default": "The Stream Bend. A deep, slow pool, and a little island beyond.",
+   "kanga": "The Stream Bend. Not too near the water, Roo dear.",
+   "tigger": "The Stream Bend! Watercress! Tiggers might like watercress! Tiggers might not."
+  },
+  "the-island": {
+   "default": "The Little Island. One willow, a great deal of water, and nobody else at all.",
+   "eeyore": "The Little Island. Nobody comes here. That suits me. Mostly.",
+   "owl": "The Little Island. Approachable only by Air. Or by Eeyore, apparently."
+  },
+  "bramble-hollow": {
+   "default": "The Bramble Hollow. A small, secret, scratchy sort of place.",
+   "piglet": "The Bramble Hollow! Only small animals fit in here. It's nice being small, sometimes.",
+   "rabbit": "The Bramble Hollow. Snug. A good place to keep a Plan where nobody can find it."
+  },
+  "floody-place": {
+   "default": "The Floody Place. Puddles, and reeds, and the sky in both.",
+   "piglet": "The Floody Place. I don't like it when it's floody. I like it when it's only puddly."
+  },
+  "pooh-corner": {
+   "default": "Pooh Corner. A sheltered sort of corner, out of the wind.",
+   "pooh": "Pooh Corner. It's named after me. It's very kind of a corner to do that.",
+   "eeyore": "Pooh Corner. A nice spot for a house. Not that anyone would build one. For me."
+  },
+  "gorse-bush": {
+   "default": "The Gorse-Bush. Very golden, and very prickly, both at once.",
+   "pooh": "The Gorse-Bush. I fell into it once, from quite high up. It was very prickly. I remember.",
+   "tigger": "The Gorse-Bush! Tiggers don't like gorse-bushes. Too pointy."
+  },
+  "relations": {
+   "default": "Rabbit's Friends-and-Relations. Doorways everywhere, and every one of them somebody's.",
+   "rabbit": "My Friends-and-Relations! All present. Well, most. I'll count."
+  },
+  "pine-wood": {
+   "default": "The Little Pine Wood. Pine needles underfoot, soft as anything.",
+   "rabbit": "The Little Pine Wood. Sticks everywhere. Someone should tidy them into a heap."
+  },
+  "poohsticks-bridge": {
+   "default": "Poohsticks Bridge. The stream goes under it, slowly, the way streams do.",
+   "pooh": "Poohsticks Bridge. I invented Poohsticks, I think. It was named after me, so I must have.",
+   "eeyore": "Poohsticks Bridge. I've been under it. Backwards. Not that anyone asked.",
+   "tigger": "Poohsticks Bridge! Tiggers are ever so good at Poohsticks. Tiggers have never played."
+  },
+  "gloomy-place": {
+   "default": "Eeyore's Gloomy Place. Rather Boggy and Sad.",
+   "eeyore": "My Gloomy Place. Home. Not much, but it's mine, and it's gloomy.",
+   "kanga": "Eeyore's Gloomy Place. Poor Eeyore. It could do with a good tidy.",
+   "piglet": "Eeyore's Gloomy Place. I shall pick him some violets. That might help. A little."
+  },
+  "thistle-field": {
+   "default": "The Thistle Field. Thistles as far as anyone could want. Further.",
+   "eeyore": "The Thistle Field. Well. Somebody has thought of me after all.",
+   "owl": "The Thistle Field. Prickly. P, R, I... prickly."
+  }
+ },
+ "woods": {
+  "pooh": [
+   {
+    "doing": "looking for a Woozle",
+    "line": "Hallo, {you}. I'm tracking something. I don't know what yet. I'll know when I catch it."
+   },
+   {
+    "doing": "humming a little hum",
+    "line": "Tiddely pom. Oh, hallo, {you}. I was making up a hum. You can have the end of it."
+   },
+   {
+    "doing": "following a smell of honey",
+    "line": "There's a smell of honey somewhere about, {you}. It went this way. Or I did."
+   }
+  ],
+  "piglet": [
+   {
+    "doing": "picking violets for Eeyore",
+    "line": "Hallo, {you}. These are violets, for Eeyore. Nobody ever gives him violets."
+   },
+   {
+    "doing": "gathering haycorns",
+    "line": "Oh! {you}! I was gathering haycorns. I thought you were a Heffalump. You're much nicer."
+   },
+   {
+    "doing": "being Very Brave in the woods",
+    "line": "I'm being brave, {you}. Out here in the woods, all by myself. And now with you. Even braver."
+   }
+  ],
+  "eeyore": [
+   {
+    "doing": "looking for thistles",
+    "line": "Thistles, {you}. I was looking for some. Found a few. Not many. Never many."
+   },
+   {
+    "doing": "standing under a tree",
+    "line": "I'm standing under this tree, {you}, in case it rains. It hasn't. It's waiting for me to move."
+   },
+   {
+    "doing": "thinking",
+    "line": "Hallo, {you}. I was thinking. Wherefore? Why? Inasmuch as which? It's that sort of afternoon."
+   }
+  ],
+  "owl": [
+   {
+    "doing": "looking for a Wise Thought",
+    "line": "Ah, {you}. I was in search of a Wise Thought. I had one a moment ago. It flew."
+   },
+   {
+    "doing": "reading a notice on a tree",
+    "line": "A notice, {you}. Most Illegible. Somebody has spelt it wrong. Possibly me."
+   },
+   {
+    "doing": "telling a beech about Uncle Robert",
+    "line": "I was telling this beech about my Uncle Robert, {you}. It's a most Attentive listener."
+   }
+  ],
+  "rabbit": [
+   {
+    "doing": "Organizing",
+    "line": "Hallo, {you}. I'm Organizing the woods. They're very Disorganized. Look at all these trees."
+   },
+   {
+    "doing": "counting Relations",
+    "line": "Thirty-one, thirty-two... {you}! I was counting Relations. Now I'll have to start again at thirty-two."
+   },
+   {
+    "doing": "making a Plan",
+    "line": "A Plan, {you}. Out here, where nobody can hear it. Don't tell anyone. Especially Tigger."
+   }
+  ],
+  "kanga": [
+   {
+    "doing": "gathering herbs while Roo bounces",
+    "line": "Just gathering a few herbs, {you} dear. Roo, bounce where I can see you."
+   },
+   {
+    "doing": "looking for Roo's Interesting Things",
+    "line": "We're collecting Interesting Things, {you}. Roo found a snail shell. Empty, thank goodness."
+   },
+   {
+    "doing": "taking Roo for a walk",
+    "line": "Hallo, {you} dear. A little walk before bathtime. Roo, not in the bracken, dear."
+   }
+  ],
+  "tigger": [
+   {
+    "doing": "finding out about things",
+    "line": "Hallo, {you}! Tiggers are finding out about things! That one's a fern. Tiggers don't like ferns."
+   },
+   {
+    "doing": "bouncing",
+    "line": "Did you see that, {you}? That was the biggest bounce in the whole Forest! Probably!"
+   },
+   {
+    "doing": "tasting acorns",
+    "line": "Acorns, {you}! Tiggers don't like acorns. Too acorny. Tiggers are trying another, to make sure."
+   }
+  ],
+  "robin": [
+   {
+    "doing": "going on an Expotition",
+    "line": "We're on an Expotition, {you}! Well, I am. You can be on it too."
+   },
+   {
+    "doing": "doing Nothing",
+    "line": "I'm doing Nothing, {you}. It's when you just go along, listening to all the things you can't hear."
+   },
+   {
+    "doing": "sitting up a tree",
+    "line": "Hallo, {you}! I'm up here! You can see right across the Forest. Nearly to home."
+   }
+  ]
+ },
+ "home": {
+  "pooh": {
+   "bed": [
+    "And so to bed. Tomorrow there'll be honey, and Piglet, and probably a hum.",
+    "Pooh climbed into bed, and counted honey pots, and was asleep before the eleventh."
+   ],
+   "rest": [
+    "A little rest. A bear needs rest, between smackerels."
+   ],
+   "evening": [
+    "Getting dark. Home, I think, and the larder, and bed.",
+    "The first star's out. I think my feet would like to go home."
+   ],
+   "leave": [
+    "Good morning, house. I'm just going to see what's about."
+   ]
+  },
+  "piglet": {
+   "bed": [
+    "And so to bed. With the door shut. And the window. Just in case.",
+    "Piglet tucked himself in, very small and very snug, and felt Quite Brave about the dark."
+   ],
+   "rest": [
+    "A short rest. Being brave is tiring, when you are a Very Small Animal."
+   ],
+   "evening": [
+    "It's getting dark. Dark is better from indoors. I'll go home.",
+    "The shadows are getting long. Longer than me. Home, I think."
+   ],
+   "leave": [
+    "Good morning, Forest! I'm coming out now. Gently, please."
+   ]
+  },
+  "eeyore": {
+   "bed": [
+    "And so to bed. Such as it is.",
+    "Eeyore lay down where he stood, more or less, and the stars came out. Not that he'd asked."
+   ],
+   "rest": [
+    "A rest. Not that I've done much. Nobody'll notice either way."
+   ],
+   "evening": [
+    "Evening. Gloomier than usual. Home, then. Such as it is.",
+    "Getting dark. I'll go back to my Gloomy Place. It'll be expecting me."
+   ],
+   "leave": [
+    "Morning. Again. Well. Off we go."
+   ]
+  },
+  "owl": {
+   "bed": [
+    "And so to bed. Owls Customarily retire in the morning. But one must be Flexible.",
+    "Owl settled into his comfortable chair, and fell asleep in the middle of a Long Word."
+   ],
+   "rest": [
+    "A brief Repose. R, E, P... a nap."
+   ],
+   "evening": [
+    "Dusk. A most Owlish hour. Still, one should be at home for it.",
+    "The light is going. I shall return to my Residence and Reflect."
+   ],
+   "leave": [
+    "A Morning of Some Importance. I shall go and find out what it is."
+   ]
+  },
+  "rabbit": {
+   "bed": [
+    "And so to bed. Tomorrow: a List. A very long List.",
+    "Rabbit counted his carrots once more, found them all present, and slept."
+   ],
+   "rest": [
+    "A rest. Five minutes. It's on the List."
+   ],
+   "evening": [
+    "Evening. Time to go home and Organize tomorrow.",
+    "Getting dark. Everything's done. Nearly. Home."
+   ],
+   "leave": [
+    "Right. Busy day. Things to Organize. Off we go."
+   ]
+  },
+  "kanga": {
+   "bed": [
+    "And so to bed. Roo's asleep already. Mostly.",
+    "Kanga tucked in Roo, and then Tigger, and then herself, and the house was quiet."
+   ],
+   "rest": [
+    "A little rest, Roo dear. Just a little one."
+   ],
+   "evening": [
+    "It's getting late. Home, Roo dear, for a bath and bed.",
+    "Roo's yawning. Time we were home, dear."
+   ],
+   "leave": [
+    "Out we go, Roo dear. Hold on tight."
+   ]
+  },
+  "tigger": {
+   "bed": [
+    "And so to bed! Tiggers don't get sleepy. Tiggers just close their eyes for ages.",
+    "Tigger bounced into bed, and bounced once more, and was asleep before he landed."
+   ],
+   "rest": [
+    "A rest? Tiggers don't need rests! Well. A little one."
+   ],
+   "evening": [
+    "It's getting dark! Tiggers are still bouncy. But Kanga will be waiting.",
+    "The stars are out! Time to bounce home to Kanga's."
+   ],
+   "leave": [
+    "Good morning, everybody! Tiggers are up! Tiggers are out! Hallo, Forest!"
+   ]
+  }
+ },
+ "thoughts": {
+  "evening": "It's getting on for evening. Perhaps home, and bed.",
+  "lostHint": "...and if I'm lost, South three times.",
+  "nothingOpen": "Nothing in particular to do. The nicest sort of day for wandering.",
+  "restForWeather": "Perhaps I'll go home and have a rest, and see what the morning brings.",
+  "rooNoMama": "Not without Mama.",
+  "rooHopIn": "In you get, dear.",
+  "rooWait": "Don't be long, dear.",
+  "cantCross": "Not that way. Not for me."
+ }
 }
