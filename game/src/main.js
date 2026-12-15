@@ -17,6 +17,8 @@ import { makeInput } from './input.js';
 import { Puppet, Walker } from './friends.js';
 import { makeTales } from './tales.js';
 import * as UI from './ui.js';
+import { audio } from './audio.js';
+import * as Sound from './sound.js';
 import { loadSave, writeSave, clearSave, friendSave, freshSave } from './save.js';
 import { DIRS, STAGE_VEC, fill, hash, clamp } from './util.js';
 
@@ -30,6 +32,7 @@ const W = await loadData((p) => fetch(p).then((r) => { if (!r.ok) throw new Erro
 setBar(0.2);
 initModels(W.data.models.models, { phone });
 const cfg = W.data.camera, FR = W.friends;
+Sound.init(W);
 
 // ---------------------------------------------------------------- renderer, set, camera, lens, clock
 const canvas = document.getElementById('c');
@@ -65,6 +68,7 @@ const G = {
   cache: new Map(), lightName: 'morning', lightBase: null, title: null, seedOverride: null, notice: 0, knackHintShown: false,
   lastTalk: {}, flags: {},
 };
+audio.init(W.data.audio, G.save.settings);
 const fs = () => friendSave(G.save, G.friend);
 const saved = () => { if (G.friend) G.save.last = G.friend; writeSave(G.save); };
 const playerId = () => (G.ctrl === 'roo' ? 'roo' : G.friend);
@@ -74,8 +78,8 @@ const known = (id) => G.friend && fs().visited.includes(id);
 
 const tales = makeTales(W, {
   friend: () => G.friend, fs, saved, variantOf,
-  say: (lines) => say(lines), card: (t) => { UI.showCard(t, 'done'); setTimeout(UI.hideCard, 2500); },
-  give: (it) => { fs().bag.push(it); saved(); }, take: (it) => { const b = fs().bag, i = b.indexOf(it); if (i >= 0) b.splice(i, 1); saved(); },
+  say: (lines) => say(lines), card: (t) => { UI.showCard(t, 'done'); audio.sfx('tale-stamp'); audio.sting('fanfare'); setTimeout(UI.hideCard, 2500); },
+  give: (it) => { fs().bag.push(it); audio.sfx('bag-in'); saved(); }, take: (it) => { const b = fs().bag, i = b.indexOf(it); if (i >= 0) b.splice(i, 1); saved(); },
   bagHas: (it) => fs().bag.includes(it),
 });
 
@@ -180,6 +184,7 @@ async function enter(loc, arrive, { event = null, keepPos = null } = {}) {
   saved();
   G.screens++;
   const ln = lightFor(G.screens); if (ln !== G.lightName) setLight(ln); else st.setTint(TINT[ln]);
+  await Sound.screen(G, L, loc);
   cam.update(who.pos, 0, true);
   UI.showPlaceName(L.name);
   UI.setStreak(G.visit.streak);
@@ -255,6 +260,7 @@ function nextLine() {
   if (!l) { UI.hideBubble(); G.bubbleSince = null; return; }
   const who = l.who;
   const name = FR[who]?.name || W.npcs[who]?.name || '';
+  if (!l.thought) audio.pip(FR[who]?.pip || W.npcs[who]?.pip || 'music-box');
   const speaker = () => {
     if (who === G.friend || who === 'roo') { const w = who === 'roo' && G.roo ? G.roo : G.player; return { pos: w.pos, h: w.def.height, y: w.puppet.holder.position.y }; }
     const n = G.npcs.find((x) => x.id === who); return n ? { pos: n.pos, h: n.height, y: n.puppet.holder.position.y } : null;
@@ -309,6 +315,8 @@ async function startFriend(id, { carryOn = false } = {}) {
   if (G.roo) scene.remove(G.roo.puppet.holder);
   if (G.stage) { scene.remove(G.stage.root); G.stage = null; }
   const pup = await makePuppet(id);
+  await Promise.race([audio.need(Sound.friendSounds(id)), new Promise((r) => setTimeout(r, 2500))]);
+  audio.stream(Sound.restSounds());
   G.player = new Walker(FR[id], pup);
   if (G.title) { scene.remove(G.title.root); for (const p of G.title.cast) scene.remove(p.holder); }
   if (G.player) for (const n of G.npcs) scene.remove(n.puppet.holder);
@@ -373,7 +381,7 @@ function onExit(dir) {
   if (!res) return;
   const name = res.loc.type === 'path' ? W.place[res.loc.place].name : G.visit.woods[res.loc.id].basics.name;
   startTransition(res.loc, res.arrive, name, () => {
-    if (res.event === 'home') { think(FR[G.friend].homeThought); }
+    if (res.event === 'home') { audio.sfx('home-chime'); think(FR[G.friend].homeThought); }
     else if (res.event === 'out') think(`Oh! ${W.place[res.loc.place].name}.`);
     if (res.loc.type === 'path') tales.onEnter(res.loc.place);
   });
@@ -381,6 +389,7 @@ function onExit(dir) {
 }
 function startTransition(loc, arrive, name, after, opts = {}) {
   G.trans = { phase: 'out', t: 0, loc, arrive, name, after, opts, p: null, done: false };
+  audio.sfx('paper-rustle', { vol: 0.7, vary: 0.1 });
   UI.hideBubble(); G.lines = [];
   G.player.stop(); G.roo?.stop?.();
 }
@@ -420,6 +429,7 @@ async function rooOut() {
 }
 function rooIn(line = null) {
   if (!G.roo) return;
+  audio.sfx('roo-hop-in');
   scene.remove(G.roo.puppet.holder);
   G.player.puppet.setNodeVisible(FR.kanga.rooNode || 'roo', true);
   G.roo = null; G.ctrl = 'player';
@@ -486,7 +496,7 @@ function doAction() {
   if (t.kind === 'tale') { tales.onDo(G.loc.place, me().pos); return; }
   if (t.kind === 'find') { collect(t.find); return; }
   if (t.kind === 'needknack') { think(G.friend === 'kanga' ? 'Roo could get that, if he hopped out.' : 'I could get that with my knack, I think.'); return; }
-  if (t.kind === 'bed') { morning(); }
+  if (t.kind === 'bed') { audio.sfx('bed-chime'); morning(); }
 }
 function talkLine(speaker) {
   const lines = W.data.talk.lines, you = G.friend;
@@ -509,6 +519,7 @@ function collect(f) {
     else { const c = W.data.curiosities.curiosities.find((x) => x.id === f.woods.curiosity); if (c && !fr.curiosities.includes(c.id)) fr.curiosities.push(c.id); line = `${c?.name || 'Something curious'}. How very interesting.`; }
   }
   saved();
+  audio.chime(G.ctrl === 'roo' ? 'roo' : G.friend); audio.sfx('pop-crumbs', { vol: 0.8 });
   me().puppet.play('cheer', { restart: true });
   me().stage('cheer', 0.8, { clip: 'cheer' });
   say([{ who: G.ctrl === 'roo' ? 'roo' : G.friend, text: line }]);
@@ -534,9 +545,10 @@ function knack() {
   }
   // a crossing nearby that this friend can take: go over it
   const cd = nearCrossing();
-  if (cd && k !== 'fly' && edgeOK(G.friend, cd)) { const ep = exitPoint(cd, -0.1); w.setPath(G.masks.walk, exitPoint(cd, 0.1), null, ep); w.puppet.play(k === 'bounce' ? 'bounce' : 'walk', { restart: true }); return; }
+  if (cd && k !== 'fly' && edgeOK(G.friend, cd)) { Sound.knack(k, { crossing: cd, layout: G.layout }); const ep = exitPoint(cd, -0.1); w.setPath(G.masks.walk, exitPoint(cd, 0.1), null, ep); w.puppet.play(k === 'bounce' ? 'bounce' : 'walk', { restart: true }); return; }
   const spot = nearestSpot(k);
   const sf = spot && findAtSpot(spot);
+  Sound.knack(k, { flying: w.flying, spot });
   switch (k) {
     case 'think': {
       w.stage('think', 1.4, { clip: w.puppet.has('think') ? 'think' : 'idle' });
@@ -693,12 +705,12 @@ UI.onAction(async (screen, act) => {
     else if (act?.startsWith('pick:')) choosePick(act.slice(5));
     else if (act === 'start' || act === 'carry') { const id = G.chosen; UI.closeAll(); await startFriend(id, { carryOn: act === 'carry' }); }
   } else if (screen === 'pause') {
-    if (act === 'resume' || act === 'back') UI.closeScreen('pause');
+    if (act === 'resume' || act === 'back') { UI.closeScreen('pause'); audio.paused(false); }
     else if (act === 'journal') { UI.closeScreen('pause'); openJournal(); }
     else if (act === 'howto' || act === 'settings') openSub(act);
     else if (act === 'choose') { UI.closeAll(); toTitle(); openChoose(); }
     else if (act === 'title') { UI.closeAll(); toTitle(); }
-  } else if (screen === 'journal') { UI.closeScreen('journal'); }
+  } else if (screen === 'journal') { UI.closeScreen('journal'); audio.sfx('journal-close'); }
   else if (screen === 'settings') {
     const s = G.save.settings;
     if (act === 'mute') s.mute = !s.mute;
@@ -728,7 +740,7 @@ function openSub(id) {
   }
   UI.openScreen(id);
 }
-function openPause() { UI.openScreen('pause'); G.player?.stop(); input.take('back'); input.take('confirm'); }
+function openPause() { audio.paused(true); UI.openScreen('pause'); G.player?.stop(); input.take('back'); input.take('confirm'); }
 function openJournal() {
   const f = fs(), fr = FR[G.friend];
   const j = document.getElementById('journal');
@@ -743,7 +755,7 @@ function openJournal() {
     const s = f.tales[id]; const t = W.data.tales.tales[id];
     return `<li class="${s?.state === 'done' ? 'found' : 'missing'}">${s ? t.title : '...'}</li>`;
   }).join('');
-  UI.openScreen('journal');
+  UI.openScreen('journal'); audio.sfx('journal-open');
   G.player?.stop(); input.take('back'); input.take('confirm');
 }
 
@@ -786,6 +798,7 @@ async function buildTitle() {
   G.title = { root: st.root, stage: st, cast };
 }
 function showTitleScene() {
+  audio.music('title'); audio.ambience('birdsong-morning');
   scene.add(G.title.root);
   for (const p of G.title.cast) scene.add(p.holder);
   cam.stillShot({ target: [0.05, 0.22, -0.05], dir: [0, Math.sin(0.33), Math.cos(0.33)], width: 2.4, height: 1.05, fov: 30, tallFov: 30 });
@@ -812,8 +825,10 @@ function toTitle() {
 let lastLightFrame = -1;
 function update(dt) {
   input.poll(dt);
-  if (input.take('mute')) { G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); }
+  if (input.take('mute')) { G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); audio.setSettings(G.save.settings); UI.setMuteIcon?.(G.save.settings.mute); }
+  if (input.peek('any')) audio.unlock();
   const ticked = clock.tick(dt);
+  if (ticked && G.screen === 'play' && G.player && !G.trans) Sound.tick(G, me(), clock.frame);
   if (G.screen === 'play') {
     if (UI.topScreen()) UI.menuInput(input);
     else if (G.trans) { updateTransition(dt); input.take('do'); input.take('knackTap'); }
@@ -863,6 +878,8 @@ function loop(now) {
   if (dt > 0.025 && pixelRatio > 1) { if (++slow > 30) { pixelRatio = 1; resize(); } } else slow = 0;
 }
 addEventListener('resize', resize);
+// sound may start only from a real press
+for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => audio.unlock(), { capture: true });
 addEventListener('orientationchange', resize);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.screen === 'play' && !UI.topScreen()) openPause(); });
 
@@ -911,7 +928,8 @@ window.__game = {
   three: () => ({ scene, camera: cam.camera, renderer, lens, G, THREE }),
   stageInfo: () => G.stage && { cover: G.stage.cover?.list.length, coverTris: G.stage.cover?.triangles, pieces: G.stage.pieces.length, water: G.stage.water.length },
   clearSave: () => { clearSave(); G.save = freshSave(); return true; },
-  audioState: () => ({ context: 'none', musicMuted: G.save.settings.mute, sfxMuted: G.save.settings.mute }),
+  audioState: () => ({ context: audio.state, musicMuted: G.save.settings.mute || !G.save.settings.music, sfxMuted: G.save.settings.mute || !G.save.settings.sounds,
+    music: audio.cur.music?.kind || null, ambience: audio.cur.amb?.kind || null, wanted: { ...audio.wanted }, ducked: audio.ducked, loaded: audio.buffers.size, screen: G.sound || null }),
   visit: () => G.visit && { seed: G.visit.seed, woods: Object.keys(G.visit.woods).length, pathEdges: { ...G.visit.pathEdges } },
   layout: () => G.layout && { id: G.layout.id, edges: G.layout.edges, spots: G.layout.spots, stands: G.layout.stands, markers: G.layout.markers },
   screenOf: (x, y, z) => toScreen([x, y, z]),
@@ -933,6 +951,7 @@ const castIds = [...W.data.friends.playable.map((f) => FR[f].model), 'roo', 'rob
 let loaded = 0;
 await Promise.all(castIds.map((id) => preload([id]).then(() => setBar(0.2 + (0.5 * ++loaded) / castIds.length))));
 await buildTitle();
+await Promise.race([audio.need(['music/title', 'ambience/birdsong-morning', 'sfx/ui-move', 'sfx/ui-select', 'sfx/ui-back']), new Promise((r) => setTimeout(r, 4000))]);
 setBar(1);
 G.screen = 'title';
 showTitleScene();

@@ -1,6 +1,8 @@
 // ui.js: the HTML layer: screens and their menus (keys, stick, mouse and touch), the HUD, speech and thought
 // bubbles, exit labels, the paper fade, the prompts for the device last used.
 
+import { audio } from './audio.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -39,13 +41,16 @@ function focus(i) {
 export function menuInput(input) {
   const t = topScreen(); if (!t) return false;
   const bs = buttons();
+  const before = focusIdx;
+  const adj = bs[focusIdx]?.dataset.adjust != null;
   if (input.take('up')) focus(prevIdx(bs, -1));
   if (input.take('down')) focus(prevIdx(bs, 1));
-  if (input.take('left')) focus(focusIdx - 1);
-  if (input.take('right')) focus(focusIdx + 1);
+  if (input.take('left')) { if (adj) { onAct?.(t, bs[focusIdx].dataset.act + ':-', bs[focusIdx]); audio.sfx('ui-move', { vol: 0.5 }); } else focus(focusIdx - 1); }
+  if (input.take('right')) { if (adj) { onAct?.(t, bs[focusIdx].dataset.act + ':+', bs[focusIdx]); audio.sfx('ui-move', { vol: 0.5 }); } else focus(focusIdx + 1); }
+  if (focusIdx !== before) audio.sfx('ui-move', { vol: 0.45 });
   if (input.take('confirm') && performance.now() - shownAt > 150) { const b = bs[focusIdx]; if (b) activate(b); }
   input.take('do');
-  if (input.take('back')) onAct?.(t, 'back');
+  if (input.take('back')) { audio.sfx('ui-back', { vol: 0.6 }); onAct?.(t, 'back'); }
   return true;
 }
 function prevIdx(bs, d) {
@@ -56,7 +61,7 @@ function prevIdx(bs, d) {
   if (groups.length > 1) { const g = groups[(gi + d + groups.length) % groups.length]; return bs.indexOf(bs.find((b) => b.parentElement === g)); }
   return focusIdx + d;
 }
-function activate(b) { if (performance.now() - shownAt < 250) return; onAct?.(topScreen(), b.dataset.act, b); }
+function activate(b) { if (performance.now() - shownAt < 250) return; audio.sfx(b.dataset.act === 'back' || b.dataset.act === 'close' ? 'ui-back' : 'ui-select', { vol: 0.6 }); onAct?.(topScreen(), b.dataset.act, b); }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.menu button'); if (!b) return;
   const bs = buttons(); const i = bs.indexOf(b); if (i >= 0) { focusIdx = i; focus(i); }
