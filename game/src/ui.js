@@ -59,8 +59,19 @@ export function menuInput(input) {
   return true;
 }
 function prevIdx(bs, d) {
-  // up and down move between rows when a screen has rows of buttons
+  // up and down go to the nearest button above or below (a grid of buttons, like Settings, goes by its columns);
+  // past the last row they wrap round, by rows of buttons when a screen has them
   const cur = bs[focusIdx]; if (!cur) return 0;
+  const r0 = cur.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2;
+  let best = -1, bestScore = Infinity;
+  bs.forEach((b, i) => {
+    if (i === focusIdx) return;
+    const r = b.getBoundingClientRect(), dy = (r.top + r.height / 2 - cy) * d, dx = Math.abs(r.left + r.width / 2 - cx);
+    if (dy < 6) return;
+    const score = dy * 2 + dx;
+    if (score < bestScore) { bestScore = score; best = i; }
+  });
+  if (best >= 0) return best;
   const groups = [...new Set(bs.map((b) => b.parentElement))];
   const gi = groups.indexOf(cur.parentElement);
   if (groups.length > 1) { const g = groups[(gi + d + groups.length) % groups.length]; return bs.indexOf(bs.find((b) => b.parentElement === g)); }

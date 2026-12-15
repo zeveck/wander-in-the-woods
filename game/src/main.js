@@ -1112,7 +1112,7 @@ window.__game = {
     return { main, shadow: { calls: all.calls - main.calls, triangles: all.triangles - main.triangles }, total: all,
       scene: { meshes, triangles: Math.round(tris) }, models: { sum, puppets: puppets.length }, pixelRatio, scatter: G.scatter ?? 1, blur: lensOpts.blur, frameMs: +(G.frameMs || 0).toFixed(1) };
   },
-  three: () => ({ scene, camera: cam.camera, cam, renderer, lens, G, THREE, set, render }),
+  three: () => ({ scene, camera: cam.camera, cam, renderer, lens, G, THREE, set, render, input }),
   // where a world point is on the screen, in CSS pixels (for play-tests that tap or click on the ground)
   screenOf: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam.camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
   stageInfo: () => G.stage && { cover: G.stage.cover?.list.length, coverTris: G.stage.cover?.triangles, pieces: G.stage.pieces.length, water: G.stage.water.length },

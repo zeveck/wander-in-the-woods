@@ -144,7 +144,8 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
       if (st.stick) [mx, my] = st.move;
       const l = Math.hypot(mx, my);
       this.move = l > 1 ? [mx / l, my / l] : [mx, my];
-      if (st.knackDown != null) st.knackT += dt;
+      // held time by the clock, so a slow frame rate doesn't stretch the hold
+      if (st.knackDown != null) st.knackT = Math.max(st.knackT + dt, (now() - st.knackDown) / 1000);
       if (st.knackDown != null && !st.knackHoldFired && st.knackT >= 1.0) { st.knackHoldFired = true; set('knackHold'); }
     },
     move: [0, 0],
