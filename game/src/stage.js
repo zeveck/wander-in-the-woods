@@ -155,6 +155,9 @@ function groundMesh(L, field, wd, mood) {
 }
 
 // ------------------------------------------------------------------ water
+const chaikin = (p) => p.flatMap((a, i) => { const b = p[(i + 1) % p.length]; return [[a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]]; });
+const cx = (p) => p.reduce((t, q) => t + q[0], 0) / p.length, cz = (p) => p.reduce((t, q) => t + q[1], 0) / p.length;
+
 function waterMesh(w, field, skip = () => false) {
   const poly = w.poly;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -224,8 +227,10 @@ export async function buildStage(L, opts) {
   // visible walls: banks as raised clay
   for (const w of L.walls) {
     if (w.invisible || ['band', 'water', 'crossing', 'spinney', 'pit'].includes(w.kind)) continue;
-    const colour = { bank: '#b09468', rock: '#9a9890', log: '#7a5a40' }[w.kind] || '#9a8a6a';
-    const geom = new THREE.ExtrudeGeometry(shapeFrom(w.poly), { depth: Math.max(0.03, w.height), bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3, curveSegments: 6 }).rotateX(-Math.PI / 2);
+    // a mossy rounded bank (corners cut twice, a deep soft bevel), never a box
+    const colour = { bank: '#8f9a58', rock: '#9a9890', log: '#7a5a40' }[w.kind] || '#9a8a6a';
+    const soft = chaikin(chaikin(w.poly.map(([x, z]) => [x, z]))).map(([x, z]) => [x * 0.94 + cx(w.poly) * 0.06, z * 0.94 + cz(w.poly) * 0.06]);
+    const geom = new THREE.ExtrudeGeometry(shapeFrom(soft), { depth: Math.max(0.03, w.height - 0.05), bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 4, curveSegments: 6 }).rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geom, clay(colour, { boil: 0, scale: 6 }));
     mesh.castShadow = mesh.receiveShadow = true;
     root.add(mesh);
