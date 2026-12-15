@@ -11,7 +11,7 @@ import { woodsLayout } from './woods.js';
 import { newVisit, takeExit } from './wander.js';
 import { walkMask, crossingCode, CELL } from './grid.js';
 import { signPlane } from './signs.js';
-import { initModels, instance, instanceNow, isLoaded, preload, modelInfo } from './models.js';
+import { initModels, instance, instanceNow, isLoaded, preload, modelInfo, disposeObject } from './models.js';
 import { buildStage, makeGlint } from './stage.js';
 import { makeCamera } from './camera.js';
 import { makeInput } from './input.js';
@@ -153,10 +153,13 @@ async function stageFor(loc) {
   const L = loc.type === 'path' ? placeLayout(W, id, variantOf(id)) : woodsLayout(W, G.visit.woods[id].basics, G.friend);
   const st = await buildStage(L, { world: W, known, phone, scatter: G.scatter ?? 1 });
   G.cache.set(key, st);
-  while (G.cache.size > 5) { const [k, old] = G.cache.entries().next().value; if (old === G.stage) break; G.cache.delete(k); disposeTree(old.root); }
+  while (G.cache.size > 5) { const [k, old] = G.cache.entries().next().value; if (old === G.stage) break; G.cache.delete(k); disposeObject(old.root); }
   return st;
 }
-function disposeTree(root) { root.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.shared) o.geometry.dispose?.(); }); }
+// Screens dropped from the cache free their GPU memory; the one showing is freed when it's replaced.
+function clearCache() { for (const st of G.cache.values()) if (st !== G.stage) disposeObject(st.root); G.cache.clear(); }
+function dropStage(st) { if (st && ![...G.cache.values()].includes(st)) disposeObject(st.root); }
+const dropPuppet = (p) => { if (p) { scene.remove(p.holder); disposeObject(p.holder); } };
 
 function masksFor(L, who) {
   const f = FR[who];
@@ -195,7 +198,7 @@ async function enter(loc, arrive, opts = {}) {
 }
 async function enterNow(loc, arrive, { event = null, keepPos = null } = {}) {
   const st = await stageFor(loc);
-  if (G.stage) scene.remove(G.stage.root);
+  if (G.stage) { scene.remove(G.stage.root); if (G.stage !== st) dropStage(G.stage); }
   scene.add(st.root);
   for (const s of st.signposts) s.visible = known(s.userData.to);
   G.stage = st; G.layout = st.layout; G.loc = loc;
@@ -237,7 +240,7 @@ async function enterNow(loc, arrive, { event = null, keepPos = null } = {}) {
 }
 
 async function placeNpcs() {
-  for (const n of G.npcs) scene.remove(n.puppet.holder);
+  for (const n of G.npcs) dropPuppet(n.puppet);
   G.npcs = [];
   if (G.ctrl === 'roo' && G.rooAway) return;
   const L = G.layout;
@@ -257,7 +260,7 @@ async function placeNpcs() {
 
 const FIND_BY_ID = Object.fromEntries(W.data.finds.finds.map((f) => [f.id, f]));
 async function placeFinds() {
-  for (const f of G.finds) scene.remove(f.obj);
+  for (const f of G.finds) { scene.remove(f.obj); disposeObject(f.obj); }
   G.finds = [];
   const L = G.layout, list = [];
   const owner = G.friend;
@@ -352,16 +355,15 @@ async function startFriend(id, { carryOn = false } = {}) {
   G.save.last = id;
   G.visit = newVisit({ seed: G.seedOverride ?? ((Date.now() ^ hash(id)) >>> 0), friend: id });
   G.screens = 0; G.lightName = null; G.lines = []; UI.hideBubble();
-  G.cache.clear();
-  if (G.player) scene.remove(G.player.puppet.holder);
-  if (G.roo) scene.remove(G.roo.puppet.holder);
-  if (G.stage) { scene.remove(G.stage.root); G.stage = null; }
+  if (G.stage) { scene.remove(G.stage.root); const old = G.stage; G.stage = null; clearCache(); disposeObject(old.root); } else clearCache();
+  if (G.player) dropPuppet(G.player.puppet);
+  if (G.roo) dropPuppet(G.roo.puppet);
   const pup = await makePuppet(id);
   await Promise.race([audio.need(Sound.friendSounds(id)), new Promise((r) => setTimeout(r, 2500))]);
   audio.stream(Sound.restSounds());
   G.player = new Walker(FR[id], pup);
   if (G.title) { scene.remove(G.title.root); for (const p of G.title.cast) scene.remove(p.holder); }
-  if (G.player) for (const n of G.npcs) scene.remove(n.puppet.holder);
+  if (G.player) { for (const n of G.npcs) dropPuppet(n.puppet); G.npcs = []; }
   const home = homeOf();
   const first = !f.started;
   let loc = { type: 'path', place: home };
@@ -388,7 +390,7 @@ function morning() {
   G.screens = 0; G.lightName = null;
   fs().day = (fs().day || 1) + 1; saved();
   G.leadIn = null; G.talkedToday = {}; G.leftHome = false;
-  G.cache.clear();
+  clearCache();
   host.queue.push({ card: 'And so to bed.', sub: host.homeLine('bed') || '' });
   tales.onMorning();
   return enter({ type: 'path', place: homeOf() }, null);
@@ -480,7 +482,7 @@ async function rooOut() {
 function rooIn(line = null) {
   if (!G.roo) return;
   audio.sfx('roo-hop-in');
-  scene.remove(G.roo.puppet.holder);
+  dropPuppet(G.roo.puppet);
   G.player.puppet.setNodeVisible(FR.kanga.rooNode || 'roo', true);
   G.roo = null; G.ctrl = 'player';
   lens.track(G.player.puppet.holder);
@@ -555,7 +557,7 @@ function doAction() {
   }
 }
 function collect(f) {
-  scene.remove(f.obj);
+  scene.remove(f.obj); disposeObject(f.obj);
   G.finds = G.finds.filter((x) => x !== f);
   const fr = fs();
   let line;
@@ -943,11 +945,11 @@ function showTitleScene() {
 }
 function toTitle() {
   G.screen = 'title';
-  if (G.stage) scene.remove(G.stage.root);
+  if (G.stage) { scene.remove(G.stage.root); dropStage(G.stage); }
   if (G.player) scene.remove(G.player.puppet.holder);
-  if (G.roo) scene.remove(G.roo.puppet.holder);
-  for (const n of G.npcs) scene.remove(n.puppet.holder);
-  for (const f of G.finds) scene.remove(f.obj);
+  if (G.roo) dropPuppet(G.roo.puppet);
+  for (const n of G.npcs) dropPuppet(n.puppet);
+  for (const f of G.finds) { scene.remove(f.obj); disposeObject(f.obj); }
   G.stage = null; G.npcs = []; G.finds = []; G.roo = null; G.ctrl = 'player'; G.rooAway = null; G.trans = null;
   UI.el.hud.hidden = true; UI.el.touch.hidden = true; UI.el.prompts.hidden = true; UI.hideBubble(); UI.showExitLabel(null);
   UI.fadeTo(0);
@@ -1042,7 +1044,7 @@ function stepDown(dt) {
   if (slowT < 2) return;
   slowT = 0; G.frameMs = 16;
   if (slowStep === 0 && pixelRatio > 1) { pixelRatio = 1; resize(); slowStep = 1; }
-  else if (slowStep <= 1) { slowStep = 2; lens.set({ blur: 0 }); lensOpts.blur = 0; G.scatter = 0.5; G.cache.clear(); }
+  else if (slowStep <= 1) { slowStep = 2; lens.set({ blur: 0 }); lensOpts.blur = 0; G.scatter = 0.5; clearCache(); }
 }
 function loop(now) {
   requestAnimationFrame(loop);

@@ -48,6 +48,7 @@ function rippleTexture() {
   rippleTex = new THREE.CanvasTexture(cv);
   rippleTex.wrapS = rippleTex.wrapT = THREE.RepeatWrapping;
   rippleTex.colorSpace = THREE.SRGBColorSpace;
+  rippleTex.userData.keep = true;   // shared by every screen's water (each has a clone): never disposed
   return rippleTex;
 }
 
@@ -61,6 +62,7 @@ function glintTexture() {
   for (let i = 0; i < 8; i++) { const r = i % 2 ? 7 : 28, a = (i / 8) * Math.PI * 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
   g.closePath(); g.fill();
   glintTex = new THREE.CanvasTexture(cv); glintTex.colorSpace = THREE.SRGBColorSpace;
+  glintTex.userData.keep = true;   // shared by every glint: never disposed
   return glintTex;
 }
 export function makeGlint(size = 0.08) {

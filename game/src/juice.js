@@ -54,7 +54,7 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
     },
     // the screen's own life
     async setScreen(L, { evening = false, rain = false, beeTree = null, field = null } = {}) {
-      for (const x of life) root.remove(x.m);
+      for (const x of life) { root.remove(x.m); if (x.kind === 'rain') { x.m.geometry.dispose(); x.m.dispose(); } }
       life = [];
       if (reduce()) return;
       const r = makeRng((L.id || 'x').length * 977 + 13);

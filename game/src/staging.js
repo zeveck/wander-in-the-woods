@@ -207,7 +207,7 @@ export function makeStaging(ctx) {
       for (const mv of S.moves) if (!mv.done) { mv.done = true; settle(mv); }
       const stays = [];
       for (const a of Object.values(S.actors)) {
-        if (a.own && !a.stay) { if (a.attached) a.attached.remove(a.obj); else ctx.scene.remove(a.obj); }
+        if (a.own && !a.stay) { if (a.attached) a.attached.remove(a.obj); else ctx.scene.remove(a.obj); ctx.dispose?.(a.obj); }
         else if (a.own && a.stay) stays.push(a);
         if (a.real && a.puppet) { a.obj.rotation.x = 0; a.obj.rotation.z = 0; a.obj.visible = true; a.puppet.play('idle'); }
       }
