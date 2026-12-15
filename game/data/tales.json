@@ -9,13 +9,233 @@
     "tigger": ["10", "1", "2", "4", "3", "15", "5", "6", "7", "8", "11", "12", "13"]
   },
   "conflictOrder": ["7", "14", "8", "12", "16", "15", "2", "6", "4", "4E", "5", "11", "9", "10", "3", "1", "13"],
+  "items": {
+    "poohstick": {"name": "Poohstick", "model": "stick", "need": "A stick first, from the pile by the bridge."},
+    "fir-cone": {"name": "Fir cone", "model": "fir-cone", "need": "A fir cone first, from the pile by the bridge."},
+    "honey-pot": {"name": "Pot of honey", "model": "honey-pot"},
+    "haycorn": {"name": "Haycorn", "model": "haycorn"},
+    "thistle": {"name": "Thistle", "model": "thistle"},
+    "notepaper": {"name": "Letter", "model": "letter"},
+    "carrot": {"name": "Carrot", "model": "carrot"},
+    "interesting-thing": {"name": "Interesting Thing", "model": "acorn-cup"},
+    "tigger-jar": {"name": "Something Tiggers Might Like", "model": "tigger-jar"},
+    "red-balloon": {"name": "Red balloon", "model": "balloon"},
+    "burst-balloon": {"name": "Balloon (burst)", "model": "balloon-burst"},
+    "useful-pot": {"name": "Useful Pot", "model": "honey-pot"},
+    "hipy-pot": {"name": "Pot (HIPY PAPY)", "model": "honey-pot"},
+    "eeyore-tail": {
+      "name": "Eeyore's tail",
+      "model": "eeyore-tail",
+      "need": "Eeyore's tail first. It's at {owlhome}, I think."
+    },
+    "bottle": {"name": "Bottle with a Message", "model": "bottle", "need": "The bottle with the Message first."},
+    "stick": {"name": "Stick", "model": "stick", "need": "A stick first, from the heap in the Little Pine Wood."},
+    "small": {"name": "Small", "model": "beetle", "need": "Small first. He must be somewhere."},
+    "pole": {"name": "Long pole", "model": "pole", "need": "Something long to hold out. That pole on the bank."},
+    "blue-balloon": {
+      "name": "Blue balloon",
+      "model": "balloon",
+      "need": "A balloon first. Christopher Robin has balloons, at his house."
+    }
+  },
+  "homeSources": {
+    "pooh": {
+      "place": "@home",
+      "stand": "larder",
+      "item": "honey-pot",
+      "label": "Take a pot of honey",
+      "line": "A pot of honey from the larder. There are always more pots, somehow.",
+      "need": "Something of my own, from home. A pot of honey from my larder, at Pooh's House."
+    },
+    "piglet": {
+      "place": "@home",
+      "stand": "jar",
+      "item": "haycorn",
+      "label": "Take a haycorn",
+      "line": "A haycorn from the jar. A good round one.",
+      "need": "Something of my own, from home. A haycorn from the jar at Piglet's House."
+    },
+    "eeyore": {
+      "place": "@home",
+      "stand": "thistles",
+      "item": "thistle",
+      "label": "Pick a thistle",
+      "line": "A thistle. The best of a bad lot, which is what thistles are.",
+      "need": "Something of my own, from home. A thistle, from my patch at the Gloomy Place."
+    },
+    "owl": {
+      "place": "@home",
+      "stand": "notepaper",
+      "item": "notepaper",
+      "label": "Write a letter",
+      "line": "A Letter, in my best spelling. Most Suitable.",
+      "need": "Something of my own, from home. A Letter, written on my notepaper at {home}."
+    },
+    "rabbit": {
+      "place": "@home",
+      "stand": "patch",
+      "item": "carrot",
+      "label": "Pull a carrot",
+      "line": "One carrot, from the end of the row. The rows stay tidy.",
+      "need": "Something of my own, from home. A carrot from my patch, at Rabbit's House."
+    },
+    "kanga": {
+      "place": "@home",
+      "stand": "roo-box",
+      "item": "interesting-thing",
+      "label": "Take one of Roo's Things",
+      "line": "\"This one, Mama! It's very Interesting.\" \"So it is, dear.\"",
+      "need": "Something of our own, from home. One of Roo's Interesting Things, from his box at Kanga's House."
+    },
+    "tigger": {
+      "place": "kangas-house",
+      "stand": "cupboard",
+      "item": "tigger-jar",
+      "label": "Take the jar",
+      "line": "A jar of Something Tiggers Might Like. From Kanga's cupboard. Tiggers might.",
+      "need": "Something of my own, from home. A jar from Kanga's cupboard, at Kanga's House."
+    }
+  },
+  "props": [
+    {"model": "eeyore-tail", "place": "@home:owl", "stand": "bell", "y": 0.16, "when": {"notFlag": "tail"}},
+    {
+      "model": "notice",
+      "place": "rabbits-house",
+      "at": [-0.2, -0.38],
+      "sign": "SMALL IS LOST",
+      "when": {"open": "11", "friend": "rabbit"}
+    },
+    {
+      "model": "notice",
+      "place": "rabbits-house",
+      "at": [-0.2, -0.38],
+      "sign": "PLAN. TIGER TOO BOUNSY",
+      "when": {"open": "15", "friend": "rabbit"}
+    },
+    {
+      "model": "bottle",
+      "place": "floody-place",
+      "at": [-0.42, 0.3],
+      "y": 0.02,
+      "bob": 0.01,
+      "when": {"step": "7:bottle"}
+    },
+    {"model": "bottle", "place": "pooh-house", "at": [0.62, -0.18], "when": {"step": "7:step"}},
+    {
+      "model": "honey-pot",
+      "place": "pooh-house",
+      "at": [-1.12, 0.05],
+      "scale": 2.4,
+      "when": {"step": "7:float"}
+    },
+    {
+      "model": "umbrella",
+      "place": "floody-place",
+      "at": [0.3, -0.62],
+      "rot": 180,
+      "when": {"step": "7:sail"}
+    },
+    {"model": "log", "place": "spinney", "at": [-0.78, 0.52], "rot": 80, "when": {"step": "11:find"}},
+    {"model": "beetle", "place": "spinney", "at": [-0.76, 0.5], "y": 0.08, "when": {"step": "11:find"}},
+    {"model": "beetle", "place": "bramble-hollow", "at": [0.25, -0.42], "when": {"step": "11:find"}},
+    {"model": "balloon-burst", "place": "gloomy-place", "at": [0.12, 0.12], "when": {"done": "5"}},
+    {"model": "honey-pot", "place": "gloomy-place", "at": [0, 0.14], "when": {"done": "5"}},
+    {"model": "tunic", "place": "tall-pine", "at": [0.15, -0.12], "when": {"step": "8:jump"}},
+    {"model": "rope", "place": "owls-house", "at": [-0.2, -0.2], "when": {"step": "14:rope"}},
+    {
+      "model": "balloon",
+      "place": "christopher-robins",
+      "at": [0.85, -0.25],
+      "y": 0.1,
+      "when": {"friend": "pooh", "notDone": "9"}
+    },
+    {
+      "model": "stick",
+      "place": "pooh-corner",
+      "at": [0.25, -0.22],
+      "y": 0.01,
+      "rot": 0,
+      "scale": 5,
+      "when": {"step": "6:build", "count": {"sticks": 1}}
+    },
+    {
+      "model": "stick",
+      "place": "pooh-corner",
+      "at": [0.42, -0.24],
+      "y": 0.025,
+      "rot": 47,
+      "scale": 5,
+      "when": {"step": "6:build", "count": {"sticks": 2}}
+    },
+    {
+      "model": "stick",
+      "place": "pooh-corner",
+      "at": [0.33, -0.3],
+      "y": 0.04,
+      "rot": 94,
+      "scale": 5,
+      "when": {"step": "6:build", "count": {"sticks": 3}}
+    },
+    {
+      "model": "stick",
+      "place": "pooh-corner",
+      "at": [0.2, -0.3],
+      "y": 0.055,
+      "rot": 141,
+      "scale": 5,
+      "when": {"step": "6:build", "count": {"sticks": 4}}
+    },
+    {
+      "model": "stick",
+      "place": "pooh-corner",
+      "at": [0.47, -0.32],
+      "y": 0.06999999999999999,
+      "rot": 188,
+      "scale": 5,
+      "when": {"step": "6:build", "count": {"sticks": 5}}
+    },
+    {
+      "model": "stick",
+      "place": "pooh-corner",
+      "at": [0.34, -0.38],
+      "y": 0.08499999999999999,
+      "rot": 235,
+      "scale": 5,
+      "when": {"step": "6:build", "count": {"sticks": 6}}
+    }
+  ],
+  "toys": [
+    {
+      "friend": "eeyore",
+      "place": "gloomy-place",
+      "stand": "eeyore",
+      "when": {"done": "5"},
+      "label": "Balloon in the pot",
+      "stage": "eeyore-pot",
+      "say": [{"who": "@you", "line": "In. And out. As happy as can be."}]
+    },
+    {
+      "friend": "pooh",
+      "place": "bee-tree",
+      "stand": "gorse",
+      "knack": true,
+      "when": {"flag": "balloon"},
+      "stage": "pooh-floats-again",
+      "find": "pooh-honey-beetop",
+      "say": [{"who": "@you", "line": "Up, past the bees. Rather a nice view, from the top of the Bee Tree."}]
+    }
+  ],
   "tales": {
     "1": {
       "title": "In Which We Play Poohsticks",
       "for": "all",
       "place": "poohsticks-bridge",
       "leadIn": {
-        "default": {"by": "pooh", "line": "Poohsticks, {you}? At the bridge. Come and play!"},
+        "default": {
+          "by": "pooh",
+          "line": "Poohsticks, {you}? At the bridge. Come and play!",
+          "after": "Speaking of which, {you}: Poohsticks! At Poohsticks Bridge, over the stream. Do come."
+        },
         "pooh": {
           "by": "piglet",
           "line": "Poohsticks, Pooh? At the bridge. It's South, and then South, and then East."
@@ -53,7 +273,13 @@
         {
           "id": "arrive",
           "trigger": {"type": "enter", "place": "poohsticks-bridge"},
-          "say": [{"who": "@partner", "line": "Choose a stick from the pile, {you}. A good floaty one."}],
+          "say": [
+            {
+              "who": "@partner",
+              "line": "Choose a stick from the pile, {you}. A good floaty one. The pile is just here, by Poohsticks Bridge.",
+              "alone": "A pile of sticks, here by Poohsticks Bridge. One for each hand, and a race between them."
+            }
+          ],
           "next": "pick"
         },
         {
@@ -63,40 +289,62 @@
           "say": [
             {
               "who": "@you",
-              "line": "This one. It has a Look about it. Now to the upstream rail, on the bridge."
+              "line": "This one. It has a Look about it. Now to the upstream rail, on the bridge.",
+              "for": {
+                "kanga": "\"This fir cone, Mama! It's the fastest.\" Now to the upstream rail, on the bridge."
+              }
             }
           ],
-          "next": "drop"
+          "next": "drop",
+          "label": "Choose a stick"
         },
         {
           "id": "drop",
           "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "upstream-rail", "carry": "poohstick"},
-          "actions": [{"take": "poohstick"}, {"stage": "poohsticks-drop"}],
-          "say": [{"who": "@partner", "line": "Ready... steady... now! Quick, to the downstream rail!"}],
-          "next": "watch"
-        },
-        {
-          "id": "watch",
-          "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "downstream-rail"},
           "actions": [
-            {"stage": "poohsticks-race"},
-            {"count": "poohsticks.played"},
-            {"countIfWon": "poohsticks.won"}
+            {"take": "poohstick"},
+            {
+              "say": [
+                {
+                  "who": "@partner",
+                  "line": "Ready... steady... now!",
+                  "alone": "Left one. No, right one. Now!"
+                }
+              ]
+            },
+            {"stage": "poohsticks-drop"}
           ],
           "say": [
             {
               "who": "@partner",
-              "line": "Hooray! What a game. Let's have another. Another stick from the pile, by the bridge."
+              "line": "Quick, to the downstream rail, on the other side of the bridge!",
+              "alone": "Quick, to the downstream rail, on the other side of the bridge!"
             }
           ],
-          "next": "pick2"
+          "next": "watch",
+          "label": "Drop your stick"
+        },
+        {
+          "id": "watch",
+          "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "downstream-rail"},
+          "actions": [{"countIfWon": "poohsticks.won"}, {"stage": "poohsticks-race"}, {"count": "poohsticks.played"}],
+          "say": [
+            {
+              "who": "@partner",
+              "line": "Hooray! What a game. Another! A stick from the pile, by the bridge.",
+              "alone": "Both sticks came out. I won, both times. Another! A stick from the pile, by the bridge."
+            }
+          ],
+          "next": "pick2",
+          "label": "Watch"
         },
         {
           "id": "pick2",
           "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "stick-pile"},
           "actions": [{"give": "poohstick"}],
           "next": "drop2",
-          "say": [{"who": "@you", "line": "Another good one. Back to the upstream rail, on the bridge."}]
+          "say": [{"who": "@you", "line": "Another good one. Back to the upstream rail, on the bridge."}],
+          "label": "Choose a stick"
         },
         {
           "id": "drop2",
@@ -106,25 +354,30 @@
           "say": [
             {
               "who": "@partner",
-              "line": "Look! That isn't a stick at all. It's Eeyore, floating backwards."
+              "line": "Look! That isn't a stick at all. It's Eeyore, floating backwards.",
+              "alone": "That isn't a stick at all. It's Eeyore, floating backwards."
             },
             {
               "who": "eeyore",
-              "line": "Don't mind me. I'm just floating. On the bridge, by the downstream rail, if anyone wants to know."
+              "line": "Don't mind me. I'm just floating. Somebody bounced me. To the downstream rail of the bridge, if anyone's interested."
             }
-          ]
+          ],
+          "label": "Drop your stick"
         },
         {
           "id": "arrive-tigger",
           "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "downstream-rail"},
           "actions": [{"stage": "tigger-arrives"}, {"count": "poohsticks.played"}, {"done": true}],
           "say": [
+            {"who": "eeyore", "line": "Somebody BOUNCED me."},
             {"who": "tigger", "line": "I didn't bounce. I coughed."},
             {
               "who": "@partner",
-              "line": "Well. That was a very good game of Poohsticks. Speaking of which, ask at home tomorrow what comes next."
+              "line": "Well. That was a very good game of Poohsticks.",
+              "alone": "Well. That was a very good game of Poohsticks."
             }
-          ]
+          ],
+          "label": "Look"
         }
       ],
       "variants": {
@@ -132,34 +385,1757 @@
           "replace": {
             "drop2": {
               "id": "drop2",
-              "trigger": {
-                "type": "do",
-                "place": "poohsticks-bridge",
-                "spot": "upstream-rail",
-                "carry": "poohstick"
-              },
+              "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "upstream-rail", "carry": "poohstick"},
               "actions": [{"take": "poohstick"}, {"stage": "eeyore-float-self"}],
               "next": "arrive-tigger",
               "say": [
                 {
                   "who": "@you",
-                  "line": "And now I appear to be in the stream. Floating. On the bridge again, at the downstream rail, as it turns out."
+                  "line": "And now I appear to be in the stream. Floating. Out the other side, at the downstream rail of the bridge, as it turns out."
                 }
+              ],
+              "label": "Drop your stick"
+            }
+          }
+        }
+      },
+      "itemsFor": {"kanga": {"poohstick": "fir-cone"}}
+    },
+    "2": {
+      "title": "In Which a Heffalump Is Nearly Caught",
+      "for": ["pooh", "piglet", "eeyore", "rabbit", "kanga", "tigger"],
+      "place": "heffalump-trap",
+      "leadIn": {
+        "default": {
+          "by": "piglet",
+          "line": "{you}! Pooh and I are going to catch a Heffalump. At the Heffalump Trap, North of the Bee Tree. Do come.",
+          "after": "Speaking of which, {you}: a Heffalump! We have a Cunning Trap. At the Heffalump Trap, North of the Bee Tree."
+        },
+        "piglet": {
+          "by": "pooh",
+          "line": "Piglet, I've decided to catch a Heffalump. At the Heffalump Trap, North of the Bee Tree. Bring something for bait.",
+          "after": "Speaking of which, Piglet: I've decided to catch a Heffalump. At the Heffalump Trap, North of the Bee Tree."
+        },
+        "pooh": {
+          "by": "piglet",
+          "line": "Pooh! I've thought of a Cunning Trap, for a Heffalump. At the Heffalump Trap, North of the Bee Tree."
+        }
+      },
+      "offer": "A Very Deep Pit, with sticks over it. Somebody has been Cunning here. Perhaps later.",
+      "partner": {"rule": "leadInGiver", "fallback": ["piglet", "pooh", "robin"]},
+      "cast": {"partner": {"at": "heffalump-trap", "stand": "friend-a"}},
+      "steps": [
+        {
+          "id": "trap",
+          "trigger": {"type": "enter", "place": "heffalump-trap"},
+          "say": [
+            {
+              "who": "@partner",
+              "line": "This is the Cunning Trap. A Very Deep Pit, with sticks over. A Heffalump comes humming along, looks up at the sky, and falls in.",
+              "alone": "A Cunning Trap. A Very Deep Pit, with sticks over."
+            },
+            {
+              "who": "@partner",
+              "line": "It wants bait. Something of yours, from home. Then back here to the Heffalump Trap.",
+              "alone": "It wants bait. Something of mine, from home. Then back here to the Heffalump Trap."
+            }
+          ],
+          "hint": "Bait for the Heffalump Trap."
+        },
+        {
+          "id": "bait",
+          "trigger": {"type": "do", "place": "heffalump-trap", "spot": "pit-edge", "carry": "@gift"},
+          "label": "Put in the bait",
+          "hint": "Bait in the Heffalump Trap.",
+          "actions": [{"take": "@gift"}, {"stage": "bait-in"}],
+          "say": [
+            {
+              "who": "@partner",
+              "line": "Now we go away for a bit, quietly. Four places, and then back to the Heffalump Trap.",
+              "alone": "Now I go away for a bit, quietly. Four places, and then back to the Heffalump Trap."
+            }
+          ]
+        },
+        {
+          "id": "caught",
+          "trigger": {"type": "enter", "place": "heffalump-trap", "after": 4},
+          "wait": "Away for a bit, quietly, and then back to the Heffalump Trap.",
+          "early": [
+            {
+              "who": "@partner",
+              "line": "Shh! Not yet. It hasn't been four places. Tiptoe away, and come back to the Heffalump Trap.",
+              "alone": "Not yet. It hasn't been four places. Tiptoe away, and back to the Heffalump Trap."
+            }
+          ],
+          "actions": [{"stage": "heffalump-caught"}, {"done": true}],
+          "say": [
+            {
+              "who": "@partner",
+              "line": "It ate the bait. And said Oh. And went off, humming.",
+              "alone": "It ate the bait, and said Oh, and went off, humming."
+            },
+            {
+              "who": "@you",
+              "line": "A real Heffalump. Quite a friendly one, I thought.",
+              "for": {
+                "eeyore": "A Heffalump. It ate my thistle. Somebody likes them, then.",
+                "tigger": "A Heffalump! Tiggers aren't afraid of Heffalumps. Not friendly ones."
+              }
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "piglet": {
+          "steps": [
+            {
+              "id": "trap",
+              "trigger": {"type": "enter", "place": "heffalump-trap"},
+              "say": [
+                {"who": "@partner", "line": "This is my Cunning Trap, Piglet. A Very Deep Pit."},
+                {
+                  "who": "@partner",
+                  "line": "Something for bait, from your house. Then back here to the Heffalump Trap."
+                }
+              ]
+            },
+            {
+              "id": "bait",
+              "trigger": {"type": "do", "place": "heffalump-trap", "spot": "pit-edge", "carry": "@gift"},
+              "label": "Put in the bait",
+              "actions": [{"take": "@gift"}, {"stage": "bait-in"}],
+              "say": [
+                {
+                  "who": "@partner",
+                  "line": "Now we go away, quietly, and come back to the Heffalump Trap. Four places, I think."
+                }
+              ]
+            },
+            {
+              "id": "early",
+              "trigger": {"type": "enter", "place": "heffalump-trap", "after": 1},
+              "wait": "Away, quietly. Though it's ever so hard not to peek at the Heffalump Trap.",
+              "actions": [{"stage": "hoffalump"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Help, help! A Herrible Hoffalump! Hoff... I mean... Christopher Robin! I must tell Christopher Robin, at his house!"
+                }
+              ]
+            },
+            {
+              "id": "tell",
+              "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins"},
+              "say": [
+                {
+                  "who": "robin",
+                  "line": "A Hoffalump? Let's go and look, Piglet. I'll meet you at the Heffalump Trap."
+                }
+              ]
+            },
+            {
+              "id": "laugh",
+              "trigger": {"type": "enter", "place": "heffalump-trap"},
+              "cast": {"robin": {"at": "heffalump-trap", "stand": "robin"}},
+              "actions": [{"stage": "jar-off"}, {"done": true}],
+              "say": [
+                {"who": "robin", "line": "Silly old Bear!"},
+                {
+                  "who": "@partner",
+                  "line": "I was only looking to see if there was any honey left. There was a little. At the bottom."
+                },
+                {
+                  "who": "@you",
+                  "line": "And just for a moment, between the trees, Piglet saw a real one. He didn't tell anybody.",
+                  "thought": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "3": {
+      "title": "In Which We Track the Woozles",
+      "for": "all",
+      "place": "spinney",
+      "leadIn": {
+        "default": {
+          "by": "piglet",
+          "line": "{you}! There are tracks round the Larch Spinney. Woozles, I think. Shall we track them? West of my house.",
+          "after": "Speaking of which, {you}: there are tracks round the Larch Spinney. Woozles, I think. West of my house."
+        },
+        "piglet": {
+          "by": "pooh",
+          "line": "Piglet, there are tracks round the Larch Spinney. Woozles, I think. Just West of your house.",
+          "after": "Speaking of which, Piglet: tracks, round the Larch Spinney. Woozles, perhaps. Just West of your house."
+        }
+      },
+      "offer": "Tracks, going round and round the spinney. Perhaps later, with somebody brave.",
+      "partner": {"rule": "leadInGiver", "fallback": ["piglet", "pooh"]},
+      "cast": {"partner": {"at": "spinney", "stand": "log"}},
+      "steps": [
+        {
+          "id": "tracks",
+          "trigger": {"type": "enter", "place": "spinney"},
+          "say": [
+            {
+              "who": "@partner",
+              "line": "Look! Tracks. Going round the spinney. Let's follow them round, past all four stumps of the Larch Spinney.",
+              "alone": "Tracks! Going round and round. Round past all four stumps of the Larch Spinney, then."
+            }
+          ]
+        },
+        {
+          "id": "round",
+          "trigger": {
+            "type": "ring",
+            "place": "spinney",
+            "stands": ["stump-1", "stump-2", "stump-3", "stump-4"],
+            "laps": 3
+          },
+          "hint": "Round past the four stumps of the Larch Spinney.",
+          "laps": [
+            {
+              "stage": "more-tracks",
+              "say": [
+                {
+                  "who": "@partner",
+                  "line": "More tracks! Two Woozles now. Once more round the Spinney, past the four stumps.",
+                  "alone": "More tracks! Two Woozles now. Once more round the Spinney."
+                }
+              ]
+            },
+            {
+              "stage": "more-tracks",
+              "say": [
+                {
+                  "who": "@partner",
+                  "line": "Three of them! And... perhaps a Wizzle. Once more round the Spinney, bravely.",
+                  "alone": "Three of them, and perhaps a Wizzle. Once more round the Spinney."
+                }
+              ]
+            }
+          ],
+          "actions": [{"stage": "robin-branch"}, {"stage": "woozle-peek"}, {"done": true}],
+          "say": [
+            {
+              "who": "robin",
+              "line": "What WERE you doing, {you}? You went round the spinney three times, following your own tracks!",
+              "for": {
+                "pooh": "Silly old Bear, what WERE you doing? First you went round the spinney by yourself, and then again, and then again!",
+                "piglet": "Piglet, what were you doing? Round and round the spinney, three times, after your own tracks!"
+              }
+            },
+            {
+              "who": "@you",
+              "line": "Oh! They were mine. How very confusing a Woozle can be.",
+              "for": {
+                "eeyore": "My own tracks. I might have known. I usually do.",
+                "owl": "Ah. My own. A Most Instructive Error, which I shall Record.",
+                "rabbit": "Mine? Then the Search was very well Organized, at least.",
+                "tigger": "Tiggers tracking Tiggers! Tiggers are very good at it.",
+                "pooh": "I have been Foolish and Deluded, and I am a Bear of No Brain at All."
+              }
+            },
+            {
+              "who": "@you",
+              "line": "And as they went, something small and woolly peeped round a larch, and scurried off.",
+              "thought": true
+            }
+          ]
+        }
+      ]
+    },
+    "4": {
+      "title": "In Which Eeyore Loses a Tail and Finds One",
+      "for": ["pooh", "piglet", "owl", "rabbit", "kanga", "tigger"],
+      "place": "gloomy-place",
+      "leadIn": {
+        "default": {
+          "by": "piglet",
+          "line": "{you}, Eeyore has lost his tail! At his Gloomy Place. He's ever so gloomy about it.",
+          "after": "Speaking of which, {you}: Eeyore has lost his tail. He's at his Gloomy Place, being gloomy."
+        },
+        "piglet": {
+          "by": "pooh",
+          "line": "Piglet, Eeyore has lost his tail. He's at his Gloomy Place, looking at where it was.",
+          "after": "Speaking of which, Piglet: Eeyore has lost his tail. He's at his Gloomy Place."
+        }
+      },
+      "offer": "Eeyore looks gloomier than usual. Perhaps later.",
+      "steps": [
+        {
+          "id": "gloomy",
+          "trigger": {"type": "enter", "place": "gloomy-place"},
+          "say": [
+            {"who": "eeyore", "line": "My tail, {you}. It isn't there. I was wondering."},
+            {"who": "eeyore", "line": "Somebody must have taken it. How Like Them."},
+            {
+              "who": "@you",
+              "line": "Owl knows about Things. I'll ask at {owlhome}.",
+              "for": {"owl": "Now where have I seen a tail lately? My bell-pull! At {owlhome}. Hmm."}
+            }
+          ]
+        },
+        {
+          "id": "bell",
+          "trigger": {"type": "do", "place": "@home:owl", "spot": "bell"},
+          "label": "Look at the bell-pull",
+          "hint": "The bell-pull at {owlhome}.",
+          "actions": [{"stage": "bell-pull"}, {"give": "eeyore-tail"}],
+          "say": [
+            {
+              "who": "owl",
+              "line": "That? I found it over a bush. Nobody seemed to want it, so I made it a bell-pull."
+            },
+            {"who": "@you", "line": "It's Eeyore's tail! Back to Eeyore's Gloomy Place with it."}
+          ]
+        },
+        {
+          "id": "nail",
+          "trigger": {"type": "do", "place": "gloomy-place", "spot": "eeyore", "carry": "eeyore-tail"},
+          "label": "Give Eeyore his tail",
+          "cast": {"robin": {"at": "gloomy-place", "stand": "robin"}},
+          "actions": [{"take": "eeyore-tail"}, {"flag": "tail"}, {"stage": "tail-nailed"}, {"done": true}],
+          "say": [
+            {"who": "robin", "line": "Hold still, Eeyore. There."},
+            {
+              "who": "eeyore",
+              "line": "Somebody's been kind. I feel it in my back. It's like having it back. Which it is."
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "owl": {
+          "replace": {
+            "bell": {
+              "trigger": {"type": "do", "place": "@home", "spot": "bell"},
+              "label": "Look at the bell-pull",
+              "actions": [{"stage": "bell-pull"}, {"give": "eeyore-tail"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "I found this over a bush. Upon Reflection, it is not a bell-pull at all. It is a Tail. Eeyore's."
+                },
+                {"who": "@you", "line": "To Eeyore's Gloomy Place with it, then. Directly."}
               ]
             }
           }
         }
       }
     },
+    "5": {
+      "title": "In Which Eeyore Has a Birthday",
+      "for": "all",
+      "place": "gloomy-place",
+      "leadIn": {
+        "default": {
+          "by": "piglet",
+          "line": "It's Eeyore's birthday, {you}, and he's at his Gloomy Place, and nobody knows. I'm taking him a balloon. Bring a present!",
+          "after": "Speaking of which, {you}: it's Eeyore's birthday! He's at his Gloomy Place, and nobody knows. Bring a present."
+        },
+        "piglet": {
+          "by": "pooh",
+          "line": "Piglet! It's Eeyore's birthday, at his Gloomy Place, and nobody knows. I'm taking a pot of honey. What will you take?",
+          "after": "Speaking of which, Piglet: it's Eeyore's birthday! At his Gloomy Place. A present, from home!"
+        },
+        "owl": {
+          "by": "pooh",
+          "line": "Owl, it's Eeyore's birthday, at his Gloomy Place. I have a pot for him. Would you write something on it? At my house, Pooh's House.",
+          "after": "Speaking of which, Owl: it's Eeyore's birthday. Would you write on my pot? At Pooh's House."
+        },
+        "eeyore": {
+          "by": null,
+          "line": "It was Eeyore's birthday. Not that anybody knew. He went off to be gloomy about it, and thought he'd come back to his Gloomy Place later.",
+          "after": "And speaking of which, it was Eeyore's birthday. Not that anybody knew. Away for a bit, then back to the Gloomy Place."
+        }
+      },
+      "offer": "Eeyore is looking at himself in the water, and sighing. Perhaps later.",
+      "gifts": {
+        "piglet": {
+          "item": "red-balloon",
+          "place": "@home",
+          "stand": "jar",
+          "label": "Take the red balloon",
+          "line": "A red balloon, the biggest I had. Carefully, now."
+        }
+      },
+      "carry": [
+        {
+          "friend": "pooh",
+          "item": "honey-pot",
+          "after": 3,
+          "to": "useful-pot",
+          "stage": "pooh-eats",
+          "say": [
+            {
+              "who": "@you",
+              "line": "Oh. I seem to have eaten it. But it's a Very Useful Pot. A pot to keep things in."
+            }
+          ]
+        },
+        {
+          "friend": "piglet",
+          "item": "red-balloon",
+          "after": 3,
+          "place": "floody-place",
+          "to": "burst-balloon",
+          "stage": "balloon-pop",
+          "say": [
+            {
+              "who": "@you",
+              "line": "Oh! Oh dear. Oh dear, oh dear, oh dear. Well, it's still a balloon. Rather a small one."
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "give",
+          "trigger": {"type": "do", "place": "gloomy-place", "spot": "eeyore", "carry": "@gift"},
+          "label": "Give your present",
+          "hint": "A present for Eeyore, at his Gloomy Place.",
+          "cast": {
+            "pooh": {"at": "gloomy-place", "stand": "friend-a"},
+            "piglet": {"at": "gloomy-place", "stand": "friend-b"}
+          },
+          "actions": [{"take": "@gift"}, {"stage": "birthday"}, {"done": true}],
+          "say": [
+            {"who": "eeyore", "line": "For me? Thank you, {you}. Somebody remembered."},
+            {"who": "pooh", "line": "Many happy returns of the day, Eeyore. And here's a Useful Pot."},
+            {"who": "piglet", "line": "And a balloon. It... burst, rather."},
+            {
+              "who": "eeyore",
+              "line": "Look. The balloon goes in the pot. And comes out again. I'm very glad."
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "pooh": {
+          "replace": {
+            "give": {
+              "trigger": {"type": "do", "place": "gloomy-place", "spot": "eeyore", "carry": ["useful-pot", "@gift"]},
+              "label": "Give the Useful Pot",
+              "cast": {"piglet": {"at": "gloomy-place", "stand": "friend-b"}},
+              "actions": [{"take": ["useful-pot", "@gift"]}, {"stage": "birthday"}, {"done": true}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Many happy returns of the day, Eeyore. I've brought you a Useful Pot. For keeping things in."
+                },
+                {"who": "piglet", "line": "And I... I brought a balloon. Only it... it burst."},
+                {
+                  "who": "eeyore",
+                  "line": "The balloon goes in the pot. And out. And in. I am very glad, Pooh."
+                }
+              ]
+            }
+          }
+        },
+        "piglet": {
+          "replace": {
+            "give": {
+              "trigger": {"type": "do", "place": "gloomy-place", "spot": "eeyore", "carry": ["burst-balloon", "@gift"]},
+              "label": "Give the balloon",
+              "cast": {"pooh": {"at": "gloomy-place", "stand": "friend-a"}},
+              "actions": [{"take": ["burst-balloon", "@gift"]}, {"stage": "birthday"}, {"done": true}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Many happy returns, Eeyore! I brought you a balloon. Only... it burst."
+                },
+                {"who": "eeyore", "line": "Red. My favourite colour. Or it was, when it was bigger."},
+                {"who": "pooh", "line": "And a Useful Pot, to put things in."},
+                {"who": "eeyore", "line": "It goes in. And out. I'm very glad, Piglet."}
+              ]
+            }
+          }
+        },
+        "owl": {
+          "steps": [
+            {
+              "id": "write",
+              "trigger": {"type": "do", "place": "pooh-house", "spot": "door"},
+              "label": "Write on the pot",
+              "cast": {"pooh": {"at": "pooh-house", "stand": "visitor"}},
+              "actions": [{"stage": "owl-writes"}, {"give": "hipy-pot"}, {"find": "owl-letter-hipy"}],
+              "say": [
+                {"who": "pooh", "line": "Would you write \"A Happy Birthday\" on it, Owl?"},
+                {
+                  "who": "@you",
+                  "line": "HIPY PAPY BTHUTHDTH THUTHDA BTHUTHDY. There. To Eeyore's Gloomy Place with it."
+                }
+              ]
+            },
+            {
+              "id": "give",
+              "trigger": {"type": "do", "place": "gloomy-place", "spot": "eeyore", "carry": "hipy-pot"},
+              "label": "Give the pot",
+              "cast": {
+                "pooh": {"at": "gloomy-place", "stand": "friend-a"},
+                "piglet": {"at": "gloomy-place", "stand": "friend-b"}
+              },
+              "actions": [{"take": "hipy-pot"}, {"stage": "birthday"}, {"done": true}],
+              "say": [
+                {"who": "eeyore", "line": "Writing. On a pot. For me?"},
+                {"who": "@you", "line": "A Birthday Message. Spelt in the customary manner."},
+                {"who": "piglet", "line": "And a balloon! It... burst."},
+                {"who": "eeyore", "line": "It goes in the pot. And out. I'm very glad."}
+              ]
+            }
+          ]
+        },
+        "eeyore": {
+          "steps": [
+            {
+              "id": "away",
+              "trigger": {"type": "enter", "place": "gloomy-place", "after": 2},
+              "wait": "Away for a bit, then back to the Gloomy Place. In case.",
+              "early": [
+                {
+                  "who": "@you",
+                  "line": "Nobody here. As expected. Away again, and back to the Gloomy Place later.",
+                  "thought": true
+                }
+              ],
+              "actions": [{"stage": "friends-come"}],
+              "say": [
+                {"who": "pooh", "line": "Many happy returns of the day, Eeyore! It's a Useful Pot."},
+                {"who": "piglet", "line": "And a balloon. It burst, rather."},
+                {
+                  "who": "@you",
+                  "line": "A Useful Pot, and a balloon. Here, by the water at my Gloomy Place."
+                }
+              ]
+            },
+            {
+              "id": "pot",
+              "trigger": {"type": "do", "place": "gloomy-place", "spot": "eeyore"},
+              "label": "Balloon in the pot",
+              "cast": {
+                "pooh": {"at": "gloomy-place", "stand": "friend-a"},
+                "piglet": {"at": "gloomy-place", "stand": "friend-b"}
+              },
+              "actions": [{"stage": "eeyore-pot"}, {"done": true}],
+              "say": [{"who": "@you", "line": "In. And out. In... and out. I'm very glad."}]
+            }
+          ]
+        }
+      }
+    },
+    "6": {
+      "title": "In Which a House Is Built for Eeyore",
+      "for": "all",
+      "place": "pooh-corner",
+      "leadIn": {
+        "default": {
+          "by": "pooh",
+          "line": "{you}, Piglet and I have been Thinking, at Pooh Corner. About Eeyore. Come and help!",
+          "after": "Speaking of which, {you}: Piglet and I have been Thinking, at Pooh Corner. About Eeyore."
+        },
+        "pooh": {
+          "by": "piglet",
+          "line": "Pooh, I've been thinking about Eeyore. He hasn't a house. Come and think at Pooh Corner.",
+          "after": "Speaking of which, Pooh: Eeyore has no house. Shall we think about it, at Pooh Corner?"
+        },
+        "eeyore": {
+          "by": null,
+          "line": "Eeyore had built himself a house of sticks in the Little Pine Wood, South of Pooh Corner. He thought he would go and look at it.",
+          "after": "And speaking of houses: Eeyore had built himself one, in the Little Pine Wood. He thought he would go and look at it."
+        }
+      },
+      "offer": "A good corner for a house, this. Somebody might want one. Perhaps later.",
+      "cast": {"pooh": {"at": "pooh-corner", "stand": "pooh"}, "piglet": {"at": "pooh-corner", "stand": "piglet"}},
+      "sources": [
+        {
+          "item": "stick",
+          "place": "pine-wood",
+          "stand": "house",
+          "label": "Take a stick",
+          "line": "A good stick from the heap. Back to Pooh Corner with it."
+        }
+      ],
+      "steps": [
+        {
+          "id": "think",
+          "trigger": {"type": "enter", "place": "pooh-corner"},
+          "say": [
+            {
+              "who": "pooh",
+              "line": "Eeyore has no house. So we'll build him one. Here, at Pooh Corner.",
+              "for": {"pooh": null}
+            },
+            {
+              "who": "piglet",
+              "line": "There's a heap of sticks in the Little Pine Wood, just South. Six sticks, one at a time, back to Pooh Corner.",
+              "for": {"piglet": null}
+            },
+            {
+              "who": "@you",
+              "line": "Six sticks from the Little Pine Wood, just South, one at a time, back to Pooh Corner.",
+              "for": {
+                "pooh": "There's a heap of sticks in the Little Pine Wood. Six sticks, one at a time, back to Pooh Corner.",
+                "piglet": "There's a heap of sticks in the Little Pine Wood. Six of them, one at a time, back to Pooh Corner."
+              },
+              "thought": true
+            }
+          ]
+        },
+        {
+          "id": "build",
+          "trigger": {"type": "do", "place": "pooh-corner", "spot": "build", "carry": "stick"},
+          "label": "Add the stick",
+          "hint": "Sticks from the Little Pine Wood, for Pooh Corner. ({sticks} of six.)",
+          "actions": [{"take": "stick"}, {"count": "sticks"}, {"stage": "build-stick"}],
+          "repeat": {"count": "sticks", "n": 6},
+          "repeatSay": [
+            {
+              "who": "@you",
+              "line": "{sticks} of six. Another from the Little Pine Wood, then back to Pooh Corner.",
+              "thought": true
+            }
+          ],
+          "say": [{"who": "@you", "line": "Six! It's a house. A proper one. Here at Pooh Corner.", "thought": true}]
+        },
+        {
+          "id": "arrive",
+          "trigger": {"type": "auto"},
+          "cast": {
+            "eeyore": {"at": "pooh-corner", "stand": "eeyore"},
+            "robin": {"at": "pooh-corner", "stand": "robin"}
+          },
+          "actions": [
+            {"variant": {"place": "pooh-corner", "to": "eeyore-house"}},
+            {"variant": {"place": "pine-wood", "to": "no-house"}},
+            {"stage": "eeyore-arrives"},
+            {"done": true}
+          ],
+          "say": [
+            {
+              "who": "eeyore",
+              "line": "My house has gone from the Little Pine Wood. And here is one. Better than ever. The wind must have blown it."
+            },
+            {"who": "robin", "line": "That's it, Eeyore. The wind."},
+            {
+              "who": "eeyore",
+              "line": "A house, at Pooh Corner. Thank you, everybody, though I don't know what for."
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "eeyore": {
+          "cast": {"pooh": null, "piglet": null},
+          "steps": [
+            {
+              "id": "gone",
+              "trigger": {"type": "enter", "place": "pine-wood"},
+              "actions": [
+                {"variant": {"place": "pine-wood", "to": "no-house"}},
+                {"variant": {"place": "pooh-corner", "to": "eeyore-house"}}
+              ],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Gone. My house. Where it was, there's nothing. I'll tell Christopher Robin, at his house. Not that it'll help."
+                }
+              ]
+            },
+            {
+              "id": "tell",
+              "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins"},
+              "say": [
+                {
+                  "who": "robin",
+                  "line": "Gone? Let's look at Pooh Corner, Eeyore. Pooh and Piglet were building something there."
+                },
+                {"who": "@you", "line": "Pooh Corner, then."}
+              ]
+            },
+            {
+              "id": "found",
+              "trigger": {"type": "enter", "place": "pooh-corner"},
+              "cast": {
+                "robin": {"at": "pooh-corner", "stand": "robin"},
+                "pooh": {"at": "pooh-corner", "stand": "pooh"},
+                "piglet": {"at": "pooh-corner", "stand": "piglet"}
+              },
+              "actions": [{"stage": "eeyore-finds-house"}, {"done": true}],
+              "say": [
+                {"who": "@you", "line": "It's my house. Better than ever. The wind must have blown it here."},
+                {"who": "pooh", "line": "Must have."},
+                {"who": "piglet", "line": "It was a very clever wind."}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "7": {
+      "title": "In Which Piglet Is Entirely Surrounded by Water",
+      "for": "all",
+      "place": "floody-place",
+      "weather": {
+        "card": "It rained, and it rained, and it rained.",
+        "variants": {
+          "floody-place": "flooded",
+          "piglets-house": "flooded",
+          "pooh-house": "flooded",
+          "spinney": "flooded"
+        }
+      },
+      "leadIn": {
+        "default": {
+          "by": null,
+          "line": "Rain, and more rain. The Floody Place will be very floody today. Somebody ought to look."
+        },
+        "pooh": {
+          "by": null,
+          "line": "Rain, and more rain, and the water was up to Pooh's step. There was something on the step. A bottle?"
+        },
+        "piglet": {
+          "by": null,
+          "line": "Rain, and rain, and the water was all round Piglet's house. Entirely Surrounded. He'd better write a Message, at his table."
+        },
+        "owl": {
+          "by": null,
+          "line": "Rain, and rain. Owl thought he had better fly over to Piglet's House. Piglet's house is low, and Piglet is small."
+        }
+      },
+      "steps": [
+        {
+          "id": "bottle",
+          "trigger": {"type": "do", "place": "floody-place", "spot": "bottle"},
+          "label": "Take the bottle",
+          "hint": "The Floody Place. Something is bobbing in the water.",
+          "actions": [{"give": "bottle"}, {"cue": "bottle-clink"}],
+          "say": [
+            {"who": "@you", "line": "A bottle, with a Message in it! \"HELP! PIGLIT (ME)\"."},
+            {
+              "who": "@you",
+              "line": "And on the back: \"IT'S ME PIGLIT, HELP HELP\". Christopher Robin will know what to do. His house, quickly!"
+            }
+          ]
+        },
+        {
+          "id": "robin",
+          "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins", "carry": "bottle"},
+          "actions": [{"take": "bottle"}, {"stage": "umbrella-open"}],
+          "say": [
+            {
+              "who": "robin",
+              "line": "Piglet! We must rescue him. My umbrella will make a boat. Meet me at the Floody Place!"
+            }
+          ]
+        },
+        {
+          "id": "sail",
+          "trigger": {"type": "do", "place": "floody-place", "spot": "launch"},
+          "label": "Step aboard",
+          "cast": {"robin": {"at": "floody-place", "stand": "robin"}},
+          "actions": [
+            {"stage": "umbrella-boat"},
+            {"weatherEnd": true},
+            {"flag": "rainbow"},
+            {"cue": "rainbow-shimmer"},
+            {"done": true}
+          ],
+          "say": [
+            {
+              "who": "piglet",
+              "line": "Oh! Thank you! I was Entirely Surrounded by Water, and very brave about it."
+            },
+            {"who": "robin", "line": "Look, everybody. A rainbow."}
+          ]
+        }
+      ],
+      "variants": {
+        "pooh": {
+          "steps": [
+            {
+              "id": "step",
+              "trigger": {"type": "do", "place": "pooh-house", "spot": "step"},
+              "label": "Take the bottle",
+              "actions": [{"give": "bottle"}, {"cue": "bottle-clink"}],
+              "say": [
+                {"who": "@you", "line": "A bottle. With a Message! \"HELP! PIGLIT (ME)\". Piglet!"},
+                {
+                  "who": "@you",
+                  "line": "I can't swim far. But a honey jar floats. The one by the water, here at Pooh's House."
+                }
+              ]
+            },
+            {
+              "id": "float",
+              "trigger": {"type": "do", "place": "pooh-house", "spot": "jar"},
+              "label": "Float on the honey jar",
+              "actions": [{"stage": "floating-bear"}, {"goto": "christopher-robins"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "And Pooh floated, on his jar, all the way to Christopher Robin's House.",
+                  "thought": true
+                }
+              ]
+            },
+            {
+              "id": "robin",
+              "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins", "carry": "bottle"},
+              "actions": [{"take": "bottle"}, {"stage": "umbrella-open"}],
+              "say": [
+                {
+                  "who": "robin",
+                  "line": "Pooh! A Floating Bear! And Piglet needs us. My umbrella will make a boat. Meet me at the Floody Place!"
+                }
+              ]
+            },
+            {
+              "id": "sail",
+              "trigger": {"type": "do", "place": "floody-place", "spot": "launch"},
+              "label": "Step aboard",
+              "cast": {"robin": {"at": "floody-place", "stand": "robin"}},
+              "actions": [
+                {"stage": "umbrella-boat"},
+                {"weatherEnd": true},
+                {"flag": "rainbow"},
+                {"cue": "rainbow-shimmer"},
+                {"done": true}
+              ],
+              "say": [
+                {"who": "piglet", "line": "Pooh! You came! On... on the Brain of Pooh!"},
+                {"who": "robin", "line": "Look, everybody. A rainbow."}
+              ]
+            }
+          ]
+        },
+        "owl": {
+          "steps": [
+            {
+              "id": "piglet",
+              "trigger": {"type": "enter", "place": "piglets-house"},
+              "hint": "Piglet's House, over the water. I can fly.",
+              "say": [
+                {"who": "piglet", "line": "Owl! Oh, Owl! I'm Entirely Surrounded by Water!"},
+                {
+                  "who": "@you",
+                  "line": "Calm yourself, Piglet. I shall fetch Christopher Robin, at his house. Directly."
+                }
+              ]
+            },
+            {
+              "id": "robin",
+              "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins"},
+              "actions": [{"stage": "umbrella-open"}],
+              "say": [
+                {
+                  "who": "robin",
+                  "line": "Piglet, surrounded? My umbrella will make a boat. Meet me at the Floody Place, Owl!"
+                }
+              ]
+            },
+            {
+              "id": "sail",
+              "trigger": {"type": "do", "place": "floody-place", "spot": "launch"},
+              "label": "Step aboard",
+              "cast": {"robin": {"at": "floody-place", "stand": "robin"}},
+              "actions": [
+                {"stage": "umbrella-boat"},
+                {"weatherEnd": true},
+                {"flag": "rainbow"},
+                {"cue": "rainbow-shimmer"},
+                {"done": true}
+              ],
+              "say": [
+                {"who": "piglet", "line": "Thank you, Owl! Thank you, Christopher Robin!"},
+                {"who": "@you", "line": "A rainbow. A Phenomenon of Refraction, as it is called."}
+              ]
+            }
+          ]
+        },
+        "piglet": {
+          "steps": [
+            {
+              "id": "write",
+              "trigger": {"type": "do", "place": "piglets-house", "spot": "table"},
+              "label": "Write a Message",
+              "actions": [{"stage": "piglet-writes"}, {"give": "bottle"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "HELP! PIGLIT (ME). And on the back: IT'S ME PIGLIT, HELP HELP. Now, to the water's edge, here."
+                }
+              ]
+            },
+            {
+              "id": "throw",
+              "trigger": {"type": "do", "place": "piglets-house", "spot": "water", "carry": "bottle"},
+              "label": "Throw the bottle",
+              "actions": [{"take": "bottle"}, {"stage": "bottle-throw"}],
+              "say": [{"who": "@you", "line": "There it goes. Now I sit and wait, by my door, here."}]
+            },
+            {
+              "id": "wait",
+              "trigger": {"type": "do", "place": "piglets-house", "spot": "door"},
+              "label": "Sit and wait",
+              "actions": [
+                {"say": [{"who": "@you", "line": "Sit and wait."}]},
+                {"stage": "piglet-rescued"},
+                {"weatherEnd": true},
+                {"flag": "rainbow"},
+                {"cue": "rainbow-shimmer"},
+                {"done": true}
+              ],
+              "say": [
+                {"who": "pooh", "line": "Piglet! We came on the Brain of Pooh!"},
+                {"who": "robin", "line": "On my umbrella, Pooh means."},
+                {"who": "@you", "line": "Oh! And look. A rainbow."}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "8": {
+      "title": "In Which Tigger and Roo Are Up a Tree",
+      "for": "all",
+      "place": "tall-pine",
+      "leadIn": {
+        "default": {
+          "by": "kanga",
+          "line": "{you}, dear, have you seen Roo? He went off with Tigger, to the Tall Pine. Tigger said Tiggers could climb trees.",
+          "after": "Speaking of which, {you}: Roo went off with Tigger to the Tall Pine. Tiggers climb trees, Tigger says."
+        },
+        "kanga": {
+          "by": "piglet",
+          "line": "Kanga! Tigger is up the Tall Pine, and can't get down. He says it's the downwards that's the trouble.",
+          "after": "Speaking of which, Kanga: Tigger's up the Tall Pine and can't get down."
+        },
+        "tigger": {
+          "by": "roo",
+          "line": "Tigger! Can Tiggers climb trees? Let's go to the Tall Pine and see!",
+          "after": "Speaking of which, Tigger: can Tiggers climb trees? Let's go to the Tall Pine!"
+        }
+      },
+      "offer": "A very tall pine. The sort of tree a Tigger might go up. Perhaps later.",
+      "cast": {
+        "tigger": {"at": "tall-pine", "stand": "branches", "y": 0.8, "clip": "cling"},
+        "roo": {"at": "tall-pine", "stand": "branch-b", "y": 0.72, "clip": "cling"}
+      },
+      "steps": [
+        {
+          "id": "up",
+          "trigger": {"type": "enter", "place": "tall-pine"},
+          "say": [
+            {
+              "who": "tigger",
+              "line": "Hallo, {you}! Tiggers can climb trees. Upwards. It's the downwards they don't do."
+            },
+            {"who": "roo", "line": "Look at me! I'm up a tree!"},
+            {"who": "@you", "line": "Christopher Robin will know what to do. His house!"}
+          ]
+        },
+        {
+          "id": "robin",
+          "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins"},
+          "say": [{"who": "robin", "line": "Up the Tall Pine? I'll bring my tunic. Meet you at the Tall Pine!"}]
+        },
+        {
+          "id": "jump",
+          "trigger": {"type": "do", "place": "tall-pine", "spot": "trunk"},
+          "label": "Hold the tunic",
+          "cast": {"robin": {"at": "tall-pine", "stand": "robin"}},
+          "actions": [{"stage": "tunic-jump"}, {"cue": "friends-heap"}, {"done": true}],
+          "say": [
+            {"who": "roo", "line": "I'm jumping! Did you see me, {you}?"},
+            {"who": "tigger", "line": "Tiggers don't jump. They... ooh! They do, actually."},
+            {"who": "robin", "line": "Everybody's down. In a heap, which is the best way."}
+          ]
+        }
+      ],
+      "variants": {
+        "tigger": {
+          "cast": {"tigger": null, "roo": {"at": "tall-pine", "stand": "friend-a"}},
+          "steps": [
+            {
+              "id": "climb",
+              "trigger": {"type": "knack", "place": "tall-pine", "spot": "trunk"},
+              "hint": "Up the Tall Pine, with a bounce from the trunk.",
+              "npcSay": {"roo": [{"who": "roo", "line": "Bounce up the tree, Tigger! From the trunk!"}]},
+              "actions": [{"stage": "tigger-climbs"}],
+              "say": [
+                {"who": "@you", "line": "Up! Tiggers are ever so good at up."},
+                {"who": "roo", "line": "Now down, Tigger!"},
+                {
+                  "who": "@you",
+                  "line": "Down is... different. Tiggers don't do down. I'll call, here up the Tall Pine."
+                }
+              ]
+            },
+            {
+              "id": "call",
+              "trigger": {"type": "do", "place": "tall-pine", "spot": "branches"},
+              "label": "Call for help",
+              "cast": {"roo": {"at": "tall-pine", "stand": "branch-b", "y": 0.72, "clip": "cling"}},
+              "perch": {
+                "place": "tall-pine",
+                "stand": "branches",
+                "y": 0.8,
+                "clip": "cling",
+                "knackSay": [{"who": "@you", "line": "Tiggers don't bounce downwards. Not from up here."}]
+              },
+              "actions": [
+                {"say": [{"who": "@you", "line": "HALLOOO! Somebody!"}]},
+                {"stage": "tigger-down"},
+                {"cue": "friends-heap"},
+                {"done": true}
+              ],
+              "say": [
+                {"who": "robin", "line": "Jump, Tigger! Into the tunic!"},
+                {"who": "@you", "line": "Tiggers don't... oh, all right. WHEEE!"},
+                {"who": "roo", "line": "That was the best jump of all. I'll tell Mama."}
+              ]
+            }
+          ]
+        },
+        "kanga": {
+          "cast": {"roo": null},
+          "steps": [
+            {
+              "id": "up",
+              "trigger": {"type": "enter", "place": "tall-pine"},
+              "say": [
+                {"who": "tigger", "line": "Hallo, Kanga! Tiggers can climb up. Down is the trouble."},
+                {"who": "roo", "line": "Mama! Can I go up and keep Tigger company?"},
+                {"who": "@you", "line": "Just for a minute, dear. Hop up from the trunk, here."}
+              ]
+            },
+            {
+              "id": "roo-up",
+              "trigger": {"type": "knack", "place": "tall-pine", "spot": "trunk"},
+              "hint": "Roo can hop up the Tall Pine, from the trunk.",
+              "actions": [
+                {
+                  "park": {
+                    "npc": "roo",
+                    "at": "tall-pine",
+                    "stand": "branch-b",
+                    "y": 0.72,
+                    "clip": "cling",
+                    "peek": "Roo's up the Tall Pine with Tigger just now."
+                  }
+                },
+                {"stage": "roo-climbs"}
+              ],
+              "say": [
+                {"who": "roo", "line": "Look at me, Mama! I'm up a tree!"},
+                {
+                  "who": "@you",
+                  "line": "So you are, dear. Christopher Robin will know how to get you both down. His house."
+                }
+              ]
+            },
+            {
+              "id": "robin",
+              "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins"},
+              "say": [{"who": "robin", "line": "My tunic! I'll meet you at the Tall Pine, Kanga."}]
+            },
+            {
+              "id": "jump",
+              "trigger": {"type": "do", "place": "tall-pine", "spot": "trunk"},
+              "label": "Hold the tunic",
+              "cast": {"robin": {"at": "tall-pine", "stand": "robin"}},
+              "actions": [{"stage": "tunic-jump-kanga"}, {"unpark": true}, {"cue": "friends-heap"}, {"done": true}],
+              "say": [
+                {"who": "roo", "line": "I'm jumping! Did you see, Mama?"},
+                {"who": "@you", "line": "I did, dear. Straight into the pouch."},
+                {"who": "tigger", "line": "Tiggers do jump. Downwards. When they have to."}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "9": {
+      "title": "In Which Pooh Goes After Honey with a Balloon",
+      "for": ["pooh"],
+      "place": "christopher-robins",
+      "leadIn": {
+        "pooh": {
+          "by": "piglet",
+          "line": "Pooh, there's a buzzing at the Bee Tree. And Christopher Robin has balloons, left from a party, at his house.",
+          "after": "Speaking of which, Pooh: there's buzzing at the Bee Tree, and Christopher Robin has balloons, at his house."
+        }
+      },
+      "offer": "Christopher Robin has balloons. Perhaps later, Pooh thought.",
+      "steps": [
+        {
+          "id": "balloon",
+          "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins"},
+          "actions": [{"give": "blue-balloon"}],
+          "say": [
+            {"who": "robin", "line": "A balloon, Pooh? Here, a blue one. What for?"},
+            {"who": "@you", "line": "Blue, so the bees will think I'm only the sky. Now to the Bee Tree!"},
+            {"who": "robin", "line": "I'd better come too. Meet you at the Bee Tree."}
+          ]
+        },
+        {
+          "id": "float",
+          "trigger": {"type": "knack", "place": "bee-tree", "spot": "gorse", "carry": "blue-balloon"},
+          "hint": "The Bee Tree, with the balloon. A think by the gorse, and up.",
+          "cast": {"robin": {"at": "bee-tree", "stand": "robin"}},
+          "actions": [
+            {"take": "blue-balloon"},
+            {"flag": "balloon"},
+            {"stage": "pooh-floats"},
+            {"find": "pooh-honey-gorse"},
+            {"done": true}
+          ],
+          "say": [
+            {"who": "@you", "line": "The bees suspected something. And so did I, rather."},
+            {"who": "robin", "line": "Silly old Bear. I let the air out, and down you came."},
+            {
+              "who": "@you",
+              "line": "Into the gorse-bush. Oh, help! But look, a honey pot at the bottom of it."
+            }
+          ]
+        }
+      ]
+    },
     "10": {
       "title": "In Which Tigger Finds Out What Tiggers Like",
       "for": ["tigger"],
       "place": "pooh-house",
-      "stub": true,
       "leadIn": {
         "tigger": {
           "by": "kanga",
-          "line": "Breakfast, Tigger dear? I wonder what Tiggers like. You might ask at Pooh's house: West to the Sandy Pit, then North, West and South."
+          "line": "Breakfast, Tigger dear? I wonder what Tiggers like. Try Pooh's House: there's honey there. And there's something here at home, after three other things."
+        }
+      },
+      "offer": "Honey. Pooh has honey. Tiggers might like honey. Perhaps later.",
+      "nudges": [
+        {
+          "place": "kangas-house",
+          "stand": "cupboard",
+          "step": "try",
+          "label": "Look in the cupboard",
+          "say": [{"who": "kanga", "line": "Not before you've tried three other things, dear."}]
+        }
+      ],
+      "steps": [
+        {
+          "id": "try",
+          "trigger": {"type": "found", "friend": "tigger", "n": 3, "exclude": ["tigger-malt"]},
+          "hint": "Things to Try. Something somewhere is what Tiggers like.",
+          "progress": "{left} more Things to Try, and then Kanga's cupboard.",
+          "say": [
+            {
+              "who": "@you",
+              "line": "That's three things Tiggers don't like. Kanga said there was something at home. Kanga's House, then!"
+            }
+          ]
+        },
+        {
+          "id": "malt",
+          "trigger": {"type": "do", "place": "kangas-house", "spot": "cupboard"},
+          "label": "Taste the Extract of Malt",
+          "actions": [{"stage": "malt"}, {"find": "tigger-malt"}, {"done": true}],
+          "say": [
+            {"who": "roo", "line": "That's my medicine!"},
+            {"who": "@you", "line": "So THAT's what Tiggers like! Extract of Malt!"},
+            {
+              "who": "kanga",
+              "line": "Then you shall have it for breakfast, Tigger dear. And dinner. And tea."
+            }
+          ]
+        }
+      ]
+    },
+    "11": {
+      "title": "In Which Rabbit Has a Busy Day, and Small Is Lost",
+      "for": "all",
+      "place": "rabbits-house",
+      "leadIn": {
+        "default": {
+          "by": "rabbit",
+          "line": "{you}! Small is lost! A Search is being Organized. Come to my house, Rabbit's House, at once.",
+          "after": "Speaking of which, {you}: Small is lost! A Search is being Organized. Rabbit's House, at once."
+        },
+        "rabbit": {
+          "by": null,
+          "line": "There was a notice on Rabbit's door, in Rabbit's own writing: SMALL IS LOST. A Search must be Organized. Tell three friends, wherever they are, and then Pooh.",
+          "after": "And speaking of which: SMALL IS LOST, said the notice on Rabbit's door. A Search must be Organized."
+        }
+      },
+      "offer": "Rabbit is pacing up and down with a list. Perhaps later.",
+      "steps": [
+        {
+          "id": "search",
+          "trigger": {"type": "enter", "place": "rabbits-house"},
+          "say": [
+            {
+              "who": "rabbit",
+              "line": "Small is lost. One of my Relations. Very small. I have Organized a Search."
+            },
+            {
+              "who": "rabbit",
+              "line": "You search the Larch Spinney, {you}, by the log.",
+              "for": {
+                "piglet": "You search the Bramble Hollow, Piglet. Squeeze through from the Larch Spinney.",
+                "kanga": "Roo could search the Bramble Hollow, Kanga. Through the gap from the Larch Spinney.",
+                "pooh": "You search the Larch Spinney, Pooh, by the log. Do try to Notice things."
+              }
+            }
+          ]
+        },
+        {
+          "id": "find",
+          "trigger": {"type": "do", "place": "spinney", "spot": "small"},
+          "label": "Look by the log",
+          "hint": "Small, in the Larch Spinney, by the log.",
+          "actions": [{"stage": "small-found"}, {"give": "small"}],
+          "say": [
+            {
+              "who": "@you",
+              "line": "Small! Sitting on a log, quite comfortable, wondering where everybody was. Back to Rabbit's House with him."
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "trigger": {"type": "talk", "npc": "rabbit", "place": "rabbits-house", "carry": "small"},
+          "hint": "Small, back to Rabbit's House.",
+          "actions": [{"take": "small"}, {"stage": "small-home"}, {"done": true}],
+          "say": [
+            {
+              "who": "rabbit",
+              "line": "Small! Found! The Search was a great success. I Organized it, you know."
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "piglet": {
+          "replace": {
+            "find": {
+              "trigger": {"type": "do", "place": "bramble-hollow", "spot": "small"},
+              "label": "Look in the brambles",
+              "hint": "Small, in the Bramble Hollow. Squeeze through from the Larch Spinney.",
+              "actions": [{"stage": "small-found"}, {"give": "small"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Small! In the brambles, being very small and brave about it. Like me. Back to Rabbit's House with him."
+                }
+              ]
+            }
+          }
+        },
+        "kanga": {
+          "replace": {
+            "find": {
+              "trigger": {"type": "do", "place": "bramble-hollow", "spot": "small", "as": "roo"},
+              "label": "Look in the brambles",
+              "hint": "Small, in the Bramble Hollow. Roo could go through the gap from the Larch Spinney.",
+              "actions": [{"stage": "small-found"}, {"give": "small"}],
+              "say": [
+                {
+                  "who": "roo",
+                  "line": "I found Small! I'm bringing him to Mama, and then to Rabbit's House!"
+                }
+              ]
+            }
+          }
+        },
+        "rabbit": {
+          "steps": [
+            {
+              "id": "tell",
+              "trigger": {
+                "type": "talks",
+                "n": 3,
+                "npcs": ["piglet", "eeyore", "owl", "kanga", "tigger", "robin"],
+                "lines": {
+                  "default": [
+                    {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
+                    {"who": "@npc", "line": "Small? Lost? I shall look at once.", "for": {}}
+                  ]
+                }
+              },
+              "hint": "{who} should be Told. At {place}.",
+              "progress": "{left} more to Tell.",
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "That's the Search Organized. Only Pooh hasn't been Told. Pooh's House, probably."
+                }
+              ]
+            },
+            {
+              "id": "pooh",
+              "trigger": {"type": "talk", "npc": "pooh"},
+              "hint": "Pooh hasn't been Told. Pooh's House, probably.",
+              "actions": [{"stage": "small-on-back"}, {"find": "relation-small"}, {"done": true}],
+              "say": [
+                {
+                  "who": "pooh",
+                  "line": "Hallo, Rabbit. Is that Small? On my back? I wondered what was tickling."
+                },
+                {"who": "@you", "line": "Small! Found! And all because of my Organizing."}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "12": {
+      "title": "In Which We Find the North Pole",
+      "for": "all",
+      "place": "north-pole",
+      "leadIn": {
+        "default": {
+          "by": "pooh",
+          "line": "{you}, we're going on an Expotition. To the North Pole! Up the stream, past the Tall Pine. Christopher Robin's there.",
+          "after": "Speaking of which, {you}: an Expotition, to the North Pole! Up the stream, past the Tall Pine."
+        },
+        "pooh": {
+          "by": "piglet",
+          "line": "Pooh, Christopher Robin is going on an Expotition, to discover the North Pole. Up the stream, East of the Tall Pine.",
+          "after": "Speaking of which, Pooh: an Expotition, to the North Pole! East of the Tall Pine."
+        }
+      },
+      "offer": "A long pole, lying on the bank. It looks as if it wants discovering. Perhaps later.",
+      "cast": {
+        "robin": {"at": "north-pole", "stand": "robin"},
+        "roo": {"at": "north-pole", "stand": "stream", "clip": "swim"}
+      },
+      "steps": [
+        {
+          "id": "swim",
+          "trigger": {"type": "enter", "place": "north-pole"},
+          "say": [
+            {"who": "roo", "line": "Look at me swimming!"},
+            {
+              "who": "robin",
+              "line": "Roo's in the stream! Something long to hold out to him, quickly. That pole, here on the bank."
+            }
+          ]
+        },
+        {
+          "id": "pole",
+          "trigger": {"type": "do", "place": "north-pole", "spot": "pole"},
+          "label": "Pick up the long pole",
+          "actions": [{"give": "pole"}],
+          "say": [{"who": "@you", "line": "A long pole. Now hold it out from the bank, here, by the water."}]
+        },
+        {
+          "id": "rescue",
+          "trigger": {"type": "do", "place": "north-pole", "spot": "bank", "carry": "pole"},
+          "label": "Hold out the pole",
+          "actions": [
+            {"take": "pole"},
+            {"stage": "pole-rescue"},
+            {"variant": {"place": "north-pole", "to": "pole"}},
+            {"cue": "hammer-taps"},
+            {"done": true}
+          ],
+          "say": [
+            {"who": "roo", "line": "Did you see me swimming?"},
+            {
+              "who": "robin",
+              "line": "And this pole is the North Pole. We'll plant it: NORTH POLE, DISCOVERED BY POOH. POOH FOUND IT."
+            },
+            {
+              "who": "@you",
+              "line": "The North Pole! Found!",
+              "for": {
+                "eeyore": "The North Pole. I'd have found it myself, if anyone had asked.",
+                "owl": "The North Pole. As I Suspected. Approximately."
+              }
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "kanga": {
+          "cast": {"roo": null},
+          "steps": [
+            {
+              "id": "swim",
+              "trigger": {"type": "enter", "place": "north-pole"},
+              "actions": [
+                {
+                  "park": {
+                    "npc": "roo",
+                    "at": "north-pole",
+                    "stand": "stream",
+                    "clip": "swim",
+                    "peek": "Roo's in the stream, swimming. Very well, he says."
+                  }
+                },
+                {"stage": "roo-falls-in"}
+              ],
+              "say": [
+                {"who": "roo", "line": "Look at me swimming, Mama!"},
+                {
+                  "who": "@you",
+                  "line": "Very good, dear. Now, something long to hold out. That pole, here on the bank."
+                }
+              ]
+            },
+            {
+              "id": "pole",
+              "trigger": {"type": "do", "place": "north-pole", "spot": "pole"},
+              "label": "Pick up the long pole",
+              "actions": [{"give": "pole"}],
+              "say": [{"who": "@you", "line": "A long pole. Now hold it out from the bank, here, by the water."}]
+            },
+            {
+              "id": "rescue",
+              "trigger": {"type": "do", "place": "north-pole", "spot": "bank", "carry": "pole"},
+              "label": "Hold out the pole",
+              "actions": [
+                {"take": "pole"},
+                {"stage": "pole-rescue-kanga"},
+                {"unpark": true},
+                {"variant": {"place": "north-pole", "to": "pole"}},
+                {"cue": "hammer-taps"},
+                {"done": true}
+              ],
+              "say": [
+                {"who": "roo", "line": "I was swimming, Mama!"},
+                {
+                  "who": "robin",
+                  "line": "And here is the North Pole. NORTH POLE, DISCOVERED BY POOH. POOH FOUND IT."
+                },
+                {"who": "@you", "line": "So it is. In you get, dear. You need a rub."}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "13": {
+      "title": "In Which We Come to an Enchanted Place",
+      "for": "all",
+      "place": "enchanted-place",
+      "requiresAllDone": true,
+      "leadIn": {
+        "default": {
+          "by": "pooh",
+          "line": "Christopher Robin's going up to Galleons Lap, {you}. At the top of the Forest. He said to come.",
+          "after": "Speaking of which, {you}: Christopher Robin is going up to Galleons Lap, at the top of the Forest. He said to come."
+        },
+        "pooh": {
+          "by": "piglet",
+          "line": "Pooh, Christopher Robin's going up to Galleons Lap, at the top of the Forest. He said to come. Especially you.",
+          "after": "Speaking of which, Pooh: Christopher Robin's going up to Galleons Lap. He said to come."
+        }
+      },
+      "notYet": "It feels like a place for later, when all the Things are done. ({left} tales still to do.)",
+      "cast": {
+        "robin": {"at": "enchanted-place", "stand": "sit-robin", "clip": "sit"},
+        "pooh": {"at": "enchanted-place", "stand": "sit-pooh", "clip": "sit"}
+      },
+      "steps": [
+        {
+          "id": "come",
+          "trigger": {"type": "enter", "place": "enchanted-place"},
+          "say": [
+            {
+              "who": "robin",
+              "line": "Hallo, {you}. Come and sit, here at Galleons Lap. You can see the whole Forest from here."
+            }
+          ]
+        },
+        {
+          "id": "sit",
+          "trigger": {"type": "do", "place": "enchanted-place", "spot": "sit"},
+          "label": "Sit down",
+          "actions": [{"stage": "enchanted"}, {"done": true}],
+          "say": [
+            {
+              "who": "robin",
+              "line": "Pooh, promise you won't forget about me, ever.",
+              "for": {"pooh": "Pooh, promise you won't forget about me, ever. Not even when I'm a hundred."}
+            },
+            {"who": "pooh", "line": "I promise.", "for": {"pooh": null}},
+            {
+              "who": "@you",
+              "line": "I promise.",
+              "for": {
+                "pooh": "I promise, Christopher Robin.",
+                "piglet": null,
+                "eeyore": null,
+                "owl": null,
+                "rabbit": null,
+                "kanga": null,
+                "tigger": null
+              }
+            },
+            {
+              "who": "@you",
+              "line": "...in that enchanted place on the top of the Forest, a little boy and his Bear will always be playing.",
+              "thought": true
+            }
+          ]
+        }
+      ]
+    },
+    "14": {
+      "title": "In Which Piglet Does a Very Grand Thing, and Eeyore Finds the Wolery",
+      "for": ["piglet", "owl"],
+      "place": "owls-house",
+      "weather": {
+        "card": "It was a Blusterous day.",
+        "variants": {"owls-house": "blustery"},
+        "after": {"owls-house": "fallen"}
+      },
+      "leadIn": {
+        "piglet": {"by": "pooh", "line": "A Blusterous day, Piglet. Let's call on Owl, at The Chestnuts."},
+        "owl": {
+          "by": null,
+          "line": "A Blusterous day. The Chestnuts creaked. Owl thought he might have visitors, here at home."
+        }
+      },
+      "cast": {"pooh": {"at": "owls-house", "stand": "friend-a"}, "owl": {"at": "owls-house", "stand": "friend-b"}},
+      "steps": [
+        {
+          "id": "crash",
+          "trigger": {"type": "enter", "place": "owls-house"},
+          "actions": [
+            {"stage": "crash-card"},
+            {"variant": {"place": "owls-house", "to": "fallen"}},
+            {"goto": "owls-house"}
+          ],
+          "say": [
+            {"who": "owl", "line": "Uncle Robert... Goodness. We appear to be on our side."},
+            {"who": "pooh", "line": "Piglet, you're small. Could you squeeze out of the letter-box?"},
+            {
+              "who": "@you",
+              "line": "Me? Out of the letter-box? I... I'll try. Squeezing, here at The Chestnuts."
+            }
+          ]
+        },
+        {
+          "id": "squeeze",
+          "trigger": {"type": "knack", "place": "owls-house", "spot": "letterbox"},
+          "hint": "Squeeze out of the letter-box, at The Chestnuts.",
+          "perch": {"place": "owls-house", "stand": "letterbox", "y": 0.5, "clip": "idle"},
+          "actions": [{"stage": "squeeze-out"}],
+          "say": [{"who": "@you", "line": "I did it! A Very Grand Thing! Now for Christopher Robin, at his house!"}]
+        },
+        {
+          "id": "robin",
+          "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins"},
+          "say": [
+            {
+              "who": "robin",
+              "line": "Owl's house blew down? I'll bring a rope. Meet you at The Chestnuts, Piglet."
+            }
+          ]
+        },
+        {
+          "id": "rope",
+          "trigger": {"type": "enter", "place": "owls-house"},
+          "cast": {"robin": {"at": "owls-house", "stand": "robin"}},
+          "actions": [{"stage": "rope-out"}],
+          "say": [
+            {"who": "pooh", "line": "Thank you, Piglet. That was a Very Grand Thing."},
+            {
+              "who": "eeyore",
+              "line": "I've found a house for Owl. Nobody asked me, but there it is. In the Hundred Acre Wood."
+            }
+          ]
+        },
+        {
+          "id": "wolery",
+          "trigger": {"type": "enter", "place": "hundred-acre-wood"},
+          "cast": {
+            "eeyore": {"at": "hundred-acre-wood", "stand": "friend-a"},
+            "owl": {"at": "hundred-acre-wood", "stand": "robin"}
+          },
+          "actions": [
+            {"variant": {"place": "hundred-acre-wood", "to": "wolery"}},
+            {"goto": "hundred-acre-wood"},
+            {"stage": "wolery"},
+            {"weatherEnd": true},
+            {"done": true}
+          ],
+          "say": [
+            {"who": "owl", "line": "THE WOLERY. An excellent house. Thank you, Eeyore."},
+            {
+              "who": "eeyore",
+              "line": "It was nothing. Nobody else lived in it. Except Piglet, I've just remembered. Never mind."
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "owl": {
+          "cast": {"owl": null, "piglet": {"at": "owls-house", "stand": "friend-b"}},
+          "steps": [
+            {
+              "id": "crash",
+              "trigger": {"type": "talk", "npc": "piglet", "place": "owls-house"},
+              "hint": "Visitors, at {home}. Pooh and Piglet.",
+              "actions": [
+                {"stage": "crash-card"},
+                {"variant": {"place": "owls-house", "to": "fallen"}},
+                {"goto": "owls-house"}
+              ],
+              "say": [
+                {"who": "pooh", "line": "Owl! Your house has fallen over."},
+                {"who": "@you", "line": "So it would appear. And the door is now the ceiling."},
+                {"who": "piglet", "line": "I'll squeeze out of the letter-box, and go for help!"},
+                {"who": "@you", "line": "Then we wait. Here, by the letter-box of The Chestnuts."}
+              ]
+            },
+            {
+              "id": "wait",
+              "trigger": {"type": "do", "place": "owls-house", "spot": "letterbox"},
+              "label": "Wait",
+              "perch": {
+                "place": "owls-house",
+                "stand": "letterbox",
+                "y": 0.5,
+                "clip": "idle",
+                "knackSay": [{"who": "@you", "line": "The letter-box is a very small door for an Owl."}]
+              },
+              "actions": [{"stage": "owl-waits"}],
+              "say": [
+                {"who": "robin", "line": "Here's the rope, Owl. Out you come."},
+                {
+                  "who": "eeyore",
+                  "line": "I've found a house for you, Owl. In the Hundred Acre Wood. Nobody asked me."
+                }
+              ]
+            },
+            {
+              "id": "wolery",
+              "trigger": {"type": "enter", "place": "hundred-acre-wood"},
+              "cast": {"eeyore": {"at": "hundred-acre-wood", "stand": "friend-a"}},
+              "actions": [
+                {"variant": {"place": "hundred-acre-wood", "to": "wolery"}},
+                {"home": "hundred-acre-wood"},
+                {"goto": "hundred-acre-wood"},
+                {"stage": "wolery"},
+                {"weatherEnd": true},
+                {"done": true}
+              ],
+              "say": [
+                {"who": "@you", "line": "THE WOLERY. Spelt correctly, naturally. Thank you, Eeyore."},
+                {"who": "eeyore", "line": "Nobody else was using it. Hardly anybody ever is."}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "15": {
+      "title": "In Which Tigger Is Unbounced",
+      "for": ["rabbit", "tigger"],
+      "place": "kangas-house",
+      "leadIn": {
+        "rabbit": {
+          "by": null,
+          "line": "A notice on Rabbit's door, in his own writing: PLAN. TIGER TOO BOUNSY. TAKE HIM FOR AN EXPLORE. LOSE HIM. (RABBIT). Tigger is at Kanga's House.",
+          "after": "And speaking of which, Rabbit had a Plan: Tigger was too bouncy. Take him for an Explore, from Kanga's House, and lose him."
+        },
+        "tigger": {
+          "by": "rabbit",
+          "line": "Tigger! An Explore! Into the woods. Come along, here from Kanga's House.",
+          "after": "Speaking of which, Tigger: an Explore! Into the woods, from Kanga's House."
+        }
+      },
+      "steps": [
+        {
+          "id": "fetch",
+          "trigger": {"type": "talk", "npc": "tigger", "place": "kangas-house"},
+          "hint": "Tigger, at Kanga's House.",
+          "actions": [{"follow": "tigger"}],
+          "say": [
+            {"who": "@you", "line": "Tigger! An Explore! Come along."},
+            {"who": "tigger", "line": "An Explore! Tiggers love Explores! Where?"},
+            {"who": "@you", "line": "Into the woods. Any woods. Follow me."}
+          ]
+        },
+        {
+          "id": "mist",
+          "trigger": {"type": "woods", "n": 1},
+          "hint": "Into the woods with Tigger. Any woods.",
+          "actions": [{"unfollow": true}, {"flag": "mist"}, {"stage": "mist-rolls"}],
+          "say": [
+            {"who": "tigger", "line": "Tiggers like mist! Hoo-hoo!"},
+            {
+              "who": "@you",
+              "line": "And Tigger bounced off into the mist. Which was the Plan. Only now Rabbit was rather lost. On, into the woods.",
+              "thought": true
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "trigger": {"type": "woods", "n": 2, "orPath": true},
+          "hint": "Lost, in the woods. On a little further.",
+          "cast": {"tigger": {"at": "@here", "stand": "met"}},
+          "actions": [{"unflag": "mist"}, {"stage": "tigger-finds-you"}, {"done": true}],
+          "say": [
+            {"who": "tigger", "line": "Hallo, Rabbit! Were you lost?"},
+            {"who": "@you", "line": "Lost? I... yes. Thank you, Tigger."},
+            {"who": "@you", "line": "And Rabbit was a humbler Rabbit, for a while.", "thought": true}
+          ]
+        }
+      ],
+      "variants": {
+        "tigger": {
+          "cast": {"rabbit": {"at": "kangas-house", "stand": "friend-a"}},
+          "steps": [
+            {
+              "id": "fetch",
+              "trigger": {"type": "talk", "npc": "rabbit", "place": "kangas-house"},
+              "hint": "Rabbit, at Kanga's House.",
+              "actions": [{"follow": "rabbit"}],
+              "say": [
+                {"who": "rabbit", "line": "Follow me, Tigger. Into the woods. Any woods."},
+                {"who": "@you", "line": "Tiggers love Explores!"}
+              ]
+            },
+            {
+              "id": "mist",
+              "trigger": {"type": "woods", "n": 1},
+              "hint": "Into the woods with Rabbit.",
+              "actions": [{"unfollow": true}, {"flag": "mist"}, {"stage": "mist-rolls"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Mist! And where was Rabbit? Gone. Tiggers like mist, but... further into the woods to look.",
+                  "thought": true
+                }
+              ]
+            },
+            {
+              "id": "found",
+              "trigger": {"type": "woods", "n": 2, "orPath": true},
+              "hint": "Rabbit is lost, in the woods. On a little further.",
+              "cast": {"rabbit": {"at": "@here", "stand": "met"}},
+              "actions": [{"unflag": "mist"}, {"stage": "rabbit-found"}],
+              "say": [{"who": "@you", "line": "Rabbit! There you are. Here!"}]
+            },
+            {
+              "id": "talk",
+              "trigger": {"type": "talk", "npc": "rabbit"},
+              "cast": {"rabbit": {"at": "@here", "stand": "met"}},
+              "hint": "Rabbit, looking small.",
+              "actions": [{"done": true}],
+              "say": [
+                {"who": "rabbit", "line": "Tigger! I... I was lost. Rather."},
+                {"who": "@you", "line": "Never mind, Rabbit. Tiggers always find their way. Come on!"}
+              ]
+            }
+          ]
         }
       }
     },
@@ -167,13 +2143,1154 @@
       "title": "In Which Kanga and Baby Roo Come to the Forest, and Piglet Has a Bath",
       "for": ["kanga", "piglet"],
       "place": "sandy-pit",
-      "stub": true,
       "leadIn": {
         "kanga": {
           "by": "rabbit",
           "line": "Welcome to the Forest, now that you've settled in! Do come to the Sandy Pit. It's just West of here."
+        },
+        "piglet": {
+          "by": "rabbit",
+          "line": "Piglet! I have a Plan. It needs somebody small. Come to the Sandy Pit.",
+          "after": "Speaking of which, Piglet: a Plan, and it needs somebody small. At the Sandy Pit."
+        }
+      },
+      "offer": "A good sandy place for jumping. Perhaps later.",
+      "cast": {"rabbit": {"at": "sandy-pit", "stand": "rabbit"}},
+      "steps": [],
+      "variants": {
+        "kanga": {
+          "steps": [
+            {
+              "id": "welcome",
+              "trigger": {"type": "enter", "place": "sandy-pit"},
+              "cast": {"piglet": {"at": "sandy-pit", "stand": "roo-jump"}},
+              "say": [
+                {
+                  "who": "rabbit",
+                  "line": "Welcome, Kanga! Welcome, Roo! Now, Kanga, if you would just look over there, from here, by the sandy bank..."
+                }
+              ]
+            },
+            {
+              "id": "look",
+              "trigger": {"type": "do", "place": "sandy-pit", "spot": "look"},
+              "label": "Look over there",
+              "actions": [
+                {
+                  "park": {
+                    "npc": "roo",
+                    "at": "sandy-pit",
+                    "stand": "roo-jump",
+                    "clip": "jump",
+                    "peek": "Kanga peeked into her pouch. A pair of pink ears. Not quite Roo, she thought. I shan't say."
+                  }
+                },
+                {"flag": "pigletInPouch"},
+                {"stage": "swap"}
+              ],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "When Kanga looked back, her pouch was a different weight, and something small and pink was trying hard to be Roo.",
+                  "thought": true
+                },
+                {"who": "@you", "line": "Home, then, to Kanga's House. Bath-time, Roo dear."}
+              ]
+            },
+            {
+              "id": "bath",
+              "trigger": {"type": "do", "place": "kangas-house", "spot": "bath"},
+              "label": "A bath for \"Roo\"",
+              "actions": [{"stage": "bath"}],
+              "say": [
+                {"who": "piglet", "line": "I'm not Roo! I'm Piglet!"},
+                {"who": "@you", "line": "Yes, dear. Now a spoonful of medicine, from the cupboard here."}
+              ]
+            },
+            {
+              "id": "medicine",
+              "trigger": {"type": "do", "place": "kangas-house", "spot": "cupboard"},
+              "label": "A spoonful of medicine",
+              "cast": {"robin": {"at": "kangas-house", "stand": "robin"}},
+              "actions": [{"stage": "medicine"}, {"unpark": true}, {"unflag": "pigletInPouch"}, {"done": true}],
+              "say": [
+                {"who": "robin", "line": "Hallo, Piglet!"},
+                {"who": "piglet", "line": "I'm Piglet! He said so! I'm going home!"},
+                {"who": "roo", "line": "Mama! Rabbit taught me to jump!"},
+                {"who": "@you", "line": "Did he, dear? How kind of him."}
+              ]
+            }
+          ]
+        },
+        "piglet": {
+          "cast": {"kanga": {"at": "sandy-pit", "stand": "kanga"}},
+          "steps": [
+            {
+              "id": "plan",
+              "trigger": {"type": "enter", "place": "sandy-pit"},
+              "say": [
+                {
+                  "who": "rabbit",
+                  "line": "When Kanga looks away, Piglet, you jump into her pouch. There she is, here at the Sandy Pit."
+                }
+              ]
+            },
+            {
+              "id": "jump",
+              "trigger": {"type": "do", "place": "sandy-pit", "spot": "kanga"},
+              "label": "Jump into the pouch",
+              "actions": [{"stage": "pouch-ride"}, {"goto": "kangas-house"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "It was a very bouncy ride, all the way to Kanga's House.",
+                  "thought": true
+                },
+                {"who": "kanga", "line": "Bath-time, Roo dear. Into the bath, here."}
+              ]
+            },
+            {
+              "id": "bath",
+              "trigger": {"type": "do", "place": "kangas-house", "spot": "bath"},
+              "label": "Into the bath",
+              "cast": {
+                "kanga": {"at": "kangas-house", "stand": "friend-a"},
+                "robin": {"at": "kangas-house", "stand": "robin"}
+              },
+              "actions": [
+                {"stage": "bath-piglet"},
+                {
+                  "say": [
+                    {"who": "@you", "line": "I'm not Roo! I'm Piglet!"},
+                    {"who": "kanga", "line": "Yes, dear. And now your medicine."},
+                    {"who": "robin", "line": "Hallo, Piglet!"},
+                    {"who": "@you", "line": "He said Piglet! I'm going home, to Piglet's House, at once!"}
+                  ]
+                },
+                {"goto": "piglets-house"},
+                {"done": true}
+              ],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "And Piglet ran all the way home, and was very glad to be Piglet.",
+                  "thought": true
+                }
+              ]
+            }
+          ]
         }
       }
+    },
+    "4E": {
+      "title": "In Which Eeyore Looks for His Own Tail",
+      "for": ["eeyore"],
+      "place": "owls-house",
+      "leadIn": {
+        "eeyore": {
+          "by": null,
+          "line": "Eeyore looked behind him. Then he looked again. No tail. He thought he'd better ask about: Pooh's House, Piglet's House, Rabbit's, Kanga's.",
+          "after": "And speaking of tails: Eeyore looked behind him. No tail. Somebody might have seen it, at Pooh's House, or Piglet's, or Rabbit's, or Kanga's."
+        }
+      },
+      "steps": [
+        {
+          "id": "ask",
+          "trigger": {
+            "type": "visits",
+            "places": ["pooh-house", "piglets-house", "rabbits-house", "kangas-house"],
+            "n": 2,
+            "lines": {
+              "pooh-house": [
+                {
+                  "who": "pooh",
+                  "line": "Your tail, Eeyore? I haven't seen it. I've seen my honey, but that isn't the same."
+                }
+              ],
+              "piglets-house": [{"who": "piglet", "line": "Oh dear! No, I haven't, Eeyore. Not even a little bit of it."}],
+              "rabbits-house": [{"who": "rabbit", "line": "Tail? Not here. I'd have Noticed. I Notice everything."}],
+              "kangas-house": [
+                {
+                  "who": "kanga",
+                  "line": "No, dear. Have you tried Owl? He has a great many things, at {owlhome}."
+                },
+                {"who": "roo", "line": "I'll help look! Is it under the bench?"}
+              ]
+            }
+          },
+          "hint": "Somebody may have seen my tail: {list}. Or Owl.",
+          "progress": "Nobody's seen it. Not that they'd look. Who's left?",
+          "say": [{"who": "@you", "line": "Owl knows things, they say. And has a bell-pull. I'll go to {owlhome}."}]
+        },
+        {
+          "id": "bell",
+          "trigger": {"type": "do", "place": "@home:owl", "spot": "bell"},
+          "label": "Look at the bell-pull",
+          "hint": "The bell-pull at {owlhome}.",
+          "cast": {"robin": {"at": "@home:owl", "stand": "robin"}},
+          "actions": [{"stage": "bell-pull"}, {"flag": "tail"}, {"stage": "tail-nailed-owl"}, {"done": true}],
+          "say": [
+            {"who": "@you", "line": "I thought it looked familiar."},
+            {"who": "owl", "line": "Your TAIL? Dear me. I found it over a bush."},
+            {"who": "robin", "line": "Hold still, Eeyore. There."},
+            {"who": "@you", "line": "Thank you. It's like having it back. Which it is."}
+          ]
+        }
+      ]
     }
+  },
+  "stages": {
+    "poohsticks-drop": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "give"},
+        {"t": 0.1, "who": "@partner", "clip": "give"},
+        {
+          "t": 0.2,
+          "who": "stick-a",
+          "model": "stick",
+          "scale": 5,
+          "at": [-0.05, -0.24],
+          "y": 0.14,
+          "y2": 0.015,
+          "dur": 0.45
+        },
+        {
+          "t": 0.3,
+          "who": "stick-b",
+          "model": "stick",
+          "scale": 5,
+          "at": [0.07, -0.24],
+          "y": 0.14,
+          "y2": 0.015,
+          "dur": 0.45
+        },
+        {"t": 0.7, "cue": "plop"},
+        {"t": 0.9, "who": "stick-a", "to": [-0.05, 0], "dur": 2.4},
+        {"t": 0.9, "who": "stick-b", "to": [0.07, 0], "dur": 2.6},
+        {"t": 0.9, "who": "@you", "face": [0, 1]}
+      ]
+    },
+    "poohsticks-race": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "face": [0, 1]},
+        {"t": 0, "who": "@partner", "face": [0, 1]},
+        {
+          "t": 0.4,
+          "if": "won",
+          "who": "stick-a",
+          "model": "stick",
+          "scale": 5,
+          "at": [-0.05, 0.26],
+          "y": 0.015,
+          "to": [-0.05, 0.85],
+          "dur": 3
+        },
+        {
+          "t": 1.1,
+          "if": "won",
+          "who": "stick-b",
+          "model": "stick",
+          "scale": 5,
+          "at": [0.07, 0.26],
+          "y": 0.015,
+          "to": [0.07, 0.8],
+          "dur": 3
+        },
+        {
+          "t": 0.4,
+          "if": "!won",
+          "who": "stick-b",
+          "model": "stick",
+          "scale": 5,
+          "at": [0.07, 0.26],
+          "y": 0.015,
+          "to": [0.07, 0.85],
+          "dur": 3
+        },
+        {
+          "t": 1.1,
+          "if": "!won",
+          "who": "stick-a",
+          "model": "stick",
+          "scale": 5,
+          "at": [-0.05, 0.26],
+          "y": 0.015,
+          "to": [-0.05, 0.8],
+          "dur": 3
+        },
+        {"t": 0.6, "if": "won", "who": "@you", "say": "Mine! Mine came out first!"},
+        {"t": 0.6, "if": "!won", "who": "@partner", "say": "Yours! No... mine!"},
+        {"t": 1.4, "who": "@you", "clip": "cheer"},
+        {"t": 1.6, "who": "@partner", "clip": "cheer"}
+      ]
+    },
+    "eeyore-floats": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "give"},
+        {"t": 0.4, "cue": "plop"},
+        {
+          "t": 0.6,
+          "who": "eeyore",
+          "model": "eeyore",
+          "at": [0.05, -0.95],
+          "y": 0,
+          "tilt": -1.3,
+          "clip": "idle",
+          "stay": true,
+          "node": "tail",
+          "visible": false
+        },
+        {"t": 0.7, "who": "eeyore", "to": [0.05, 0.6], "dur": 6, "spin": 0.3, "walk": false},
+        {"t": 1.5, "who": "@partner", "clip": "flinch"},
+        {"t": 2, "who": "@you", "face": [0, 1]},
+        {"t": 6.8, "who": "eeyore", "tilt": 0},
+        {"t": 6.8, "who": "eeyore", "to": "stand:eeyore", "dur": 1.2, "clip": "walk", "cue": "squelch"}
+      ]
+    },
+    "eeyore-float-self": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "give"},
+        {"t": 0.4, "cue": "splash"},
+        {"t": 0.5, "who": "@you", "to": [0.05, -0.7], "dur": 0.6, "hop": 0.12, "walk": false},
+        {"t": 1.1, "who": "@you", "tilt": -1.3},
+        {"t": 1.2, "who": "@you", "to": [0.05, 0.6], "dur": 5.5, "spin": 0.3, "walk": false},
+        {"t": 6.8, "who": "@you", "tilt": 0},
+        {"t": 6.8, "who": "@you", "to": "stand:eeyore", "dur": 1.2, "cue": "squelch"},
+        {"t": 1, "who": "@partner", "clip": "flinch"}
+      ]
+    },
+    "tigger-arrives": {
+      "shot": 0,
+      "ops": [
+        {
+          "t": 0,
+          "who": "tigger",
+          "model": "tigger",
+          "at": [-1.6, 0.3],
+          "clip": "bounce",
+          "stay": true,
+          "face": 1.5
+        },
+        {
+          "t": 0.05,
+          "who": "tigger",
+          "to": "stand:tigger",
+          "dur": 1,
+          "hop": 0.2,
+          "walk": false,
+          "cue": "tigger-bounce"
+        },
+        {"t": 1.2, "who": "tigger", "clip": "idle"},
+        {"t": 1.2, "who": "eeyore", "face": "stand:tigger"},
+        {"t": 1.2, "who": "@you", "face": "stand:tigger"}
+      ]
+    },
+    "bait-in": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "give"},
+        {
+          "t": 0.3,
+          "who": "bait",
+          "model": "@gift",
+          "at": "stand:pit-edge",
+          "y": 0.1,
+          "to": "stand:heffalump",
+          "y2": 0.01,
+          "dur": 0.6,
+          "walk": false
+        },
+        {"t": 0.9, "cue": "plop"}
+      ]
+    },
+    "heffalump-caught": {
+      "shot": 0.3,
+      "ops": [
+        {
+          "t": 0,
+          "who": "heff",
+          "model": "heffalump",
+          "at": "stand:heffalump",
+          "y": -0.06,
+          "clip": "sit",
+          "face": 0.4
+        },
+        {"t": 1.2, "who": "heff", "clip": "oh", "say": "Oh!", "cue": "heffalump-oh"},
+        {"t": 1.3, "who": "@partner", "clip": "flinch"},
+        {"t": 1.4, "who": "@you", "clip": "flinch"},
+        {"t": 2.6, "who": "heff", "clip": "climb-out", "cue": "heffalump-climb"},
+        {"t": 2.7, "who": "heff", "to": [0.55, -0.05], "y2": 0, "dur": 1.3, "walk": false},
+        {"t": 4.2, "who": "heff", "to": [1.7, -0.35], "dur": 3.2, "clip": "walk"},
+        {"t": 5, "who": "@you", "clip": "cheer"},
+        {"t": 5.1, "who": "@partner", "clip": "cheer"}
+      ]
+    },
+    "hoffalump": {
+      "shot": 0.3,
+      "ops": [
+        {"t": 0, "who": "@partner", "to": [0.3, -0.3], "dur": 0.05, "walk": false},
+        {
+          "t": 0.05,
+          "who": "jar",
+          "model": "honey-pot",
+          "scale": 2.4,
+          "attach": "@partner",
+          "node": "HeadTop"
+        },
+        {"t": 0.2, "who": "@partner", "to": [0.5, -0.15], "dur": 1.2, "clip": "walk"},
+        {"t": 1.4, "who": "@partner", "to": [0.15, -0.2], "dur": 1.2, "clip": "walk"},
+        {"t": 0.6, "who": "@you", "clip": "flinch", "cue": "squelch"},
+        {"t": 0.9, "who": "@partner", "say": "Ho-ho-mmm!"},
+        {"t": 2.4, "who": "@you", "to": [-1, 0.35], "dur": 1, "clip": "run"}
+      ]
+    },
+    "jar-off": {
+      "shot": 0.2,
+      "ops": [
+        {"t": 0, "who": "jar", "model": "honey-pot", "scale": 2.4, "attach": "@partner", "node": "HeadTop"},
+        {"t": 1, "who": "jar", "hide": true},
+        {
+          "t": 1,
+          "who": "jar2",
+          "model": "honey-pot",
+          "scale": 2.4,
+          "at": [0.25, -0.1],
+          "y": 0.3,
+          "to": [0.45, 0.05],
+          "y2": 0,
+          "dur": 0.6,
+          "walk": false,
+          "cue": "plop"
+        },
+        {"t": 1.4, "who": "robin", "clip": "cheer"},
+        {"t": 1.6, "who": "@partner", "clip": "talk"},
+        {
+          "t": 3,
+          "who": "heff",
+          "model": "heffalump",
+          "at": [-1.25, -0.6],
+          "face": 0.8,
+          "clip": "walk",
+          "scale": 0.9
+        },
+        {"t": 4.6, "who": "heff", "to": [-1.8, -0.7], "dur": 2, "clip": "walk"},
+        {"t": 3, "who": "@you", "face": [-1.25, -0.6]}
+      ]
+    },
+    "more-tracks": {
+      "ops": [
+        {"t": 0, "cue": "woozle-scurry"},
+        {"t": 0.2, "who": "@partner", "clip": "flinch"},
+        {"t": 0.3, "who": "@you", "clip": "flinch"}
+      ]
+    },
+    "robin-branch": {
+      "shot": 0.3,
+      "keepShot": false,
+      "ops": [
+        {
+          "t": 0,
+          "who": "robin",
+          "model": "robin",
+          "at": "stand:branch",
+          "y": 0.4,
+          "clip": "sit",
+          "stay": true,
+          "face": 0.3
+        },
+        {"t": 0.6, "who": "robin", "clip": "wave"},
+        {"t": 0.4, "who": "@you", "face": "stand:branch"},
+        {"t": 0.4, "who": "@partner", "face": "stand:branch"}
+      ]
+    },
+    "woozle-peek": {
+      "ops": [
+        {"t": 0.2, "who": "woozle", "model": "woozle", "at": [-0.45, -0.56], "clip": "sniff", "face": 0.5},
+        {"t": 0.2, "who": "@you", "face": [-0.45, -0.56]},
+        {"t": 1.6, "who": "woozle", "to": [-1.7, -0.6], "dur": 1.4, "clip": "walk", "cue": "woozle-scurry"}
+      ]
+    },
+    "bell-pull": {
+      "ops": [
+        {"t": 0, "who": "@you", "face": "stand:bell"},
+        {"t": 0.2, "who": "@you", "clip": "lift"},
+        {"t": 0.4, "cue": "bell-pull"},
+        {"t": 0.8, "who": "owl", "clip": "talk"}
+      ]
+    },
+    "tail-nailed": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "robin", "to": "by:eeyore, -0.22, 0.06", "dur": 1.2, "clip": "walk"},
+        {"t": 0, "who": "@you", "face": "by:eeyore, 0, 0"},
+        {"t": 1.3, "who": "robin", "clip": "hammer", "cue": "hammer-taps"},
+        {"t": 2.6, "who": "eeyore", "node": "tail", "visible": true},
+        {"t": 2.8, "who": "eeyore", "clip": "cheer"},
+        {"t": 2.9, "who": "eeyore", "to": "by:eeyore, 0.25, 0.05", "dur": 0.6, "hop": 0.08, "walk": false},
+        {"t": 3.6, "who": "eeyore", "to": "by:eeyore, -0.2, 0.0", "dur": 0.6, "hop": 0.08, "walk": false}
+      ]
+    },
+    "tail-nailed-owl": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "robin", "to": "by:@you, -0.22, 0.08", "dur": 1.2, "clip": "walk"},
+        {"t": 1.3, "who": "robin", "clip": "hammer", "cue": "hammer-taps"},
+        {"t": 2.6, "who": "@you", "node": "tail", "visible": true},
+        {"t": 2.8, "who": "@you", "clip": "cheer"},
+        {"t": 2.9, "who": "@you", "to": "by:@you, 0.25, 0.05", "dur": 0.6, "hop": 0.08, "walk": false}
+      ]
+    },
+    "birthday": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "give"},
+        {"t": 0.2, "cue": "bag-in"},
+        {"t": 0.8, "who": "eeyore", "clip": "sigh"},
+        {"t": 2, "who": "eeyore", "clip": "lift"},
+        {"t": 2, "who": "pot", "model": "honey-pot", "at": "by:eeyore, 0.16, 0.1", "y": 0},
+        {
+          "t": 2.2,
+          "who": "bal",
+          "model": "balloon-burst",
+          "at": "by:eeyore,0.16,0.1",
+          "y": 0.22,
+          "y2": 0.06,
+          "dur": 0.6,
+          "walk": false
+        },
+        {"t": 3.2, "who": "bal", "y2": 0.22, "dur": 0.6},
+        {"t": 4.1, "who": "bal", "y2": 0.06, "dur": 0.6},
+        {"t": 5, "who": "eeyore", "clip": "cheer"},
+        {"t": 5, "cue": "find-chime"}
+      ]
+    },
+    "pooh-eats": {"ops": [{"t": 0, "who": "@you", "clip": "eat"}, {"t": 0.2, "cue": "honey-glug"}]},
+    "balloon-pop": {"ops": [{"t": 0, "who": "@you", "clip": "fall"}, {"t": 0.1, "cue": "balloon-pop"}]},
+    "owl-writes": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "talk"},
+        {"t": 0.2, "cue": "pencil-write"},
+        {"t": 0.6, "who": "pooh", "clip": "talk"}
+      ]
+    },
+    "friends-come": {
+      "ops": [
+        {"t": 0, "who": "pooh", "model": "pooh", "at": [-1.6, 0.25], "stay": true},
+        {"t": 0, "who": "pooh", "to": "stand:friend-a", "dur": 3.2, "clip": "walk"},
+        {"t": 0.5, "who": "piglet", "model": "piglet", "at": [-1.6, 0.4], "stay": true},
+        {"t": 0.5, "who": "piglet", "to": "stand:friend-b", "dur": 2.2, "clip": "run"},
+        {"t": 1, "who": "@you", "face": [-1, 0.3]}
+      ]
+    },
+    "eeyore-pot": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "lift"},
+        {"t": 0, "who": "pot", "model": "honey-pot", "at": "by:@you, 0.16, 0.1", "y": 0},
+        {
+          "t": 0.2,
+          "who": "bal",
+          "model": "balloon-burst",
+          "at": "by:@you,0.16,0.1",
+          "y": 0.22,
+          "y2": 0.06,
+          "dur": 0.6,
+          "walk": false
+        },
+        {"t": 1.2, "who": "bal", "y2": 0.22, "dur": 0.6},
+        {"t": 2.1, "who": "bal", "y2": 0.06, "dur": 0.6},
+        {"t": 3, "who": "@you", "clip": "cheer"},
+        {"t": 3, "cue": "find-chime"}
+      ]
+    },
+    "build-stick": {"ops": [{"t": 0, "who": "@you", "clip": "give"}, {"t": 0.3, "cue": "stick-drop"}]},
+    "eeyore-arrives": {
+      "shot": 0.35,
+      "ops": [
+        {"t": 0, "who": "eeyore", "model": "eeyore", "at": [1.6, 0.05], "stay": true},
+        {"t": 0, "who": "eeyore", "to": "stand:eeyore", "dur": 3, "clip": "walk"},
+        {"t": 0.4, "who": "robin", "model": "robin", "at": [0.15, 1.15], "stay": true},
+        {"t": 0.4, "who": "robin", "to": "stand:robin", "dur": 2.4, "clip": "walk"},
+        {"t": 3.2, "who": "eeyore", "clip": "sigh"},
+        {"t": 5.2, "who": "eeyore", "clip": "cheer"},
+        {"t": 5.3, "who": "robin", "clip": "cheer"}
+      ]
+    },
+    "eeyore-finds-house": {
+      "shot": 0.35,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "sigh"},
+        {"t": 2, "who": "@you", "clip": "cheer"},
+        {"t": 2.2, "who": "pooh", "clip": "cheer"},
+        {"t": 2.3, "who": "piglet", "clip": "cheer"}
+      ]
+    },
+    "umbrella-open": {"ops": [{"t": 0, "who": "robin", "clip": "open"}, {"t": 0.3, "cue": "umbrella-open"}]},
+    "umbrella-boat": {
+      "shot": 0.3,
+      "ops": [
+        {"t": 0, "who": "@you", "to": "stand:launch", "dur": 0.8},
+        {"t": 0, "who": "robin", "to": "by:@you, 0.18, -0.05", "dur": 1, "clip": "walk"},
+        {
+          "t": 1,
+          "who": "boat",
+          "model": "umbrella",
+          "at": "by:@you,0.08,-0.1",
+          "y": 0.25,
+          "rot": [3.14, 0, 0]
+        },
+        {"t": 1.2, "cue": "splash"},
+        {"t": 1.4, "who": "boat", "to": [0.45, -1.4], "dur": 3, "walk": false, "bob": 0.01},
+        {"t": 1.4, "who": "@you", "to": [0.4, -1.4], "dur": 3, "walk": false, "bob": 0.01},
+        {"t": 1.4, "who": "robin", "to": [0.58, -1.4], "dur": 3, "walk": false, "bob": 0.01},
+        {"t": 4.5, "card": "...and they sailed to Piglet's House, and Piglet climbed in..."},
+        {"t": 7, "uncard": true},
+        {"t": 7, "who": "piglet", "model": "piglet", "at": [0.3, -1.4], "stay": true},
+        {"t": 7.1, "who": "boat", "to": [0.35, -0.6], "dur": 2.6, "walk": false, "bob": 0.01},
+        {"t": 7.1, "who": "@you", "to": "stand:launch", "dur": 2.6, "walk": false},
+        {"t": 7.1, "who": "robin", "to": "stand:robin", "dur": 2.6, "walk": false},
+        {"t": 7.1, "who": "piglet", "to": [0.05, -0.3], "dur": 2.8, "walk": false},
+        {"t": 10, "who": "piglet", "clip": "cheer"},
+        {"t": 10, "who": "boat", "hide": true}
+      ]
+    },
+    "floating-bear": {
+      "shot": -0.6,
+      "ops": [
+        {"t": 0, "who": "@you", "to": "stand:jar", "dur": 0.6},
+        {"t": 0.7, "who": "@you", "clip": "float", "cue": "splash"},
+        {"t": 0.7, "who": "jar", "model": "honey-pot", "scale": 2.4, "at": "by:@you, 0, 0", "y": 0},
+        {"t": 1, "who": "@you", "to": [-1.75, 0.05], "y2": 0.05, "dur": 3, "walk": false, "bob": 0.01},
+        {"t": 1, "who": "jar", "to": [-1.75, 0.05], "dur": 3, "walk": false}
+      ]
+    },
+    "piglet-writes": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "write"},
+        {"t": 0.2, "cue": "pencil-write"},
+        {"t": 1.6, "cue": "bottle-clink"}
+      ]
+    },
+    "bottle-throw": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "give"},
+        {"t": 0.2, "cue": "bottle-throw"},
+        {
+          "t": 0.2,
+          "who": "b",
+          "model": "bottle",
+          "at": "by:@you,0,0.05",
+          "y": 0.15,
+          "to": "by:@you,0.45,0.35",
+          "y2": 0.01,
+          "hop": 0.2,
+          "dur": 0.8,
+          "walk": false
+        },
+        {"t": 1, "cue": "plop"},
+        {"t": 1.2, "who": "b", "to": "by:@you, 1.4, 0.6", "dur": 2, "walk": false}
+      ]
+    },
+    "piglet-rescued": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "sit"},
+        {"t": 0.8, "who": "boat", "model": "umbrella", "at": [1.7, 0.6], "y": 0.25, "rot": [3.14, 0, 0]},
+        {"t": 0.8, "who": "pooh", "model": "pooh", "at": [1.65, 0.55], "stay": true},
+        {"t": 0.8, "who": "robin", "model": "robin", "at": [1.8, 0.65], "stay": true},
+        {"t": 0.9, "who": "boat", "to": [0.55, 0.45], "dur": 3, "walk": false, "bob": 0.01},
+        {"t": 0.9, "who": "pooh", "to": [0.5, 0.4], "dur": 3, "walk": false, "bob": 0.01},
+        {"t": 0.9, "who": "robin", "to": [0.65, 0.5], "dur": 3, "walk": false, "bob": 0.01},
+        {"t": 1, "cue": "splash"},
+        {"t": 4.2, "who": "@you", "clip": "cheer"},
+        {"t": 4.4, "who": "pooh", "clip": "cheer"}
+      ]
+    },
+    "tunic-jump": {
+      "shot": 0.15,
+      "ops": [
+        {"t": 0, "who": "@you", "to": [-0.02, -0.12], "dur": 0.8},
+        {"t": 0, "who": "robin", "to": [0.38, -0.12], "dur": 1, "clip": "walk"},
+        {"t": 1, "who": "tunic", "model": "tunic", "at": [0.18, -0.15], "y": 0.08, "scale": 1.4},
+        {"t": 1, "who": "@you", "clip": "give"},
+        {"t": 1, "who": "robin", "clip": "give"},
+        {"t": 1.6, "who": "roo", "say": "I'm jumping!"},
+        {"t": 1.8, "who": "roo", "clip": "jump"},
+        {"t": 1.8, "who": "roo", "to": [0.2, -0.15], "y2": 0.1, "dur": 0.6, "walk": false},
+        {"t": 2.8, "who": "tigger", "clip": "fall"},
+        {"t": 2.8, "who": "tigger", "to": [0.12, -0.12], "y2": 0.05, "dur": 0.7, "walk": false},
+        {"t": 3.5, "cue": "friends-heap"},
+        {"t": 3.5, "who": "@you", "clip": "fall"},
+        {"t": 3.6, "who": "robin", "clip": "cheer"},
+        {"t": 3.6, "who": "roo", "y2": 0, "dur": 0.3},
+        {"t": 3.6, "who": "tigger", "y2": 0, "dur": 0.3},
+        {"t": 4.6, "who": "tigger", "clip": "cheer"},
+        {"t": 4.6, "who": "roo", "clip": "cheer"},
+        {"t": 4.8, "who": "@you", "clip": "cheer"}
+      ]
+    },
+    "tigger-climbs": {
+      "shot": 0.15,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "bounce", "cue": "tigger-bounce"},
+        {"t": 0.1, "who": "@you", "to": "stand:branches", "y2": 0.8, "dur": 0.9, "walk": false},
+        {"t": 0.5, "who": "roo", "clip": "jump"},
+        {"t": 0.5, "who": "roo", "to": "stand:branch-b", "y2": 0.72, "dur": 0.9, "walk": false},
+        {"t": 1.1, "who": "@you", "clip": "cling"},
+        {"t": 1.5, "who": "roo", "clip": "cling"}
+      ]
+    },
+    "tigger-down": {
+      "shot": 0.15,
+      "ops": [
+        {"t": 0, "who": "robin", "model": "robin", "at": [0.5, 1.15], "stay": true},
+        {"t": 0, "who": "robin", "to": [0.38, -0.12], "dur": 2.2, "clip": "walk"},
+        {"t": 0.3, "who": "pooh", "model": "pooh", "at": [-0.2, 1.15], "stay": true},
+        {"t": 0.3, "who": "pooh", "to": "stand:friend-a", "dur": 2.6, "clip": "walk"},
+        {"t": 0.6, "who": "piglet", "model": "piglet", "at": [-0.4, 1.15], "stay": true},
+        {"t": 0.6, "who": "piglet", "to": "stand:friend-b", "dur": 2, "clip": "run"},
+        {"t": 2.4, "who": "tunic", "model": "tunic", "at": [0.18, -0.15], "y": 0.08, "scale": 1.4},
+        {"t": 2.4, "who": "robin", "clip": "give"},
+        {"t": 3, "who": "roo", "clip": "jump"},
+        {"t": 3, "who": "roo", "to": [0.22, -0.15], "y2": 0.1, "dur": 0.6, "walk": false},
+        {"t": 4, "who": "@you", "clip": "fall"},
+        {"t": 4, "who": "@you", "to": [0.14, -0.12], "y2": 0, "dur": 0.8, "walk": false},
+        {"t": 4.8, "cue": "friends-heap"},
+        {"t": 4.8, "who": "robin", "clip": "fall"},
+        {"t": 4.8, "who": "roo", "y2": 0, "dur": 0.3},
+        {"t": 5.4, "who": "pooh", "clip": "cheer"},
+        {"t": 5.8, "who": "@you", "clip": "cheer"}
+      ]
+    },
+    "roo-climbs": {
+      "shot": 0.15,
+      "ops": [
+        {"t": 0, "who": "@you", "node": "roo", "visible": false},
+        {
+          "t": 0,
+          "who": "rooup",
+          "model": "roo",
+          "at": "by:@you,0.12,0.08",
+          "clip": "hop-out",
+          "cue": "roo-hop-out"
+        },
+        {"t": 0.6, "who": "rooup", "clip": "jump"},
+        {"t": 0.6, "who": "rooup", "to": "stand:branch-b", "y2": 0.72, "dur": 1, "walk": false},
+        {"t": 1.7, "who": "rooup", "clip": "cling"}
+      ]
+    },
+    "tunic-jump-kanga": {
+      "shot": 0.15,
+      "ops": [
+        {"t": 0, "who": "@you", "to": [-0.02, -0.12], "dur": 0.8},
+        {"t": 0, "who": "robin", "to": [0.38, -0.12], "dur": 1, "clip": "walk"},
+        {"t": 1, "who": "tunic", "model": "tunic", "at": [0.18, -0.15], "y": 0.08, "scale": 1.4},
+        {"t": 1, "who": "robin", "clip": "give"},
+        {"t": 1.6, "who": "roo", "clip": "jump"},
+        {"t": 1.6, "who": "roo", "to": "by:@you, 0.05, 0.04", "y2": 0.2, "dur": 0.7, "walk": false},
+        {"t": 2.3, "who": "roo", "hide": true},
+        {"t": 2.3, "who": "@you", "node": "roo", "visible": true},
+        {"t": 2.3, "cue": "roo-hop-in"},
+        {"t": 2.8, "who": "tigger", "clip": "fall"},
+        {"t": 2.8, "who": "tigger", "to": [0.18, -0.12], "y2": 0.05, "dur": 0.7, "walk": false},
+        {"t": 3.5, "cue": "friends-heap"},
+        {"t": 3.5, "who": "robin", "clip": "fall"},
+        {"t": 3.6, "who": "tigger", "y2": 0, "dur": 0.3},
+        {"t": 4.6, "who": "tigger", "clip": "cheer"},
+        {"t": 4.6, "who": "@you", "clip": "cheer"}
+      ]
+    },
+    "pooh-floats": {
+      "shot": -0.35,
+      "ops": [
+        {"t": 0, "who": "bal", "model": "balloon", "attach": "@you", "node": "HeadTop"},
+        {"t": 0.3, "who": "@you", "clip": "float"},
+        {"t": 0.4, "who": "@you", "to": "stand:hole", "y2": 0.8, "dur": 3.2, "walk": false, "bob": 0.01},
+        {"t": 3.4, "who": "@you", "say": "How sweet to be a Cloud, floating in the Blue!"},
+        {
+          "t": 4.4,
+          "who": "bee0",
+          "model": "bee",
+          "at": [-0.3, -0.45],
+          "y": 0.75,
+          "to": [-0.25, -0.35],
+          "dur": 2.5,
+          "bob": 0.03,
+          "walk": false,
+          "clip": "fly"
+        },
+        {
+          "t": 4.4,
+          "who": "bee1",
+          "model": "bee",
+          "at": [-0.22999999999999998, -0.45],
+          "y": 0.79,
+          "to": [-0.2, -0.35],
+          "dur": 2.5,
+          "bob": 0.03,
+          "walk": false,
+          "clip": "fly"
+        },
+        {
+          "t": 4.4,
+          "who": "bee2",
+          "model": "bee",
+          "at": [-0.15999999999999998, -0.45],
+          "y": 0.83,
+          "to": [-0.15, -0.35],
+          "dur": 2.5,
+          "bob": 0.03,
+          "walk": false,
+          "clip": "fly"
+        },
+        {"t": 4.6, "cue": "bees-angry"},
+        {"t": 6.4, "who": "robin", "clip": "give", "cue": "balloon-deflate"},
+        {"t": 6.4, "who": "robin", "say": "I'll let some air out, Pooh."},
+        {"t": 7.3, "who": "@you", "clip": "fall"},
+        {"t": 7.3, "who": "@you", "to": "stand:gorse", "y2": 0, "dur": 2.2, "walk": false},
+        {"t": 9.5, "cue": "thicket-crunch"},
+        {"t": 9.5, "who": "@you", "clip": "flinch"}
+      ]
+    },
+    "pooh-floats-again": {
+      "shot": -0.35,
+      "ops": [
+        {"t": 0, "who": "bal", "model": "balloon", "attach": "@you", "node": "HeadTop"},
+        {"t": 0.2, "who": "@you", "clip": "float"},
+        {"t": 0.3, "who": "@you", "to": "stand:hole", "y2": 0.8, "dur": 2.6, "walk": false, "bob": 0.01},
+        {
+          "t": 3,
+          "who": "bee0",
+          "model": "bee",
+          "at": [-0.3, -0.45],
+          "y": 0.75,
+          "to": [-0.25, -0.35],
+          "dur": 2.5,
+          "bob": 0.03,
+          "walk": false,
+          "clip": "fly"
+        },
+        {
+          "t": 3,
+          "who": "bee1",
+          "model": "bee",
+          "at": [-0.22999999999999998, -0.45],
+          "y": 0.79,
+          "to": [-0.2, -0.35],
+          "dur": 2.5,
+          "bob": 0.03,
+          "walk": false,
+          "clip": "fly"
+        },
+        {
+          "t": 3,
+          "who": "bee2",
+          "model": "bee",
+          "at": [-0.15999999999999998, -0.45],
+          "y": 0.83,
+          "to": [-0.15, -0.35],
+          "dur": 2.5,
+          "bob": 0.03,
+          "walk": false,
+          "clip": "fly"
+        },
+        {"t": 3.2, "cue": "bees"},
+        {"t": 4.6, "who": "@you", "to": "stand:gorse", "y2": 0, "dur": 2.2, "walk": false},
+        {"t": 6.9, "who": "@you", "clip": "idle"}
+      ]
+    },
+    "malt": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "face": "stand:cupboard"},
+        {"t": 0.2, "cue": "cupboard-creak"},
+        {"t": 0.5, "who": "spoon", "model": "malt-spoon", "scale": 3, "at": "by:@you, 0.05, 0.12", "y": 0.26},
+        {"t": 0.8, "who": "@you", "clip": "taste"},
+        {"t": 0.9, "cue": "tigger-taste"},
+        {"t": 2.3, "who": "spoon", "hide": true},
+        {"t": 2.6, "who": "@you", "clip": "bounce"},
+        {
+          "t": 2.6,
+          "who": "@you",
+          "to": "by:@you,0,0",
+          "hop": 0.2,
+          "dur": 0.6,
+          "walk": false,
+          "cue": "tigger-hoohoo"
+        }
+      ]
+    },
+    "small-found": {"ops": [{"t": 0, "who": "@you", "clip": "lift"}, {"t": 0.4, "cue": "find-chime"}]},
+    "small-home": {
+      "ops": [
+        {"t": 0, "who": "rabbit", "clip": "cheer"},
+        {"t": 0, "who": "small", "model": "beetle", "at": "by:@you, 0.12, 0.12", "clip": "wave"},
+        {"t": 0.3, "cue": "find-chime"}
+      ]
+    },
+    "small-on-back": {
+      "ops": [
+        {"t": 0, "who": "small", "model": "beetle", "attach": "pooh", "node": "Back", "clip": "wave"},
+        {"t": 0.3, "who": "pooh", "clip": "talk"},
+        {"t": 1.4, "who": "@you", "clip": "cheer"},
+        {"t": 1.4, "cue": "find-chime"}
+      ]
+    },
+    "pole-rescue": {
+      "shot": 0.6,
+      "ops": [
+        {"t": 0, "who": "@you", "to": "stand:bank", "dur": 0.6},
+        {"t": 0.7, "who": "@you", "face": [1.4, -0.05]},
+        {"t": 0.8, "who": "@you", "clip": "give"},
+        {"t": 0.9, "who": "longpole", "model": "pole", "at": [1.12, -0.05], "y": 0.06, "rot": [0, 0, -1.55]},
+        {"t": 1.4, "who": "roo", "clip": "cling"},
+        {"t": 1.5, "who": "roo", "to": "by:@you, 0.15, 0.08", "dur": 1.8, "walk": false, "y2": 0},
+        {"t": 3.3, "who": "longpole", "hide": true},
+        {"t": 3.4, "who": "roo", "clip": "cheer"},
+        {"t": 3.6, "who": "robin", "to": "stand:planted", "dur": 1, "clip": "walk"},
+        {"t": 4.7, "who": "robin", "clip": "hammer", "cue": "hammer-taps"}
+      ]
+    },
+    "roo-falls-in": {
+      "shot": 0.6,
+      "ops": [
+        {"t": 0, "who": "@you", "to": "stand:bank", "dur": 0.6},
+        {"t": 0.7, "who": "@you", "node": "roo", "visible": false},
+        {
+          "t": 0.7,
+          "who": "roob",
+          "model": "roo",
+          "at": "by:@you,0.1,0.05",
+          "clip": "hop-out",
+          "cue": "roo-hop-out"
+        },
+        {"t": 1.3, "who": "roob", "clip": "jump"},
+        {"t": 1.3, "who": "roob", "to": "stand:stream", "hop": 0.12, "dur": 0.6, "walk": false},
+        {"t": 1.9, "cue": "splash"},
+        {"t": 2, "who": "roob", "clip": "swim"},
+        {"t": 2, "who": "@you", "clip": "flinch"}
+      ]
+    },
+    "pole-rescue-kanga": {
+      "shot": 0.6,
+      "ops": [
+        {"t": 0, "who": "@you", "face": [1.4, -0.05]},
+        {"t": 0.2, "who": "@you", "clip": "give"},
+        {"t": 0.3, "who": "longpole", "model": "pole", "at": [1.12, -0.05], "y": 0.06, "rot": [0, 0, -1.55]},
+        {"t": 0.8, "who": "roo", "clip": "cling"},
+        {"t": 0.9, "who": "roo", "to": "by:@you, 0.08, 0.05", "dur": 1.6, "walk": false, "y2": 0.18},
+        {"t": 2.5, "who": "roo", "hide": true},
+        {"t": 2.5, "who": "@you", "node": "roo", "visible": true},
+        {"t": 2.5, "cue": "roo-hop-in"},
+        {"t": 2.6, "who": "longpole", "hide": true},
+        {"t": 3, "who": "robin", "to": "stand:planted", "dur": 1, "clip": "walk"},
+        {"t": 4.1, "who": "robin", "clip": "hammer", "cue": "hammer-taps"}
+      ]
+    },
+    "enchanted": {
+      "shot": 0,
+      "card": true,
+      "ops": [
+        {"t": 0, "who": "@you", "to": "stand:sit", "dur": 0.8},
+        {"t": 0.9, "who": "@you", "face": [0, 1]},
+        {"t": 1, "who": "@you", "clip": "sit"},
+        {"t": 2, "emit": "finale"},
+        {
+          "t": 3,
+          "card": "...in that enchanted place on the top of the Forest, a little boy and his Bear will always be playing."
+        },
+        {"t": 9, "card": "The End", "sub": "(but the Forest is still there)"},
+        {"t": 12.5, "uncard": true}
+      ]
+    },
+    "crash-card": {
+      "ops": [
+        {"t": 0, "cue": "wind-gust"},
+        {"t": 0.3, "card": "Owl was telling them about his Uncle Robert, when..."},
+        {"t": 2.8, "cue": "tree-crash"},
+        {"t": 2.8, "card": "CRASH!"},
+        {"t": 3.8, "uncard": true}
+      ]
+    },
+    "squeeze-out": {
+      "shot": -0.55,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "squeeze"},
+        {"t": 0.1, "cue": "knack-squeeze"},
+        {"t": 0.3, "who": "@you", "to": [-0.3, 0.05], "y2": 0, "hop": 0.1, "dur": 0.9, "walk": false},
+        {"t": 1.4, "who": "@you", "clip": "cheer"}
+      ]
+    },
+    "rope-out": {
+      "shot": -0.4,
+      "ops": [
+        {"t": 0, "who": "robin", "to": [-0.35, -0.05], "dur": 1, "clip": "walk"},
+        {"t": 1.1, "who": "robin", "clip": "give"},
+        {"t": 1.2, "cue": "rope-creak"},
+        {"t": 1.4, "who": "ropep", "model": "rope", "scale": 3, "at": [-0.45, -0.25], "y": 0.25},
+        {"t": 2, "who": "pooh", "clip": "jump"},
+        {"t": 2.2, "who": "owl", "clip": "flap"},
+        {"t": 3, "who": "pooh", "clip": "cheer"},
+        {"t": 2.6, "who": "eeyore", "model": "eeyore", "at": [1.65, 0.15], "stay": true},
+        {"t": 2.6, "who": "eeyore", "to": [0.7, 0.2], "dur": 2.6, "clip": "walk"}
+      ]
+    },
+    "owl-waits": {
+      "shot": -0.4,
+      "ops": [
+        {"t": 0, "card": "We wait. Piglet has gone for help."},
+        {"t": 2.6, "uncard": true},
+        {"t": 2.6, "who": "robin", "model": "robin", "at": [0.4, 1.15], "stay": true},
+        {"t": 2.6, "who": "robin", "to": [-0.15, 0.1], "dur": 2, "clip": "walk"},
+        {"t": 4.7, "who": "robin", "clip": "give"},
+        {"t": 4.8, "cue": "rope-creak"},
+        {"t": 5.2, "who": "@you", "to": [-0.3, 0.05], "y2": 0, "hop": 0.12, "dur": 0.9, "walk": false},
+        {"t": 5.2, "who": "@you", "clip": "flap"},
+        {"t": 5.6, "who": "eeyore", "model": "eeyore", "at": [1.65, 0.15], "stay": true},
+        {"t": 5.6, "who": "eeyore", "to": [0.7, 0.2], "dur": 2.4, "clip": "walk"}
+      ]
+    },
+    "wolery": {
+      "shot": 0.7,
+      "ops": [
+        {"t": 0, "cue": "owl-wings"},
+        {"t": 0.3, "who": "eeyore", "clip": "talk"},
+        {"t": 0.4, "if": "is_owl", "who": "@you", "to": "stand:door", "dur": 1},
+        {"t": 0.4, "who": "owl", "clip": "flap"},
+        {"t": 0.4, "if": "!is_owl", "who": "owl", "to": "stand:door", "dur": 1.2, "walk": false, "hop": 0.15},
+        {"t": 1.6, "card": "And Owl moved into the Wolery."},
+        {"t": 3.6, "uncard": true}
+      ]
+    },
+    "mist-rolls": {
+      "ops": [
+        {"t": 0, "emit": "mist"},
+        {"t": 0, "cue": "wind-gust"},
+        {"t": 0.6, "if": "is_rabbit", "who": "tigger", "clip": "bounce", "cue": "tigger-hoohoo"},
+        {
+          "t": 0.7,
+          "if": "is_rabbit",
+          "who": "tigger",
+          "to": [1.7, -0.45],
+          "hop": 0.2,
+          "dur": 1.4,
+          "walk": false
+        },
+        {"t": 2.1, "if": "is_rabbit", "who": "tigger", "hide": true},
+        {"t": 0.6, "if": "is_tigger", "who": "rabbit", "to": [-1.7, -0.45], "dur": 1.2, "clip": "run"},
+        {"t": 1.9, "if": "is_tigger", "who": "rabbit", "hide": true},
+        {"t": 2.2, "who": "@you", "clip": "flinch"}
+      ]
+    },
+    "tigger-finds-you": {
+      "ops": [
+        {"t": 0, "who": "tigger", "clip": "bounce", "cue": "tigger-bounce"},
+        {"t": 0.05, "who": "tigger", "to": "by:@you, 0.28, 0.04", "hop": 0.2, "dur": 0.9, "walk": false},
+        {"t": 0.9, "who": "@you", "clip": "flinch"},
+        {"t": 1, "who": "tigger", "face": "you"},
+        {"t": 1.8, "who": "@you", "clip": "cheer"}
+      ]
+    },
+    "rabbit-found": {
+      "ops": [
+        {"t": 0, "who": "rabbit", "clip": "flinch"},
+        {"t": 0.4, "who": "@you", "clip": "bounce"},
+        {"t": 0.4, "cue": "tigger-hoohoo"}
+      ]
+    },
+    "swap": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "face": [-1.2, -0.9]},
+        {"t": 0.3, "who": "rabbit", "say": "Look! Over there!"},
+        {"t": 1, "who": "@you", "node": "roo", "visible": false},
+        {"t": 1, "who": "roos", "model": "roo", "at": "by:@you, 0.1, 0.1", "clip": "jump"},
+        {"t": 1.1, "who": "roos", "to": "stand:roo-jump", "hop": 0.12, "dur": 0.8, "walk": false},
+        {"t": 1.4, "who": "piglet", "clip": "jump"},
+        {
+          "t": 1.4,
+          "who": "piglet",
+          "to": "by:@you,0.05,0.05",
+          "hop": 0.15,
+          "y2": 0.2,
+          "dur": 0.6,
+          "walk": false
+        },
+        {"t": 2, "who": "piglet", "hide": true},
+        {"t": 1.8, "who": "roos", "hide": true},
+        {"t": 2.6, "who": "@you", "face": [0, 1]}
+      ]
+    },
+    "bath": {
+      "shot": 0.6,
+      "ops": [
+        {"t": 0, "who": "@you", "to": "by:@you, 0, 0", "dur": 0.2},
+        {"t": 0.3, "who": "@you", "clip": "tidy"},
+        {
+          "t": 0.3,
+          "who": "pig",
+          "model": "piglet",
+          "at": "stand:bath",
+          "y": 0.03,
+          "clip": "flinch",
+          "face": 3.14
+        },
+        {"t": 0.4, "cue": "bath-splash"},
+        {"t": 1.8, "who": "pig", "say": "I'm not Roo!"}
+      ]
+    },
+    "medicine": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "face": "stand:cupboard"},
+        {"t": 0.2, "who": "@you", "clip": "give"},
+        {"t": 0.2, "cue": "cupboard-creak"},
+        {"t": 0.3, "who": "pig", "model": "piglet", "at": "by:@you, 0.15, 0.12", "clip": "flinch"},
+        {"t": 1.2, "who": "robin", "clip": "wave"},
+        {"t": 2.4, "who": "pig", "to": [1.7, 0.3], "dur": 1.4, "clip": "run"},
+        {"t": 3, "who": "rabbitc", "model": "rabbit", "at": [-1.65, 0.05], "stay": true},
+        {"t": 3, "who": "rabbitc", "to": [-0.45, 0.2], "dur": 1.8, "clip": "walk"},
+        {"t": 3, "who": "rooc", "model": "roo", "at": [-1.55, 0.2]},
+        {"t": 3, "who": "rooc", "to": "by:@you, -0.1, 0.1", "dur": 2, "hop": 0.1, "walk": false},
+        {"t": 5.1, "who": "rooc", "hide": true},
+        {"t": 5.1, "who": "@you", "node": "roo", "visible": true},
+        {"t": 5.1, "cue": "roo-hop-in"},
+        {"t": 5.3, "who": "@you", "clip": "cheer"}
+      ]
+    },
+    "pouch-ride": {
+      "shot": 0,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "jump"},
+        {
+          "t": 0.05,
+          "who": "@you",
+          "to": "by:kanga,0.04,0.06",
+          "y2": 0.22,
+          "hop": 0.12,
+          "dur": 0.6,
+          "walk": false
+        },
+        {"t": 0.7, "who": "@you", "hide": true},
+        {"t": 0.7, "cue": "roo-hop-in"},
+        {"t": 1, "who": "kanga", "to": [1.7, 0.2], "dur": 1.6, "hop": 0.08, "walk": false},
+        {"t": 1, "who": "kanga", "clip": "walk"},
+        {"t": 1, "cue": "kanga-land"}
+      ]
+    },
+    "bath-piglet": {
+      "shot": 0.6,
+      "ops": [
+        {"t": 0, "who": "@you", "show": true},
+        {"t": 0, "who": "@you", "to": "stand:bath", "y2": 0.03, "dur": 0.3, "walk": false},
+        {"t": 0.4, "who": "@you", "clip": "flinch"},
+        {"t": 0.4, "cue": "bath-splash"},
+        {"t": 0.4, "who": "kanga", "clip": "tidy"},
+        {"t": 2.4, "who": "robin", "clip": "wave"}
+      ]
+    },
+    "bed": {"ops": []}
   }
 }

@@ -30,5 +30,6 @@
     {"id": "owl-larch", "knack": "fly", "at": [0.5, -0.5], "height": 0.18, "find": "owl-letter-woozle"},
     {"id": "tigger-brambles", "knack": "bounce", "at": [0.6, 0.55], "find": "tigger-blackberries"}
   ],
-  "arrival": {"default": ""}
+  "arrival": {"default": ""},
+  "variants": {"flooded": {"weather": "rain", "edges": {"e": {"kind": "crossing", "crossing": "flood"}}}}
 }
