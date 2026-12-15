@@ -21,7 +21,7 @@ export function openScreen(id) {
   for (const s of $$('[data-screen]')) s.hidden = true;
   if (topScreen() !== id) stack.push(id);
   const s = $('#' + id); s.hidden = false;
-  focusIdx = 0; shownAt = performance.now();
+  focusIdx = 0; shownAt = performance.now(); vmemo = null;
   focus(0);
   menuOpen();
 }
@@ -48,19 +48,50 @@ export function menuInput(input) {
   const bs = buttons();
   const before = focusIdx;
   const adj = bs[focusIdx]?.dataset.adjust != null;
-  if (input.take('up')) focus(prevIdx(bs, -1));
-  if (input.take('down')) focus(prevIdx(bs, 1));
-  if (input.take('left')) { if (adj) { onAct?.(t, bs[focusIdx].dataset.act + ':-', bs[focusIdx]); audio.sfx('ui-move', { vol: 0.5 }); } else focus(focusIdx - 1); }
-  if (input.take('right')) { if (adj) { onAct?.(t, bs[focusIdx].dataset.act + ':+', bs[focusIdx]); audio.sfx('ui-move', { vol: 0.5 }); } else focus(focusIdx + 1); }
+  if (input.take('up')) vert(bs, -1);
+  if (input.take('down')) vert(bs, 1);
+  if (input.take('left')) { if (adj) { onAct?.(t, bs[focusIdx].dataset.act + ':-', bs[focusIdx]); audio.sfx('ui-move', { vol: 0.5 }); } else { vmemo = null; focus(focusIdx - 1); } }
+  if (input.take('right')) { if (adj) { onAct?.(t, bs[focusIdx].dataset.act + ':+', bs[focusIdx]); audio.sfx('ui-move', { vol: 0.5 }); } else { vmemo = null; focus(focusIdx + 1); } }
   if (focusIdx !== before) audio.sfx('ui-move', { vol: 0.45 });
+  // a page that scrolls (the journal's): Page Up and Down, Home and End, and the right stick
+  const sc = scroller(t), now = performance.now(), dt = Math.min(0.05, (now - (lastMenuT || now)) / 1000);
+  lastMenuT = now;
+  if (input.take('pgup') && sc) sc.scrollBy({ top: -sc.clientHeight * 0.85, behavior: 'smooth' });
+  if (input.take('pgdn') && sc) sc.scrollBy({ top: sc.clientHeight * 0.85, behavior: 'smooth' });
+  if (input.take('home') && sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
+  if (input.take('end') && sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+  if (input.scroll && sc) sc.scrollTop += input.scroll * 900 * dt;
   if (input.take('confirm') && performance.now() - shownAt > 150) { const b = bs[focusIdx]; if (b) activate(b); }
   input.take('do');
   if (input.take('back')) { audio.sfx('ui-back', { vol: 0.6 }); onAct?.(t, 'back'); }
   return true;
 }
-function prevIdx(bs, d) {
-  // up and down go to the nearest button above or below (a grid of buttons, like Settings, goes by its columns);
-  // past the last row they wrap round, by rows of buttons when a screen has them
+let lastMenuT = 0, vmemo = null;
+// the top screen's page that scrolls, if it has more on it than fits
+function scroller(t) {
+  const b = $('#' + t + ' .body');
+  return b && b.scrollHeight > b.clientHeight + 2 ? b : null;
+}
+// Up or down: to the button above or below. With none that way, a page that scrolls scrolls (and stays put at its
+// end); otherwise round to the other end. Going back the way you came returns to the button you came from (from
+// Start up to the friend you'd chosen, not the nearest one).
+function vert(bs, d) {
+  const sc = scroller(topScreen());
+  let n = nearestIdx(bs, d);
+  if (n < 0 && sc) {
+    const room = d > 0 ? sc.scrollHeight - sc.clientHeight - sc.scrollTop : sc.scrollTop;
+    if (room > 1) sc.scrollBy({ top: d * Math.max(80, sc.clientHeight * 0.4), behavior: 'smooth' });
+    return;
+  }
+  if (n >= 0) {
+    if (vmemo && vmemo.to === focusIdx && vmemo.d === -d && bs[vmemo.from]) n = vmemo.from;
+    else { const ch = bs.find((b) => b.classList.contains('chosen') && b.parentElement === bs[n].parentElement); if (ch && bs[n].parentElement !== bs[focusIdx]?.parentElement) n = bs.indexOf(ch); }
+  } else n = wrapIdx(bs, d);
+  vmemo = { from: focusIdx, to: (n + bs.length) % bs.length, d };
+  focus(n);
+}
+function nearestIdx(bs, d) {
+  // the nearest button above or below (a grid of buttons, like Settings, goes by its columns)
   const cur = bs[focusIdx]; if (!cur) return 0;
   const r0 = cur.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2;
   let best = -1, bestScore = Infinity;
@@ -71,7 +102,11 @@ function prevIdx(bs, d) {
     const score = dy * 2 + dx;
     if (score < bestScore) { bestScore = score; best = i; }
   });
-  if (best >= 0) return best;
+  return best;
+}
+function wrapIdx(bs, d) {
+  // past the last row: round again, by rows of buttons when a screen has them
+  const cur = bs[focusIdx]; if (!cur) return 0;
   const groups = [...new Set(bs.map((b) => b.parentElement))];
   const gi = groups.indexOf(cur.parentElement);
   if (groups.length > 1) { const g = groups[(gi + d + groups.length) % groups.length]; return bs.indexOf(bs.find((b) => b.parentElement === g)); }
