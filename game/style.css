@@ -151,3 +151,7 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 .journal .mappage .mapbox { flex: 1; min-height: 0; height: auto; }
 @media (max-height: 430px) { .journal .mappage h2 { font-size: 22px; } .journal .mappage { padding: 10px 20px; } .journal .mappage .menu button { min-height: 34px; padding: 2px 14px; } }
 #fps { position: absolute; left: 8px; bottom: 8px; font: 12px monospace; color: #fff; background: rgba(0,0,0,0.5); padding: 2px 6px; z-index: 50; pointer-events: none; }
+/* on a short screen the journal scrolls; its buttons stay in reach at the bottom */
+.journal .page > .menu.row { position: sticky; bottom: -22px; margin: 6px -32px -22px; padding: 10px 0 12px; background: linear-gradient(to bottom, rgba(243, 232, 207, 0), rgba(243, 232, 207, 0.97) 35%); }
+@media (max-height: 430px) { #pause h2 { font-size: calc(24px * var(--ts)); margin: 0 0 4px; } #pause .menu { gap: 6px; } #pause .menu button { min-height: 36px; padding: 2px 16px; font-size: calc(17px * var(--ts)); } }
+@media (max-width: 760px) { #choose .friends { gap: 6px; } #choose .friends button { width: min(96px, calc((94vw - 90px) / 7)); font-size: 16px; } }
