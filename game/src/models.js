@@ -18,6 +18,15 @@ export const modelInfo = (id) => MODELS[id];
 
 const isPuppet = (m) => m && (m.kind === 'puppet' || m.kind === 'creature');
 
+// Small parts (eyes, noses, buttons, pegs) cast no shadow: each caster costs a draw call per primitive in the
+// shadow pass, and at this size their shadows can't be seen.
+function smallPartsNoShadow(root) {
+  const parts = [];
+  root.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingSphere(); const s = new THREE.Vector3(); o.getWorldScale(s); parts.push([o, o.geometry.boundingSphere.radius * Math.max(s.x, s.y, s.z)]); } });
+  const big = Math.max(0, ...parts.map((p) => p[1]));
+  for (const [o, r] of parts) if (r < big * 0.3) o.castShadow = false;
+}
+
 // Load (once) and clay a model's template.
 export function loadModel(id) {
   if (cache.has(id)) return cache.get(id);
@@ -31,6 +40,7 @@ export function loadModel(id) {
         root.updateWorldMatrix(true, true);
         if (isPuppet(m)) applyClay(root, { unit: UNIT, ...CLAY_OPTS });
         else applyClay(root, { still: true, boil: 0, unit: UNIT, ...CLAY_OPTS });
+        smallPartsNoShadow(root);
         return { root, clips: gltf.animations || [], standIn: false };
       } catch (e) { console.warn(`model ${id}: ${e.message}; using a stand-in`); }
     }

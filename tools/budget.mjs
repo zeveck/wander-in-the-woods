@@ -15,7 +15,8 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const url = opt('--url', 'http://127.0.0.1:8731/'), phone = args.includes('--phone'), WOODS = +opt('--woods', 50);
 const LIMIT = { main: 300000, shadow: phone ? 110000 : 160000, calls: 250 };
-const places = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/data/places.json'), 'utf8')).places;
+const only = opt('--only', null)?.split(',');
+const places = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/data/places.json'), 'utf8')).places.filter((p) => !only || only.includes(p));
 
 const { browser, page } = await launch({ phone });
 await openGame(page, url);
@@ -53,10 +54,10 @@ for (const id of places) {
 }
 await page.evaluate(() => { const { G } = window.__game.three(); G.save.friends[G.friend].variants = {}; G.cache.clear(); });
 // seeded woods screens
-let n = 0;
-for (let seed = 1; n < WOODS && seed < WOODS * 4; seed++) {
+let n = only ? WOODS : 0;
+for (let seed = 1; n < WOODS && seed < WOODS * 8; seed++) {
   await page.evaluate((s) => { window.__game.seed(s); return window.__game.goTo(['pooh-house', 'sandy-pit', 'six-pines', 'gorse-bush', 'pine-wood'][s % 5]); }, seed);
-  for (let k = 0; k < 6 && n < WOODS; k++) {
+  for (let k = 0; k < 8 && n < WOODS; k++) {
     const st = await page.evaluate(() => window.__game.state());
     const dirs = Object.entries(st.exits || {}).filter(([, e]) => e.kind === 'woods' || (st.woods && e.kind !== 'blocked')).map(([d]) => d);
     if (!dirs.length) break;
