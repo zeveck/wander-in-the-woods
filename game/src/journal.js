@@ -34,7 +34,7 @@ export function makeJournal({ W, G, fs, tales, mapSVG, stamps, UI }) {
   const j = document.getElementById('journal');
   let page = 'finds';
   const card = (img, sil, found, title, line, extra = '') =>
-    `<li class="${found ? 'found' : 'missing'}">${img ? `<img src="${found ? img : sil}" alt="">` : '<span class="noimg"></span>'}<div><b>${found ? esc(title) : '?'}</b>${found && line ? `<small>${esc(line)}</small>` : ''}${extra}</div></li>`;
+    `<li class="${found ? 'found' : 'missing'}">${img ? `<img src="${found ? img : sil}" alt="">` : '<span class="noimg"></span>'}${found || extra ? `<div>${found ? `<b>${esc(title)}</b>` : ''}${found && line ? `<small>${esc(line)}</small>` : ''}${extra}</div>` : ''}</li>`;
 
   function finds(f, fr) {
     const mine = W.data.finds.finds.filter((x) => x.friend === G.friend);

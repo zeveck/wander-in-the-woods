@@ -162,6 +162,9 @@ export function placeBubble() {
       [p[0] + 30, p[1] - h * 0.35, 'side', 30], [p[0] - 30 - w, p[1] - h * 0.35, 'side', 30],
       [p[0] - w / 2, p[1] - 70 - h, 'up', 40], [p[0] + 30, p[1] + 10, 'side', 60], [p[0] - 30 - w, p[1] + 10, 'side', 60]]
     : [[innerWidth / 2 - w / 2, innerHeight * 0.28 - h, 'up', 0]];
+  // under the speaker's feet too (a friend near the top of the screen, with no room above and friends beside)
+  const me = avoid.find((a) => a.self);
+  if (p && me) cands.push([p[0] - w / 2, me.y1 + 8, 'side', 50], [p[0] - w + 34, me.y1 + 8, 'side', 58], [p[0] - 34, me.y1 + 8, 'side', 58]);
   let best = null;
   for (const [x0, y0, kind, pref] of cands) {
     const x = Math.max(left, Math.min(right - w, x0)), y = Math.max(top, Math.min(bottom - h, y0));

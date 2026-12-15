@@ -28,7 +28,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #bag .item { width: 44px; height: 44px; border-radius: 10px; background: rgba(243, 232, 207, 0.9); border: 2px solid var(--edge); display: grid; place-items: center; font-size: 12px; text-align: center; line-height: 1; padding: 2px; overflow: hidden; }
 #bag .item img { width: 38px; height: 38px; object-fit: contain; display: block; }
 #bag .item span { max-width: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#placeName { position: absolute; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); font-size: calc(26px * var(--ts)); color: #fdf6e4; text-shadow: 0 1px 3px rgba(40, 28, 15, 0.8), 0 0 10px rgba(40, 28, 15, 0.5); white-space: nowrap; transition: opacity 0.8s; pointer-events: auto; }
+#placeName { position: absolute; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); font-size: min(calc(26px * var(--ts)), 3.5vw); color: #fdf6e4; text-shadow: 0 1px 3px rgba(40, 28, 15, 0.8), 0 0 10px rgba(40, 28, 15, 0.5); white-space: nowrap; transition: opacity 0.8s; pointer-events: auto; }
 #placeName.faded { opacity: 0; }
 
 /* ---------- touch buttons */
@@ -231,3 +231,5 @@ h1, h2, h3, #turn div, #card .title, #card .sub, .journal ul.cards b, .journal u
 .journal ul.friends li.missing { align-items: center; }
 .map .place text { paint-order: stroke; stroke: #efe3c6; stroke-width: 3px; stroke-linejoin: round; }
 .journal ul.tales { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+/* a phone on its side: Settings in three columns, so it all fits without scrolling */
+@media (max-height: 430px) { #settings .menu { grid-template-columns: repeat(3, 1fr); width: 100%; } #settings .app-sec:not([hidden]) { grid-template-columns: repeat(3, 1fr); } #settings .app-sec p { margin: 0; } }

@@ -340,8 +340,8 @@ function bubbleAvoid(sp) {
   const out = [];
   // the speaker's own box a little; every other friend a great deal (a bubble must never cover the friend you visit)
   const self = (pos) => !!sp && sp.pos === pos;
-  for (const w of [G.player, G.roo]) if (w && w.puppet.holder.parent) out.push({ ...screenBox(w.pos, w.puppet.holder.position.y, w.def.height, w.def.height < 0.3 ? 1 : 0.6), weight: self(w.pos) ? 3 : 40, friend: !self(w.pos) });
-  for (const n of G.npcs) out.push({ ...screenBox(n.pos, n.puppet.holder.position.y, n.height, 0.6), weight: self(n.pos) ? 3 : 40, friend: !self(n.pos) });
+  for (const w of [G.player, G.roo]) if (w && w.puppet.holder.parent) out.push({ ...screenBox(w.pos, w.puppet.holder.position.y, w.def.height, w.def.height < 0.3 ? 1 : 0.6), weight: self(w.pos) ? 3 : 40, friend: !self(w.pos), self: self(w.pos) });
+  for (const n of G.npcs) out.push({ ...screenBox(n.pos, n.puppet.holder.position.y, n.height, 0.6), weight: self(n.pos) ? 3 : 40, friend: !self(n.pos), self: self(n.pos) });
   for (const f of G.finds) if (f.obj.visible) out.push(screenBox(f.at, f.y || 0, 0.12, 1.2));
   if (sp && G.stage) {
     for (const o of G.stage.pieces) {
