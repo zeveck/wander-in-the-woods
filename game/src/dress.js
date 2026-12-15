@@ -27,7 +27,7 @@ export function clearance(L, field, { middle = true } = {}) {
   const pieces = (L.pieces || []).map((p) => ({ at: p.at, r: Math.max(p.collider?.r ?? 0, p.kind === 'house' ? 0.25 : p.kind === 'tree' ? 0.09 : 0.05) }));
   return (x, z, r = 0.03) => {
     const inside = Math.abs(x) < HW && Math.abs(z) < HD;
-    if (middle && inside && (x / 1.12) ** 2 + ((z - 0.02) / 0.62) ** 2 < 1) return false;   // the walking middle
+    if (middle && inside && (x / 0.9) ** 2 + ((z + 0.08) / 0.5) ** 2 < 1) return false;   // the walking middle
     if (z < -1.32 || z > HD + 0.7 || Math.abs(x) > 1.85 + (0.25 - z) * 0.45) return false;   // in the frame, on the lip
     for (const [a, b] of corridors) if (distToSegs(x, z, [a, b], false) < 0.36 + r) return false;
     for (const p of L.paths || []) if (distToSegs(x, z, p, false) < 0.17 + r) return false;
@@ -86,7 +86,7 @@ export function coverPlan(L, mood, models, field, { budget = 95000, max = 200, k
     if (r < 0.92 && flowers.length) return rng.pick(flowers);
     return models.stone ? 'stone' : kind;
   };
-  const drift = (x, z, n, R) => {
+  const drift = (x, z, n, R, low = 0) => {
     const cheap = pool.filter((k) => (models[k]?.triangles || 600) <= 700);
     const kind = rng.pick(cheap.length ? cheap : pool), second = accents.length && rng.chance(0.55) ? rng.pick(accents) : rng.pick(pool);
     for (let k = 0; k < n; k++) {
@@ -94,10 +94,10 @@ export function coverPlan(L, mood, models, field, { budget = 95000, max = 200, k
       const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r * 0.8;
       const model = mix(kind, second);
       if (!visible(px, pz) || !ok(px, pz, 0.01) || !tallOK(px, pz, model)) continue;
-      if (model === 'stone') { if (!add(model, px, pz, rng.range(2.2, 3.8))) return false; continue; }
+      if (model === 'stone') { if (!add(model, px, pz, low ? rng.range(1.1, 1.9) : rng.range(2.2, 3.8))) return false; continue; }
       const h = models[model]?.height ?? 0.1;
       // low and small, so the front of the frame stays light: about a third of a friend's height at most
-      const want = pz > HD + 0.3 ? 0.13 : pz > HD + 0.1 ? 0.11 : pz > HD - 0.3 ? 0.09 : 0.12;
+      const want = low || (pz > HD + 0.3 ? 0.13 : pz > HD + 0.1 ? 0.11 : pz > HD - 0.3 ? 0.09 : 0.12);
       // flowers and heather stay near their own size (scaled up they read as big pink blobs); ferns smaller still
       const base = Math.min(['heather', 'daisies', 'bluebells', 'toadstool'].includes(model) ? 1.3 : 1.5, want / h) * (spiky.has(model) ? 0.75 : 1);
       if (!add(model, px, pz, base * rng.range(0.65, 1.15))) return false;
@@ -110,6 +110,11 @@ export function coverPlan(L, mood, models, field, { budget = 95000, max = 200, k
   for (let x = -1.45; x <= 1.45; x += 0.5) frame.push([x + rng.range(-0.1, 0.1), HD - rng.range(0.0, 0.12), 2]);
   for (const side of [-1, 1]) for (let z = -0.7; z <= 0.95; z += 0.4) frame.push([side * rng.range(HW - 0.08, HW + 0.18), z + rng.range(-0.08, 0.08), 3]);
   for (const [x, z, n] of frame) if (ok(x, z, 0.02) && visible(x, z)) drift(x, z, n + rng.int(3), 0.13);
+  // the front third of the stage: low drifts of moss, ferns, flowers and pebbles either side of the way through
+  for (let x = -1.4; x <= 1.4; x += 0.3) for (const z0 of [0.42, 0.72]) {
+    const x1 = x + rng.range(-0.1, 0.1), z1 = z0 + rng.range(-0.1, 0.1);
+    if (ok(x1, z1, 0.02) && visible(x1, z1)) drift(x1, z1, 3 + rng.int(3), 0.12, 0.085);
+  }
   // then drifts wherever the edges and corners want them
   for (let i = 0, tries = 0; i < 18 && tries < 300; tries++) {
     const x = rng.range(-2.3, 2.3), z = rng.range(-1.28, HD + 0.65);

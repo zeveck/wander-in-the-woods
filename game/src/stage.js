@@ -93,7 +93,8 @@ function groundMesh(L, field, wd, mood) {
     const [a, b] = p, dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz) || 1;
     return [[a[0] + (dx / l) * 1.4, a[1] + (dz / l) * 1.4], ...p];
   });
-  const pits = (L.walls || []).filter((w) => w.kind === 'pit');
+  const pits = (L.walls || []).filter((w) => w.kind === 'pit' && !w.sandy);
+  const sandPale = C('#e8d4a4'), sandDeep = C('#c9a46e');
   const c = new THREE.Color(), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
@@ -127,6 +128,15 @@ function groundMesh(L, field, wd, mood) {
       if (d < 0.17) { c.lerp(mud, smooth(0.17, 0.03, d) * 0.7); c.lerp(bed, smooth(0.02, -0.1, d) * 0.85); }
     }
     for (const w of pits) { const d = sdPoly(x, z, w.poly); if (d < 0.05) c.lerp(pit, smooth(0.05, -0.08, d) * 0.85); }
+    // a sandy pit: pale dry sand on the rim, warmer damp sand down in the hollow, scuffed
+    if (field.sandPits.length) {
+      const py = field.pit(x, z);
+      if (py > 0.004) c.lerp(sandPale, smooth(0.004, 0.02, py) * 0.6);
+      if (py < -0.004) { tmp.copy(sandDeep).offsetHSL(0, 0, (n2 - 0.5) * 0.06); c.lerp(tmp, smooth(-0.004, -0.05, py) * 0.85); }
+    }
+    // moss lumps: deep moss, fresher on their tops
+    const lu = field.lump(x, z);
+    if (lu > 0.002) { c.lerp(mossDeep, smooth(0.002, 0.014, lu) * 0.75); c.lerp(mossFresh, smooth(0.016, 0.034, lu) * 0.5); }
     // a bank on the stage is mossy all over
     if (y > 0.02 && Math.abs(x) < HW && Math.abs(z) < HD) { c.lerp(mossDeep, smooth(0.02, 0.08, y) * 0.55); c.lerp(mossFresh, smooth(0.06, 0.16, y) * 0.35 * smooth(0.45, 0.6, m2)); }
     // the far bank a little darker; hollows darker, mounds lighter
@@ -224,6 +234,8 @@ export async function buildStage(L, opts) {
   const out = { root, layout: L, markers: {}, glints: {}, water: [], pieces: [], signposts: [], spots: {} };
   const field = groundField(L);
   out.field = field;
+  // friends walk down into a sandy pit's hollow and up onto moss lumps
+  if (L.grid && !L.grid.walkWrapped) { const deck = L.grid.deckAt.bind(L.grid); L.grid.deckAt = (x, z) => { const d = deck(x, z); return d > 0.001 ? d : d + field.walkY(x, z); }; L.grid.walkWrapped = true; }
   root.add(groundMesh(L, field, wd, mood));
 
   // overlapping waters (a stream round an island) sit a hair apart so they never flicker through each other
@@ -254,6 +266,18 @@ export async function buildStage(L, opts) {
     o.userData.piece = pc;
     out.pieces.push(o);
     root.add(o);
+    // fitted parts: a model put at one of this piece's nodes (Owl's door at the foot of his chestnut), turned with it
+    for (const f of pc.fit || []) {
+      o.updateMatrixWorld(true);
+      const node = o.getObjectByName(f.node); if (!node) continue;
+      const p = node.getWorldPosition(new THREE.Vector3());
+      const d = await instance(f.model, { scale: f.scale ?? 1 });
+      d.position.copy(p); d.quaternion.copy(o.quaternion);
+      d.traverse((m) => { if (m.isMesh) m.castShadow = casts; });
+      d.userData.piece = { ...pc, model: f.model, at: [p.x, p.z], fit: null, role: f.role || null, fitted: true };
+      out.pieces.push(d); root.add(d);
+      out.extraTris = (out.extraTris || 0) + (models[f.model]?.triangles || 0);
+    }
   });
   // ground cover massed at the edges and corners, on the lip and at the sides; reeds at the water
   // the ground cover gets what the screen's triangle budget leaves after the pieces and four puppets

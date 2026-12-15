@@ -39,7 +39,7 @@ export function pieceFrom(models, p0, extra = {}) {
   const p = ALIASES[p0.model] && models[resolveModel(p0.model, p0.at)] ? { ...p0, model: resolveModel(p0.model, p0.at) } : p0;
   const m = models[p.model] || {};
   const scale = p.scale ?? 1;
-  return { model: p.model, at: p.at, rot: p.rot ?? 0, scale, sign: p.sign ?? null, role: p.role ?? null, tilt: p.tilt ?? 0,
+  return { model: p.model, at: p.at, rot: p.rot ?? 0, scale, sign: p.sign ?? null, role: p.role ?? null, tilt: p.tilt ?? 0, fit: p.fit ?? null,
     height: (m.height ?? 0.2) * (m.show ?? 1) * scale, collider: p.collider === false || !m.collider ? null : { r: m.collider.r * (m.show ?? 1) * scale }, kind: m.kind || 'set', ...extra };
 }
 

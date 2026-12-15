@@ -57,7 +57,20 @@ export const EXTENT = { x0: -2.75, x1: 2.75, z0: -1.7, z1: 2.05 };
 export function groundField(L) {
   const seed = hash('field:' + L.id) % 100000;
   const waters = (L.water || []).map((w) => ({ poly: runOn(w.poly), hole: w.hole || null, flow: w.flow || [0.04, 0] }));
-  const pits = (L.walls || []).filter((w) => w.kind === 'pit').map((w) => w.poly);
+  const pits = (L.walls || []).filter((w) => w.kind === 'pit' && !w.sandy).map((w) => w.poly);
+  // a sandy pit: a sculpted hollow, deepest in the middle, with a soft lumpy rim round it (friends walk down into it)
+  const sandPits = (L.walls || []).filter((w) => w.kind === 'pit' && w.sandy).map((w) => ({ poly: w.poly, depth: w.depth ?? 0.08 }));
+  function pit(x, z) {
+    let y = 0;
+    for (const p of sandPits) {
+      const d = sdPoly(x, z, p.poly) + (noise2(x * 4, z * 4, seed + 71) - 0.5) * 0.08;
+      if (d > 0.22) continue;
+      const bowl = -p.depth * smooth(0.04, -0.4, d);
+      const rim = 0.028 * Math.exp(-(((d - 0.07) / 0.06) ** 2)) * (0.6 + 0.8 * fbm(x * 9, z * 9, seed + 73));
+      y += bowl + rim;
+    }
+    return y;
+  }
   // banks are part of the ground: soft, lumpy mossy mounds rising out of it (never a slab)
   const banks = (L.walls || []).filter((w) => w.kind === 'bank' && !w.invisible).map((w) => {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -80,6 +93,21 @@ export function groundField(L) {
   }
   let wideBack = false;
   { let n = 0; for (let x = -1.5; x <= 1.5; x += 0.1) if (waters.some((w) => sdPoly(x, -HD - 0.1, w.poly) < 0)) n++; wideBack = n > 0.6 * 31; }
+  // moss lumps: soft low mounds in the front corners and along the sides of the stage, never on a path, an exit
+  // or a stand (friends step up onto them: see walkY)
+  const paths = L.paths || [], stops = [...Object.values(L.stands || {}), ...(L.spots || []).map((s) => s.at), ...(L.start ? [L.start] : [])];
+  function lump(x, z) {
+    if (Math.abs(x) > HW || Math.abs(z) > HD) return 0;
+    const front = smooth(0.05, 0.45, z) * 0.85 + smooth(0.75, 1.3, Math.abs(x)) * 0.6;
+    if (front < 0.05) return 0;
+    const n = fbm(x * 3.1 + 2, z * 3.1, seed + 81);
+    let k = smooth(0.47, 0.62, n) * Math.min(1, front);
+    if (k < 0.01) return 0;
+    for (const p of paths) k *= smooth(0.16, 0.3, distToSegs(x, z, p, false));
+    for (const s of stops) k *= smooth(0.12, 0.24, Math.hypot(x - s[0], z - s[1]));
+    for (const d of [[0, HD], [0, -HD], [HW, 0], [-HW, 0]]) k *= smooth(0.38, 0.55, Math.hypot(x - d[0], z - d[1]));
+    return 0.038 * k * (0.75 + 0.5 * fbm(x * 12, z * 12, seed + 83));
+  }
   function h(x, z) {
     const ax = Math.abs(x), inside = ax <= HW && Math.abs(z) <= HD;
     // the stage top: barely lumpy where friends walk
@@ -97,6 +125,8 @@ export function groundField(L) {
       const d = sdPoly(x, z, b.poly);
       if (d < 0.1) { const k = smooth(0.1, -b.r, d); y = Math.max(y, b.h * k * k * (3 - 2 * k) * (0.86 + 0.28 * fbm(x * 7, z * 7, seed + 41))); }
     }
+    if (sandPits.length) y += pit(x, z);
+    y += lump(x, z);
     // pits: a soft hollow
     for (const p of pits) { const d = sdPoly(x, z, p); if (d < 0.06) y = Math.min(y, -0.05 * smooth(0.06, -0.1, d)); }
     // water: a soft rounded channel with a little raised bank
@@ -110,5 +140,7 @@ export function groundField(L) {
     }
     return y;
   }
-  return { h, sdWater, waters, seed, view };
+  // the height a friend stands at, beyond the grid's own (decks): down in a sandy pit, up on a moss lump
+  const walkY = (x, z) => (sandPits.length ? pit(x, z) : 0) + lump(x, z);
+  return { h, sdWater, waters, seed, view, pit, sandPits, lump, walkY };
 }
