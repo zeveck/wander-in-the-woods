@@ -112,6 +112,8 @@ body.big { --ts: 1.2; }
 .hudbtn.wobble { animation: wobble 0.5s steps(6); }
 #holdHint { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(64px + env(safe-area-inset-bottom)); padding: 6px 12px; background: var(--paper); border: 2px solid var(--edge); border-radius: 18px; font-size: calc(17px * var(--ts)); box-shadow: 0 3px 10px rgba(30, 20, 10, 0.3); transition: opacity 0.8s; display: flex; align-items: center; gap: 8px; }
 #holdHint.gone { opacity: 0; }
+#skipHint { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); padding: 3px 12px 4px; font-size: calc(16px * var(--ts)); color: #fdf6e4; text-shadow: 0 1px 3px rgba(30, 20, 10, 0.9); white-space: nowrap; pointer-events: none; opacity: 0.85; }
+body.staging #prompts, body.staging #holdHint { visibility: hidden; }
 #holdHint .hold-ring { display: inline-grid; place-items: center; border-radius: 50%; padding: 2px; background: conic-gradient(#b8862f 0 75%, transparent 75%); animation: holdspin 1s steps(8) infinite; }
 @keyframes holdspin { from { background: conic-gradient(#b8862f 0 0%, transparent 0%); } to { background: conic-gradient(#b8862f 0 100%, transparent 100%); } }
 #holdHint svg { width: 24px; height: 24px; display: block; }

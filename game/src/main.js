@@ -10,7 +10,7 @@ import { placeLayout, exitPoint, HW, HD } from './layout.js';
 import { woodsLayout } from './woods.js';
 import { newVisit, takeExit } from './wander.js';
 import { walkMask, crossingCode, CELL } from './grid.js';
-import { initModels, instance, preload, modelInfo } from './models.js';
+import { initModels, instance, instanceNow, isLoaded, preload, modelInfo } from './models.js';
 import { buildStage, makeGlint } from './stage.js';
 import { makeCamera } from './camera.js';
 import { makeInput } from './input.js';
@@ -84,7 +84,8 @@ const known = (id) => G.friend && fs().visited.includes(id);
 // the tales (play-tales.js hosts tales.js and the staged moments)
 const host = makeTaleHost({
   W, G, FR, fs, saved, variantOf, homeOf, scene, cam, UI, audio, instance, modelInfo, flyToJournal, nearestOpen, toScreen,
-  makePuppet: (id) => makePuppet(id), say: (l) => say(l), me: () => me(),
+  makePuppet: (id) => makePuppet(id), makePuppetNow: (id) => makePuppetNow(id), instanceNow, preload: (ids) => preload(ids.map((id) => FR[id]?.model || W.npcs[id]?.model || id)), isLoaded,
+  say: (l) => say(l), me: () => me(),
   enter: (loc, arrive, o) => enter(loc, arrive, o), startTransition: (...a) => startTransition(...a),
 });
 const tales = host.tales;
@@ -152,8 +153,12 @@ function nearestOpen(mask, p) {
 }
 
 async function makePuppet(id) {
+  return puppetFrom(id, await instance(FR[id]?.model || W.npcs[id]?.model || id));
+}
+// The same at once, if the model has loaded (else null).
+function makePuppetNow(id) { const h = instanceNow(FR[id]?.model || W.npcs[id]?.model || id); return h ? puppetFrom(id, h) : null; }
+function puppetFrom(id, h) {
   const info = modelInfo(FR[id]?.model || W.npcs[id]?.model || id) || {};
-  const h = await instance(FR[id]?.model || W.npcs[id]?.model || id);
   const p = new Puppet(h, info, { maxRate: W.data.friends.maxClipRate, airLift: W.data.friends.airborneLift?.y });
   for (const n of FR[id]?.hide || []) p.setNodeVisible(n, false);
   return p;
@@ -328,7 +333,7 @@ async function startFriend(id, { carryOn = false } = {}) {
   let loc = { type: 'path', place: home };
   if (carryOn && f.stopped?.place && W.place[f.stopped.place]) loc = { type: 'path', place: f.stopped.place };
   const morning = !carryOn || loc.place === home;
-  G.leadIn = null; G.talkedToday = {}; host.queue.length = 0;
+  G.leadIn = null; G.talkedToday = {}; G.leftHome = false; host.queue.length = 0;
   f.started = true; saved();
   G.screen = 'play';
   UI.closeAll();
@@ -348,7 +353,7 @@ function morning() {
   G.visit = newVisit({ seed: (Date.now() ^ 0x5bd1e995) >>> 0, friend: G.friend });
   G.screens = 0; G.lightName = null;
   fs().day = (fs().day || 1) + 1; saved();
-  G.leadIn = null; G.talkedToday = {};
+  G.leadIn = null; G.talkedToday = {}; G.leftHome = false;
   G.cache.clear();
   host.queue.push({ card: 'And so to bed.', sub: host.homeLine('bed') || '' });
   tales.onMorning();
@@ -385,7 +390,11 @@ function onExit(dir) {
   const res = takeExit(W, G.visit, G.loc, dir, { variantOf, home: homeOf(), canTake: (e) => W.canTake(G.friend, e, { flying: G.player.flying }) });
   if (!res) return;
   const name = res.loc.type === 'path' ? W.place[res.loc.place].name : G.visit.woods[res.loc.id].basics.name;
+  // stepping out of your own home for the first time today
+  const leaving = before?.type === 'path' && before.place === homeOf() && !G.leftHome;
+  if (leaving) G.leftHome = true;
   startTransition(res.loc, res.arrive, name, () => {
+    if (leaving) { const l = host.homeLine('leave'); if (l) think(l); }
     if (res.event === 'home') { audio.sfx('home-chime'); juice.sparkle(me().pos, 0.15, true); think(FR[G.friend].homeThought); }
     else if (res.event === 'out') think(`Oh! ${W.place[res.loc.place].name}.`);
     const said = tales.onEnter(res.loc);
@@ -1006,7 +1015,7 @@ window.__game = {
     friend: G.friend, control: G.ctrl, rooAway: !!G.rooAway, position: me() ? me().pos.map((v) => +v.toFixed(3)) : null, flying: !!G.player?.flying,
     N: G.visit?.N ?? 0, departure: G.visit?.departure ?? null, southStreak: G.visit?.streak ?? 0, bag: G.friend ? [...fs().bag] : [],
     tales: G.friend ? JSON.parse(JSON.stringify(fs().tales)) : {}, currentTale: G.friend ? tales.current() : null, leadIn: tales.state.visitor,
-    stage: host.staging.name, taleBusy: host.busy, perched: !!host.perched, card: !UI.el.card.hidden ? UI.el.card.querySelector('.title').textContent : null,
+    stage: host.staging.name, stageT: +host.staging.t.toFixed(2), taleBusy: host.busy, perched: !!host.perched, card: !UI.el.card.hidden ? UI.el.card.querySelector('.title').textContent : null,
     finds: G.friend ? [...fs().finds] : [], findsHere: G.finds.map((f) => ({ id: f.id, at: f.at, visible: f.obj.visible, needs: f.needs })),
     npcsHere: G.npcs.map((n) => n.id), bubble: UI.bubbleOpen() ? document.querySelector('#bubble .text').textContent : null,
     exits: G.layout ? Object.fromEntries(DIRS.map((d) => [d, { kind: G.layout.edges[d].kind, label: exitLabel(d) }])) : null,
@@ -1037,6 +1046,8 @@ window.__game = {
   tale: (id) => { id = String(id ?? tales.current()); return { id, title: W.data.tales.tales[id]?.title, save: fs().tales[id], step: tales.stepOf(id) }; },
   placement: () => tales.placement(),
   skipStage: () => { host.skip(); return window.__game.step(0.1); },
+  // play a staged moment by name (a def replaces the data's, for trying a change)
+  playStage: (name, def = null) => { if (def) W.data.tales.stages[name] = def; host.queue.push({ stage: name }); return window.__game.step(1 / 30); },
   // step until the tale's beats (lines, staged moments, cards, moves) are all over, pressing Do for each line
   beats: async (max = 60, pauseAt = 0) => { G.frozen = true; for (let i = 0; i < max * 60; i++) { if (pauseAt && host.staging.active && host.staging.t >= Math.min(pauseAt, host.staging.dur * 0.6) && G.pausedStage !== host.staging.name + host.staging.dur) { G.pausedStage = host.staging.name + host.staging.dur; render(); return { ...window.__game.state(), paused: host.staging.name }; } if (UI.bubbleOpen() && i % 20 === 0) input.press('do'); update(1 / 60); if (G.trans?.phase === 'wait') await new Promise((r) => setTimeout(r, 20)); if (!host.busy && !UI.bubbleOpen() && !G.trans && !G.lines.length) break; } if (!G.quiet) render(); return window.__game.state(); },
   doAt: (stand) => { const s = G.layout.stands[stand]; if (!s) return null; window.__game.walkTo(s[0], s[1] + 0.12); return window.__game.do(); },

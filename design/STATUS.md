@@ -53,7 +53,7 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - [x] 3 Design review: two rounds (round 1: 30 findings, 4 must-fix; round 2: 29 findings, 3 must-fix), all fixed; converged. Re-read against the request: everything is in. Camera settled on a test page (game/spike).
 - [x] 3b Share design: page with 3 mock pictures, map and cast; card on the plans page (Planned)
 - [x] 4 Art and audio: 113 clay models (8 friends, Christopher Robin, Heffalump, Woozle, 9 creatures, 18 trees/tree-houses, 34 places/props/undergrowth, 41 finds and props), 10 backdrops + journal paper, 11 music, 10 ambience, 11 pips/chime, 76 effects. $21.58 of $50. Walk speeds re-set from measured clip speeds. Art sheet: https://synapticnoise.com/plans/wander-in-the-woods/art/. Pooh's larder: in code.
-- [ ] 5 Build
+- [ ] 5 Build: milestones 1 (core), 2 (look, audio, map, juice, gamepad, settings, offline, budgets: 24 MB, all screens in budget), 3 (all tales, 429 talk lines, 92 finds; tale-check 562 runs pass; every friend played to the finale in the browser) done and committed. Milestone 5 fixes + full play-test: in progress (flood staging, find sizes, brighter light, lighter ground cover, home arrival lines, bench).
 - [ ] 6 Play-test
 - [ ] 7 Final review
 - [ ] 8 Polish (+ walkthrough, trailer)

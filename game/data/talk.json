@@ -3024,12 +3024,14 @@
   "piglets-house": {
    "default": "Piglet's house, in the beech tree. TRESPASSERS W.",
    "pooh": "Piglet's house. I'll just see if he's in. He usually is, when it's me.",
-   "tigger": "Piglet's house! It's very small! Tiggers would bounce the roof off. Tiggers won't."
+   "tigger": "Piglet's house! It's very small! Tiggers would bounce the roof off. Tiggers won't.",
+   "piglet": "My house. TRESPASSERS W, after my grandfather. It's nice to be back where things are the right size."
   },
   "pooh-house": {
    "default": "Pooh's house. MR SANDERS, it says, over the door.",
    "piglet": "Pooh's house. It always smells a little of honey. And of Pooh.",
-   "tigger": "Pooh's house! Is there honey? Tiggers don't like honey. Tiggers like Pooh, though!"
+   "tigger": "Pooh's house! Is there honey? Tiggers don't like honey. Tiggers like Pooh, though!",
+   "pooh": "Home again. And the larder, which is the best part of a home, generally speaking."
   },
   "sandy-pit": {
    "default": "The Sandy Pit. A good place for jumping, if you're a jumping sort of animal.",
@@ -3039,7 +3041,9 @@
   "kangas-house": {
    "default": "Kanga's house. Washing on the line, and a tin bath by the door.",
    "piglet": "Kanga's house. There's the bath. I'll just walk past it, quite quickly.",
-   "eeyore": "Kanga's house. Very clean. I'd better stand outside."
+   "eeyore": "Kanga's house. Very clean. I'd better stand outside.",
+   "kanga": "Home, Roo dear. A bath later, I think, and a spoonful of something strengthening.",
+   "tigger": "Home! Kanga's! Where the Extract of Malt lives! Tiggers always know the way to here."
   },
   "stream-bend": {
    "default": "The Stream Bend. A deep, slow pool, and a little island beyond.",

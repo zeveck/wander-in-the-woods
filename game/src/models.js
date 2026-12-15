@@ -50,14 +50,21 @@ export function loadModel(id) {
     return { root, clips: [], standIn: true };
   })();
   cache.set(id, p);
+  p.then((t) => ready.set(id, t));
   return p;
 }
+const ready = new Map();   // id -> template, once loaded (for placing a copy at once)
+export const isLoaded = (id) => ready.has(id);
 
 export function preload(ids) { return Promise.all([...new Set(ids)].map((id) => loadModel(id))); }
 
 // A placed copy: { object, clips, standIn }. scale multiplies the model's own size (and its `show` scale).
-export async function instance(id, { scale = 1 } = {}) {
-  const t = await loadModel(id);
+export async function instance(id, opts = {}) {
+  return copyOf(id, await loadModel(id), opts);
+}
+// The same, at once, if the model has already loaded (else null).
+export function instanceNow(id, opts = {}) { const t = ready.get(id); return t ? copyOf(id, t, opts) : null; }
+function copyOf(id, t, { scale = 1 } = {}) {
   const m = MODELS[id] || {};
   const object = isPuppet(m) && !t.standIn ? SkeletonUtils.clone(t.root) : t.root.clone(true);
   const holder = new THREE.Group();

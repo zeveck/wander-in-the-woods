@@ -57,8 +57,10 @@ for (const g of glbs) {
   if (Object.keys(gait).length) m.gaitSpeed = gait;
   if (mt.lift) m.lift = mt.lift;
   if (st.clips.length) m.still = false;
-  // Finds are shown at least 0.15 m tall (the design's "Seeing small things").
-  if (m.kind === 'find' && m.height < 0.15) m.show = +(0.15 / m.height).toFixed(3); else delete m.show;
+  // Finds are shown about 0.15 m across their longest side (the design's "Seeing small things"): a flat or long
+  // find (a stick, a feather, a button) is sized by its length, never by its thin height.
+  const longest = mt.size ? Math.max(mt.size.width, mt.size.height, mt.size.depth) : m.height;
+  if (m.kind === 'find' && longest < 0.15) m.show = +(0.15 / longest).toFixed(3); else delete m.show;
   if (mt.notes) m.notes = mt.notes;
 }
 for (const [id, m] of Object.entries(M)) if (m.status === 'ready' && !glbs.includes(m.file)) { m.status = 'standin'; console.log(`missing again: ${id}`); }

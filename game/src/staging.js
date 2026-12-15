@@ -78,11 +78,16 @@ export function makeStaging(ctx) {
     if (model === '@prints') obj = prints(op.count || 6, op.ring);
     else if (info.kind === 'puppet' || info.kind === 'creature') { puppet = await ctx.makePuppet(model); obj = puppet.holder; }
     else obj = await ctx.instance(model, { scale: op.scale || 1 });
+    return newActor(S, op, obj, puppet);
+  }
+  function newActor(S, op, obj, puppet) {
+    const id = op.who;
     if (op.scale && puppet) obj.scale.multiplyScalar(op.scale);
     const a = { pos: [...where(op.at, [0, 0], S)], y: op.y || 0, rot: op.rot ? [...op.rot] : [0, op.face ?? 0, 0], obj, puppet, own: true, id, stay: !!op.stay };
     if (puppet) { puppet.facing = puppet.faceTarget = op.face ?? 0; puppet.play(op.clip || 'idle'); }
     ctx.scene.add(obj);
     S.actors[id] = a;
+    place(a);   // at its mark from the first frame, moving or not
     return a;
   }
   // a few footprints round the spinney
@@ -92,15 +97,35 @@ export function makeStaging(ctx) {
     else if (!a.puppet) { a.obj.position.set(a.pos[0], a.y, a.pos[1]); a.obj.rotation.set(a.rot[0], a.rot[1], a.rot[2]); }
     else if (a.walker && (a.tilt || a.roll)) { a.obj.rotation.x = a.tilt || 0; a.obj.rotation.z = a.roll || 0; }
   }
-  // Start an op (once, at its time).
-  async function begin(S, op) {
+  // An actor that needs nothing loaded: one already on the stage, you, or a friend already on the screen.
+  function readyActor(S, op) {
+    if (S.actors[op.who]) return S.actors[op.who];
+    if (S.making[op.who]) return null;
+    if (op.who === '@you') { const w = ctx.you(); return (S.actors[op.who] = { pos: w.pos, walker: w, puppet: w.puppet, obj: w.puppet.holder, y: w.y || 0, real: true }); }
+    const found = !op.model && ctx.find(op.who);
+    if (found) return (S.actors[op.who] = { pos: found.pos, walker: found, puppet: found.puppet, obj: found.puppet.holder, y: found.y || 0, real: true });
+    // a model that has loaded already: made at once
+    const model = op.model || op.who;
+    if (model === '@prints') return newActor(S, op, prints(op.count || 6, op.ring), null);
+    const info = ctx.modelInfo(model) || {};
+    if (info.kind === 'puppet' || info.kind === 'creature') { const p = ctx.makePuppetNow?.(model); return p ? newActor(S, op, p.holder, p) : null; }
+    const o = ctx.instanceNow?.(model, { scale: op.scale || 1 });
+    return o ? newActor(S, op, o, null) : null;
+  }
+  // Start an op (once, at its time): at once if its actor is ready, else when its model has loaded.
+  function begin(S, op) {
     if (op.cue) ctx.cue(op.cue);
     if (op.card != null) ctx.card(op.card, op.sub || '');
     if (op.uncard) ctx.uncard();
     if (op.shot !== undefined) ctx.cam.taleShot(op.shot !== null, op.shot ?? 0);
     if (op.emit) ctx.emit?.(op.emit);
     if (!op.who) return;
-    const a = await actor(S, op);
+    const ready = readyActor(S, op);
+    if (ready) { apply(S, op, ready); return; }
+    S.pending++;
+    actor(S, op).then((a) => apply(S, op, a)).catch((e) => console.warn(e)).finally(() => { S.pending--; });
+  }
+  function apply(S, op, a) {
     if (op.hide) a.obj.visible = false;
     if (op.show) a.obj.visible = true;
     if (op.node) a.puppet?.setNodeVisible(op.node, op.visible !== false);
@@ -157,7 +182,7 @@ export function makeStaging(ctx) {
       S.t += dt;
       if (doHeld()) held += dt; else held = 0;
       const skip = held >= 1 || S.skip;
-      for (const op of S.ops) if (!op.started && (S.t >= (op.t || 0) || skip)) { op.started = true; S.pending++; begin(S, op).catch((e) => console.warn(e)).finally(() => { S.pending--; }); }
+      for (const op of S.ops) if (!op.started && (S.t >= (op.t || 0) || skip)) { op.started = true; begin(S, op); }
       for (const mv of S.moves) {
         if (mv.done) continue;
         mv.t += dt;

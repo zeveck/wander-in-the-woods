@@ -142,7 +142,7 @@
       "model": "balloon-burst",
       "place": "gloomy-place",
       "at": [0.12, 0.12],
-      "scale": 0.5,
+      "scale": 0.7,
       "when": {"done": "5"}
     },
     {"model": "honey-pot", "place": "gloomy-place", "at": [0, 0.14], "when": {"done": "5"}},
@@ -161,7 +161,7 @@
       "at": [0.25, -0.22],
       "y": 0.01,
       "rot": 0,
-      "scale": 0.35,
+      "scale": 2.2,
       "when": {"step": "6:build", "count": {"sticks": 1}}
     },
     {
@@ -170,7 +170,7 @@
       "at": [0.42, -0.24],
       "y": 0.025,
       "rot": 47,
-      "scale": 0.35,
+      "scale": 2.2,
       "when": {"step": "6:build", "count": {"sticks": 2}}
     },
     {
@@ -179,7 +179,7 @@
       "at": [0.33, -0.3],
       "y": 0.04,
       "rot": 94,
-      "scale": 0.35,
+      "scale": 2.2,
       "when": {"step": "6:build", "count": {"sticks": 3}}
     },
     {
@@ -188,7 +188,7 @@
       "at": [0.2, -0.3],
       "y": 0.055,
       "rot": 141,
-      "scale": 0.35,
+      "scale": 2.2,
       "when": {"step": "6:build", "count": {"sticks": 4}}
     },
     {
@@ -197,7 +197,7 @@
       "at": [0.47, -0.32],
       "y": 0.06999999999999999,
       "rot": 188,
-      "scale": 0.35,
+      "scale": 2.2,
       "when": {"step": "6:build", "count": {"sticks": 5}}
     },
     {
@@ -206,7 +206,7 @@
       "at": [0.34, -0.38],
       "y": 0.08499999999999999,
       "rot": 235,
-      "scale": 0.35,
+      "scale": 2.2,
       "when": {"step": "6:build", "count": {"sticks": 6}}
     }
   ],
@@ -2355,7 +2355,7 @@
           "t": 0.2,
           "who": "stick-a",
           "model": "stick",
-          "scale": 0.16,
+          "scale": 1,
           "at": [-0.05, -0.24],
           "y": 0.14,
           "y2": 0.015,
@@ -2365,7 +2365,7 @@
           "t": 0.3,
           "who": "stick-b",
           "model": "stick",
-          "scale": 0.16,
+          "scale": 1,
           "at": [0.07, -0.24],
           "y": 0.14,
           "y2": 0.015,
@@ -2387,7 +2387,7 @@
           "if": "won",
           "who": "stick-a",
           "model": "stick",
-          "scale": 0.16,
+          "scale": 1,
           "at": [-0.05, 0.26],
           "y": 0.015,
           "to": [-0.05, 0.85],
@@ -2398,7 +2398,7 @@
           "if": "won",
           "who": "stick-b",
           "model": "stick",
-          "scale": 0.16,
+          "scale": 1,
           "at": [0.07, 0.26],
           "y": 0.015,
           "to": [0.07, 0.8],
@@ -2409,7 +2409,7 @@
           "if": "!won",
           "who": "stick-b",
           "model": "stick",
-          "scale": 0.16,
+          "scale": 1,
           "at": [0.07, 0.26],
           "y": 0.015,
           "to": [0.07, 0.85],
@@ -2420,7 +2420,7 @@
           "if": "!won",
           "who": "stick-a",
           "model": "stick",
-          "scale": 0.16,
+          "scale": 1,
           "at": [-0.05, 0.26],
           "y": 0.015,
           "to": [-0.05, 0.8],
@@ -2661,7 +2661,7 @@
           "t": 2.2,
           "who": "bal",
           "model": "balloon-burst",
-          "scale": 0.5,
+          "scale": 0.7,
           "at": "by:eeyore,0.16,0.1",
           "y": 0.22,
           "y2": 0.06,
@@ -2700,7 +2700,7 @@
           "t": 0.2,
           "who": "bal",
           "model": "balloon-burst",
-          "scale": 0.5,
+          "scale": 0.7,
           "at": "by:@you,0.16,0.1",
           "y": 0.22,
           "y2": 0.06,
@@ -2740,28 +2740,64 @@
       "shot": 0.3,
       "ops": [
         {"t": 0, "who": "@you", "to": "stand:launch", "dur": 0.8},
-        {"t": 0, "who": "robin", "to": "by:@you, 0.18, -0.05", "dur": 1, "clip": "walk"},
+        {"t": 0, "who": "robin", "to": "by:@you, 0.2, -0.04", "dur": 1, "clip": "walk"},
         {
           "t": 1,
           "who": "boat",
           "model": "umbrella",
-          "at": "by:@you,0.08,-0.1",
-          "y": 0.25,
+          "scale": 2,
+          "at": [0.36, -1],
+          "y": 0.5,
           "rot": [3.14, 0, 0]
         },
-        {"t": 1.2, "cue": "splash"},
-        {"t": 1.4, "who": "boat", "to": [0.45, -1.4], "dur": 3, "walk": false, "bob": 0.01},
-        {"t": 1.4, "who": "@you", "to": [0.4, -1.4], "dur": 3, "walk": false, "bob": 0.01},
-        {"t": 1.4, "who": "robin", "to": [0.58, -1.4], "dur": 3, "walk": false, "bob": 0.01},
-        {"t": 4.5, "card": "...and they sailed to Piglet's House, and Piglet climbed in..."},
-        {"t": 7, "uncard": true},
-        {"t": 7, "who": "piglet", "model": "piglet", "at": [0.3, -1.4], "stay": true},
-        {"t": 7.1, "who": "boat", "to": [0.35, -0.6], "dur": 2.6, "walk": false, "bob": 0.01},
-        {"t": 7.1, "who": "@you", "to": "stand:launch", "dur": 2.6, "walk": false},
-        {"t": 7.1, "who": "robin", "to": "stand:robin", "dur": 2.6, "walk": false},
-        {"t": 7.1, "who": "piglet", "to": [0.05, -0.3], "dur": 2.8, "walk": false},
-        {"t": 10, "who": "piglet", "clip": "cheer"},
-        {"t": 10, "who": "boat", "hide": true}
+        {"t": 1.1, "cue": "splash"},
+        {
+          "t": 1.3,
+          "who": "@you",
+          "to": [0.24, -0.98],
+          "dur": 0.6,
+          "hop": 0.1,
+          "walk": false,
+          "clip": "sit",
+          "face": -0.6
+        },
+        {
+          "t": 1.5,
+          "who": "robin",
+          "to": [0.5, -1.03],
+          "dur": 0.6,
+          "hop": 0.08,
+          "walk": false,
+          "clip": "sit",
+          "face": -0.6
+        },
+        {"t": 2.3, "who": "boat", "to": [2.5, -1], "dur": 3.4, "walk": false, "bob": 0.008},
+        {"t": 2.3, "who": "@you", "to": [2.38, -0.98], "dur": 3.4, "walk": false, "bob": 0.008},
+        {"t": 2.3, "who": "robin", "to": [2.64, -1.03], "dur": 3.4, "walk": false, "bob": 0.008},
+        {"t": 5, "card": "...and they sailed to Piglet's House, and Piglet climbed in..."},
+        {"t": 7.5, "uncard": true},
+        {
+          "t": 7.5,
+          "who": "piglet",
+          "model": "piglet",
+          "at": [2.5, -0.86],
+          "y": -0.01,
+          "clip": "sit",
+          "face": -0.6,
+          "stay": true
+        },
+        {"t": 7.6, "who": "boat", "to": [0.36, -1], "dur": 3, "walk": false, "bob": 0.008},
+        {"t": 7.6, "who": "@you", "to": [0.24, -0.98], "dur": 3, "walk": false, "bob": 0.008},
+        {"t": 7.6, "who": "robin", "to": [0.5, -1.03], "dur": 3, "walk": false, "bob": 0.008},
+        {"t": 7.6, "who": "piglet", "to": [0.36, -0.86], "dur": 3, "walk": false, "bob": 0.008},
+        {"t": 10.8, "who": "@you", "clip": "idle"},
+        {"t": 10.8, "who": "@you", "to": "stand:launch", "dur": 0.6, "hop": 0.1, "walk": false},
+        {"t": 11, "who": "robin", "clip": "idle"},
+        {"t": 11, "who": "robin", "to": "stand:robin", "dur": 0.7, "hop": 0.08, "walk": false},
+        {"t": 11.2, "who": "piglet", "clip": "idle"},
+        {"t": 11.2, "who": "piglet", "to": [0.05, -0.3], "dur": 0.8, "hop": 0.08, "walk": false},
+        {"t": 12.1, "who": "piglet", "clip": "cheer"},
+        {"t": 12.1, "who": "boat", "hide": true}
       ]
     },
     "floating-bear": {
@@ -2802,18 +2838,48 @@
       ]
     },
     "piglet-rescued": {
-      "shot": 0,
+      "shot": 0.45,
       "ops": [
         {"t": 0, "who": "@you", "clip": "sit"},
-        {"t": 0.8, "who": "boat", "model": "umbrella", "at": [1.7, 0.6], "y": 0.25, "rot": [3.14, 0, 0]},
-        {"t": 0.8, "who": "pooh", "model": "pooh", "at": [1.65, 0.55], "stay": true},
-        {"t": 0.8, "who": "robin", "model": "robin", "at": [1.8, 0.65], "stay": true},
-        {"t": 0.9, "who": "boat", "to": [0.55, 0.45], "dur": 3, "walk": false, "bob": 0.01},
-        {"t": 0.9, "who": "pooh", "to": [0.5, 0.4], "dur": 3, "walk": false, "bob": 0.01},
-        {"t": 0.9, "who": "robin", "to": [0.65, 0.5], "dur": 3, "walk": false, "bob": 0.01},
+        {
+          "t": 0.8,
+          "who": "boat",
+          "model": "umbrella",
+          "scale": 2.4,
+          "at": [2.3, -0.1],
+          "y": 0.6,
+          "rot": [3.14, 0, 0],
+          "stay": true
+        },
+        {
+          "t": 0.8,
+          "who": "pooh",
+          "model": "pooh",
+          "at": [2.12, -0.06],
+          "y": 0,
+          "clip": "sit",
+          "face": -1,
+          "stay": true
+        },
+        {
+          "t": 0.8,
+          "who": "robin",
+          "model": "robin",
+          "at": [2.47, -0.15],
+          "y": -0.02,
+          "clip": "sit",
+          "face": -1,
+          "stay": true
+        },
+        {"t": 0.9, "who": "boat", "to": [0.92, -0.2], "dur": 3.2, "walk": false, "bob": 0.008},
+        {"t": 0.9, "who": "pooh", "to": [0.74, -0.16], "dur": 3.2, "walk": false, "bob": 0.008},
+        {"t": 0.9, "who": "robin", "to": [1.09, -0.25], "dur": 3.2, "walk": false, "bob": 0.008},
         {"t": 1, "cue": "splash"},
+        {"t": 2.4, "who": "@you", "clip": "idle"},
+        {"t": 2.5, "who": "@you", "to": [0.3, -0.2], "dur": 1.2, "clip": "run"},
         {"t": 4.2, "who": "@you", "clip": "cheer"},
-        {"t": 4.4, "who": "pooh", "clip": "cheer"}
+        {"t": 3.8, "who": "@you", "face": 0.9},
+        {"t": 4.4, "who": "robin", "clip": "wave"}
       ]
     },
     "tunic-jump": {
@@ -3018,7 +3084,7 @@
           "t": 0.5,
           "who": "spoon",
           "model": "malt-spoon",
-          "scale": 0.45,
+          "scale": 1.6,
           "at": "by:@you,0.05,0.12",
           "y": 0.26
         },

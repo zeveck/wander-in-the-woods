@@ -20,7 +20,7 @@
     "type": "circle",
     "r": 0.1
    },
-   "bytes": 785264,
+   "bytes": 465896,
    "clips": [
     "idle",
     "run",
@@ -62,7 +62,7 @@
     "type": "circle",
     "r": 0.065
    },
-   "bytes": 819216,
+   "bytes": 484380,
    "clips": [
     "idle",
     "run",
@@ -106,7 +106,7 @@
    "collider": {
     "type": "box"
    },
-   "bytes": 1002608,
+   "bytes": 576896,
    "clips": [
     "idle",
     "jump",
@@ -149,7 +149,7 @@
     "type": "circle",
     "r": 0.09
    },
-   "bytes": 892716,
+   "bytes": 523268,
    "castsShadow": true,
    "clips": [
     "idle",
@@ -190,7 +190,7 @@
     "type": "circle",
     "r": 0.09
    },
-   "bytes": 962084,
+   "bytes": 561820,
    "clips": [
     "idle",
     "run",
@@ -234,7 +234,7 @@
     "type": "circle",
     "r": 0.12
    },
-   "bytes": 944104,
+   "bytes": 544492,
    "clips": [
     "idle",
     "run",
@@ -274,7 +274,7 @@
     "type": "circle",
     "r": 0.05
    },
-   "bytes": 688860,
+   "bytes": 410500,
    "clips": [
     "idle",
     "run",
@@ -317,7 +317,7 @@
     "type": "circle",
     "r": 0.1
    },
-   "bytes": 923372,
+   "bytes": 540116,
    "clips": [
     "idle",
     "run",
@@ -361,7 +361,7 @@
     "type": "circle",
     "r": 0.1
    },
-   "bytes": 854056,
+   "bytes": 491580,
    "castsShadow": true,
    "clips": [
     "idle",
@@ -394,7 +394,7 @@
     "type": "circle",
     "r": 0.26
    },
-   "bytes": 730312,
+   "bytes": 427204,
    "castsShadow": true,
    "clips": [
     "walk",
@@ -424,7 +424,7 @@
     "type": "circle",
     "r": 0.08
    },
-   "bytes": 772428,
+   "bytes": 441652,
    "castsShadow": true,
    "clips": [
     "walk",
@@ -447,7 +447,7 @@
     "colour": "#e0b040"
    },
    "collider": null,
-   "bytes": 78588,
+   "bytes": 49304,
    "castsShadow": false,
    "clips": [
     "fly"
@@ -471,7 +471,7 @@
     "type": "circle",
     "r": 0.04
    },
-   "bytes": 87764,
+   "bytes": 55760,
    "castsShadow": true,
    "clips": [
     "hop",
@@ -496,7 +496,7 @@
     "type": "circle",
     "r": 0.05
    },
-   "bytes": 107812,
+   "bytes": 64088,
    "castsShadow": true,
    "clips": [
     "walk",
@@ -521,7 +521,7 @@
     "type": "circle",
     "r": 0.045
    },
-   "bytes": 108040,
+   "bytes": 66320,
    "castsShadow": true,
    "clips": [
     "idle",
@@ -546,7 +546,7 @@
     "type": "circle",
     "r": 0.08
    },
-   "bytes": 97060,
+   "bytes": 58892,
    "castsShadow": true,
    "clips": [
     "idle",
@@ -571,7 +571,7 @@
     "type": "circle",
     "r": 0.05
    },
-   "bytes": 85116,
+   "bytes": 52216,
    "castsShadow": true,
    "clips": [
     "idle"
@@ -595,7 +595,7 @@
     "type": "circle",
     "r": 0.04
    },
-   "bytes": 63872,
+   "bytes": 39664,
    "castsShadow": true,
    "clips": [
     "slide"
@@ -619,7 +619,7 @@
     "type": "circle",
     "r": 0.05
    },
-   "bytes": 81532,
+   "bytes": 49024,
    "castsShadow": true,
    "clips": [
     "hop"
@@ -640,7 +640,7 @@
     "colour": "#4a8aa0"
    },
    "collider": null,
-   "bytes": 82392,
+   "bytes": 50616,
    "castsShadow": false,
    "clips": [
     "hover"
@@ -682,7 +682,7 @@
      1
     ]
    },
-   "bytes": 272940,
+   "bytes": 162912,
    "nodes": {
     "Door": [
      0,
@@ -734,7 +734,7 @@
      0.9689
     ]
    },
-   "bytes": 229856,
+   "bytes": 136940,
    "nodes": {
     "Door": [
      0,
@@ -766,7 +766,7 @@
     "r": 0.213
    },
    "signFace": null,
-   "bytes": 153248,
+   "bytes": 91008,
    "nodes": {
     "Door": [
      0,
@@ -813,7 +813,7 @@
      0.5817
     ]
    },
-   "bytes": 238396,
+   "bytes": 141564,
    "nodes": {
     "Door": [
      0,
@@ -846,7 +846,7 @@
     "r": 0.208
    },
    "signFace": null,
-   "bytes": 98972,
+   "bytes": 59400,
    "nodes": {
     "Hole": [
      0,
@@ -876,7 +876,7 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 293952,
+   "bytes": 174068,
    "clips": [],
    "castsShadow": true,
    "notes": "Sandy bank 1.03 x 0.76 m (z -0.35..0.41 incl. mat and stones). Round-topped door at the front: centre x 0, its face at z 0.22, 0.21 m wide, 0.26 m tall; woven mat in front at z 0.35 (walkable, not in the collider)."
@@ -899,7 +899,7 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 294236,
+   "bytes": 174656,
    "clips": [],
    "castsShadow": true,
    "notes": "Snug bank house 1.54 x 1.0 m (wide: stand it at the back, it can be scaled 0.85 in x/z if crowded). Sage-green round-topped door: centre x -0.07, face at z 0.32, 0.31 m wide, 0.44 m tall; round window at (0.26, 0.31); chimney pot on top at (0.22, -0.16); flat doorstep stone in front of the door."
@@ -923,7 +923,7 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 293904,
+   "bytes": 173852,
    "clips": [],
    "castsShadow": true,
    "notes": "Long low bank 1.46 x 0.5 m. Front (+Z) has 8 round burrow holes (dark inside), three tiny doors (x -0.42, 0.33, 0.44 m; 0.07 m wide, 0.1 m tall) and a low tunnel arch at x -0.02 (0.1 m wide, 0.14 m tall). Relations (0.08-0.12 m) can stand at the doors; its burrow spot is the separate `burrow` model."
@@ -946,10 +946,10 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 277512,
+   "bytes": 163080,
    "clips": [],
    "castsShadow": true,
-   "notes": "Spans along X (east-west); the stream runs N-S under it. Deck (walkable strip): x -0.69..0.69, z -0.16..0.16; top height profile [x,y] m: [[-0.69,0.026],[-0.6,0.068],[-0.5,0.109],[-0.45,0.12],[0.45,0.12],[0.5,0.11],[0.6,0.07],[0.69,0.026]] (flat 0.12 in the middle, ramps to the banks). Rails (walls, top at ~0.31 m): boxes {x:0,z:-0.2,w:1.18,d:0.08} and {x:0,z:0.2,w:1.18,d:0.08}; posts at (\u00b10.45, \u00b10.2) r 0.04 inside those boxes. Upstream rail is -Z (north), downstream +Z (south). The ramp ends beyond |x|>0.59 have no rails. Posts go down to y=0 (stand in the water/bed)."
+   "notes": "Spans along X (east-west); the stream runs N-S under it. Deck (walkable strip): x -0.69..0.69, z -0.16..0.16; top height profile [x,y] m: [[-0.69,0.026],[-0.6,0.068],[-0.5,0.109],[-0.45,0.12],[0.45,0.12],[0.5,0.11],[0.6,0.07],[0.69,0.026]] (flat 0.12 in the middle, ramps to the banks). Rails (walls, top at ~0.31 m): boxes {x:0,z:-0.2,w:1.18,d:0.08} and {x:0,z:0.2,w:1.18,d:0.08}; posts at (±0.45, ±0.2) r 0.04 inside those boxes. Upstream rail is -Z (north), downstream +Z (south). The ramp ends beyond |x|>0.59 have no rails. Posts go down to y=0 (stand in the water/bed)."
   },
   "washing-line": {
    "file": "washing-line.glb",
@@ -968,10 +968,10 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 212420,
+   "bytes": 126028,
    "clips": [],
    "castsShadow": true,
-   "notes": "Line along X between two forked poles at x \u00b10.39 m; rope at about 0.34 m (sags to 0.31 in the middle); vest, cloth and sock hang down to about 0.2 m. Kanga's 'tidy' idle reaches up to it. Collider is only the two pole feet really: circles r 0.05 at (\u00b10.39, 0) would do."
+   "notes": "Line along X between two forked poles at x ±0.39 m; rope at about 0.34 m (sags to 0.31 in the middle); vest, cloth and sock hang down to about 0.2 m. Kanga's 'tidy' idle reaches up to it. Collider is only the two pole feet really: circles r 0.05 at (±0.39, 0) would do."
   },
   "kanga-cupboard": {
    "file": "kanga-cupboard.glb",
@@ -990,7 +990,7 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 182028,
+   "bytes": 108524,
    "clips": [],
    "castsShadow": true,
    "notes": "Open cupboard facing +Z, 0.25 m wide: shelf tops at y 0.024, 0.126, 0.216 m. Top shelf: green jar (left), cloth-covered cream jar = Extract of Malt (right); middle shelf: condensed-milk tin (left, x -0.05), honey-brown jar = the jar of Something Tiggers Might Like (right, x 0.045); bottom: a bowl. No sign face (finds at the cupboard are placed in code)."
@@ -1012,7 +1012,7 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 90120,
+   "bytes": 53600,
    "clips": [],
    "castsShadow": true,
    "notes": "Seat top at 0.12 m, 0.34 m long along X: a sit spot for Kanga / friends (sit at y 0.12)."
@@ -1035,7 +1035,7 @@
     "r": 0.15
    },
    "signFace": null,
-   "bytes": 132876,
+   "bytes": 78656,
    "clips": [],
    "castsShadow": true,
    "notes": "Oval tin bath 0.29 x 0.21 m, 0.1 m tall, filled with soapy water at y ~0.076 m (Piglet sits in it: put his hips at the water line). Handles at the X ends."
@@ -1057,7 +1057,7 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 122092,
+   "bytes": 72812,
    "clips": [],
    "castsShadow": true,
    "notes": "Roo's open toy box with a red ball and a stick inside."
@@ -1079,10 +1079,10 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 66632,
+   "bytes": 39644,
    "clips": [],
    "castsShadow": true,
-   "notes": "One section 0.66 m long along X (posts at \u00b10.26 m, rails overhang to \u00b10.33): lay sections every 0.6 m so the rails overlap, rotate for other edges. Rails on the +Z face."
+   "notes": "One section 0.66 m long along X (posts at ±0.26 m, rails overhang to ±0.33): lay sections every 0.6 m so the rails overlap, rotate for other edges. Rails on the +Z face."
   },
   "gate": {
    "file": "gate.glb",
@@ -1101,10 +1101,10 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 122516,
+   "bytes": 73008,
    "clips": [],
    "castsShadow": true,
-   "notes": "Two posts at x \u00b10.235 m; the gate leaf is its own node 'leaf' (pivot at the left post, x -0.2 m, local translation -0.85 in the model's units) so the game can swing it open by turning 'leaf' about y (about -1.4 rad opens it toward +Z). Gap when open about 0.4 m."
+   "notes": "Two posts at x ±0.235 m; the gate leaf is its own node 'leaf' (pivot at the left post, x -0.2 m, local translation -0.85 in the model's units) so the game can swing it open by turning 'leaf' about y (about -1.4 rad opens it toward +Z). Gap when open about 0.4 m."
   },
   "piglet-table": {
    "file": "piglet-table.glb",
@@ -1124,7 +1124,7 @@
     "r": 0.08
    },
    "signFace": null,
-   "bytes": 82120,
+   "bytes": 48980,
    "clips": [],
    "castsShadow": true,
    "notes": "Round table top at 0.1 m (pencil placed in code on top)."
@@ -1144,10 +1144,10 @@
    },
    "collider": null,
    "signFace": null,
-   "bytes": 140112,
+   "bytes": 83048,
    "clips": [],
    "castsShadow": true,
-   "notes": "Root arch: opening runs front to back (along Z) under the root: about 0.11 m wide at the ground and 0.11 m high at x 0 \u2014 only a squeezing Piglet fits (play his 'squeeze' through it). Total 0.4 x 0.19 m, 0.18 m tall (the design's 0.1 m was too low for the opening; 0.18 keeps it low). Blocking: two boxes for the mounds {x:-0.13,z:0,w:0.14,d:0.18} and {x:0.13,z:0,w:0.14,d:0.18}; the middle strip |x|<0.055 is the squeeze way."
+   "notes": "Root arch: opening runs front to back (along Z) under the root: about 0.11 m wide at the ground and 0.11 m high at x 0 — only a squeezing Piglet fits (play his 'squeeze' through it). Total 0.4 x 0.19 m, 0.18 m tall (the design's 0.1 m was too low for the opening; 0.18 keeps it low). Blocking: two boxes for the mounds {x:-0.13,z:0,w:0.14,d:0.18} and {x:0.13,z:0,w:0.14,d:0.18}; the middle strip |x|<0.055 is the squeeze way."
   },
   "signpost": {
    "file": "signpost.glb",
@@ -1182,7 +1182,7 @@
      1
     ]
    },
-   "bytes": 80520,
+   "bytes": 48296,
    "clips": [],
    "castsShadow": true,
    "notes": "Blank arrow board pointing +X on a post (post at origin). Mirror (scale x -1) or turn for a left-pointing sign. Two nail heads sit at the board's left end, outside the face."
@@ -1217,7 +1217,7 @@
      1
     ]
    },
-   "bytes": 74160,
+   "bytes": 44316,
    "clips": [],
    "castsShadow": false,
    "notes": "A pinned paper 0.083 x 0.1 m, back flat at z 0: press it onto trunks and doors (move it so its back touches the surface). Red pin at the top centre (y 0.09), outside the face. No collider."
@@ -1255,7 +1255,7 @@
      1
     ]
    },
-   "bytes": 93932,
+   "bytes": 55844,
    "clips": [],
    "castsShadow": true,
    "notes": "Blank board in a raised rim on one post."
@@ -1293,7 +1293,7 @@
      1
     ]
    },
-   "bytes": 65592,
+   "bytes": 39300,
    "clips": [],
    "castsShadow": true,
    "notes": "0.65 m pole, foot at the origin, small blank board near the top. Planted upright for the North Pole; for the long pole lying on the bank turn it -pi/2 about Z (or X) and lift it by 0.03 m; Roo's cling moves along it in code."
@@ -1316,7 +1316,7 @@
     "r": 0.12
    },
    "signFace": null,
-   "bytes": 190952,
+   "bytes": 113312,
    "clips": [],
    "castsShadow": true,
    "notes": "Earth mound 0.27 m across with a dark hole facing +Z (hole about 0.08 m wide, 0.09 m tall); the dive spot is at (0, 0, 0.14) in front of the hole."
@@ -1339,7 +1339,7 @@
     "r": 0.063
    },
    "signFace": null,
-   "bytes": 84328,
+   "bytes": 50564,
    "nodes": {
     "BellHook": [
      0.0784,
@@ -1449,7 +1449,7 @@
     "type": "circle",
     "r": 0.172
    },
-   "bytes": 87696,
+   "bytes": 52536,
    "castsShadow": true,
    "clips": [],
    "notes": "woods oak; base for bee-tree, robin-house, pooh-house"
@@ -1472,7 +1472,7 @@
     "type": "circle",
     "r": 0.145
    },
-   "bytes": 84172,
+   "bytes": 50484,
    "castsShadow": true,
    "clips": [],
    "notes": "woods beech; base for piglet-house and the Wolery (scale 1.1, owl-door against the trunk front)"
@@ -1519,7 +1519,7 @@
     "type": "circle",
     "r": 0.096
    },
-   "bytes": 43736,
+   "bytes": 26804,
    "castsShadow": true,
    "clips": [],
    "notes": "larch, soft tiers in a cone"
@@ -1542,7 +1542,7 @@
     "type": "circle",
     "r": 0.088
    },
-   "bytes": 92404,
+   "bytes": 55464,
    "castsShadow": true,
    "clips": [],
    "notes": "silver birch, white trunk with dark marks"
@@ -1565,7 +1565,7 @@
     "type": "circle",
     "r": 0.161
    },
-   "bytes": 92624,
+   "bytes": 55652,
    "castsShadow": true,
    "clips": [],
    "notes": "woods horse chestnut with cream flower candles; fallen = same model on its side"
@@ -1588,7 +1588,7 @@
     "type": "circle",
     "r": 0.105
    },
-   "bytes": 87300,
+   "bytes": 52324,
    "castsShadow": true,
    "clips": [],
    "notes": "small willow, hanging strands (leans +X)"
@@ -1611,7 +1611,7 @@
     "type": "circle",
     "r": 0.098
    },
-   "bytes": 53460,
+   "bytes": 32552,
    "castsShadow": true,
    "clips": [],
    "notes": "alder, oval deep-green crown"
@@ -1634,7 +1634,7 @@
     "type": "circle",
     "r": 0.079
    },
-   "bytes": 19232,
+   "bytes": 12268,
    "castsShadow": false,
    "clips": [],
    "notes": "far-bank pine, instance in a row; no shadows needed"
@@ -1657,7 +1657,7 @@
     "type": "circle",
     "r": 0.081
    },
-   "bytes": 20292,
+   "bytes": 12888,
    "castsShadow": false,
    "clips": [],
    "notes": "far-bank beech"
@@ -1680,7 +1680,7 @@
     "type": "circle",
     "r": 0.067
    },
-   "bytes": 18848,
+   "bytes": 12036,
    "castsShadow": false,
    "clips": [],
    "notes": "far-bank birch"
@@ -1699,7 +1699,7 @@
     "colour": "#6e8a4a"
    },
    "collider": null,
-   "bytes": 15496,
+   "bytes": 9864,
    "clips": [],
    "castsShadow": false,
    "notes": "Ground cover: never casts shadows; instance along the edges."
@@ -1718,7 +1718,7 @@
     "colour": "#8aa058"
    },
    "collider": null,
-   "bytes": 13020,
+   "bytes": 8392,
    "clips": [],
    "castsShadow": false,
    "notes": "Ground cover."
@@ -1737,7 +1737,7 @@
     "colour": "#7a80c0"
    },
    "collider": null,
-   "bytes": 16120,
+   "bytes": 10436,
    "clips": [],
    "castsShadow": false,
    "notes": "Ground cover."
@@ -1756,7 +1756,7 @@
     "colour": "#9a6a90"
    },
    "collider": null,
-   "bytes": 16504,
+   "bytes": 10692,
    "clips": [],
    "castsShadow": false,
    "notes": "Ground cover for the heath."
@@ -1775,7 +1775,7 @@
     "colour": "#8a9448"
    },
    "collider": null,
-   "bytes": 13712,
+   "bytes": 8784,
    "clips": [],
    "castsShadow": false,
    "notes": "Ground cover; arches toward +Z (vary the turn)."
@@ -1797,7 +1797,7 @@
     "type": "circle",
     "r": 0.16
    },
-   "bytes": 38804,
+   "bytes": 23608,
    "clips": [],
    "castsShadow": true,
    "notes": "Gorse bush (Eeyore plods through gorse thickets: make its collider soft in code)."
@@ -1819,7 +1819,7 @@
     "type": "circle",
     "r": 0.22
    },
-   "bytes": 39200,
+   "bytes": 24188,
    "clips": [],
    "castsShadow": true,
    "notes": "Bramble clump; a `bramble` edge is a row of these (with thistle-patch)."
@@ -1841,7 +1841,7 @@
     "type": "circle",
     "r": 0.08
    },
-   "bytes": 37132,
+   "bytes": 22728,
    "clips": [],
    "castsShadow": false,
    "notes": "Rushes with bulrush heads, by the water."
@@ -1863,7 +1863,7 @@
     "type": "circle",
     "r": 0.22
    },
-   "bytes": 34988,
+   "bytes": 21180,
    "clips": [],
    "castsShadow": true,
    "notes": "Big stones and rocks; a `rocks` edge is a row of these (vary turn/scale)."
@@ -1884,7 +1884,7 @@
    "collider": {
     "type": "box"
    },
-   "bytes": 36252,
+   "bytes": 22172,
    "clips": [],
    "castsShadow": true,
    "notes": "Fallen log along X, 0.47 m long, 0.15 m tall."
@@ -1906,7 +1906,7 @@
     "type": "circle",
     "r": 0.15
    },
-   "bytes": 38384,
+   "bytes": 23448,
    "clips": [],
    "castsShadow": true,
    "notes": "Tree stump, flat pale top at 0.2 m (a honey pot can sit on/behind it)."
@@ -1925,7 +1925,7 @@
     "colour": "#c08ab0"
    },
    "collider": null,
-   "bytes": 23900,
+   "bytes": 15052,
    "clips": [],
    "castsShadow": false,
    "notes": "Flower; no collider."
@@ -1944,7 +1944,7 @@
     "colour": "#c05a40"
    },
    "collider": null,
-   "bytes": 37320,
+   "bytes": 22760,
    "clips": [],
    "castsShadow": false,
    "notes": "Little toadstool cluster; no collider."
@@ -1966,7 +1966,7 @@
     "type": "circle",
     "r": 0.09
    },
-   "bytes": 37904,
+   "bytes": 23188,
    "clips": [],
    "castsShadow": true,
    "notes": "Mossy stone."
@@ -1985,7 +1985,7 @@
     "colour": "#ece6d0"
    },
    "collider": null,
-   "bytes": 37660,
+   "bytes": 23288,
    "clips": [],
    "castsShadow": false,
    "notes": "Daisy clump; no collider."
@@ -2006,7 +2006,7 @@
    "collider": {
     "type": "box"
    },
-   "bytes": 38136,
+   "bytes": 23316,
    "castsShadow": false,
    "clips": [],
    "notes": "Undergrowth clump (<= 1,500 tris): Eeyore's thistle patch (home source), Thistle Field, gorse/thistle thickets. Chunky by budget. Never casts shadows."
@@ -2044,7 +2044,7 @@
      1
     ]
    },
-   "bytes": 73896,
+   "bytes": 44444,
    "castsShadow": false,
    "clips": [],
    "show": 1.304,
@@ -2068,7 +2068,7 @@
     "r": 0.037
    },
    "signFace": null,
-   "bytes": 65084,
+   "bytes": 39372,
    "castsShadow": false,
    "clips": [],
    "show": 1.304,
@@ -2092,7 +2092,7 @@
     "r": 0.044
    },
    "signFace": null,
-   "bytes": 72764,
+   "bytes": 44204,
    "castsShadow": false,
    "clips": [],
    "show": 1.304,
@@ -2116,10 +2116,9 @@
     "r": 0.071
    },
    "signFace": null,
-   "bytes": 61520,
+   "bytes": 36976,
    "castsShadow": false,
    "clips": [],
-   "show": 1.304,
    "notes": "Owl's notepaper: an envelope standing on its long edge, leaning back; blank, no writing (seal in the middle, so no sign face). Pinned on a branch for Owl's first find."
   },
   "carrot": {
@@ -2140,7 +2139,7 @@
     "r": 0.025
    },
    "signFace": null,
-   "bytes": 60536,
+   "bytes": 36456,
    "castsShadow": false,
    "clips": [],
    "show": 1.304,
@@ -2179,7 +2178,7 @@
      1
     ]
    },
-   "bytes": 64660,
+   "bytes": 39456,
    "castsShadow": false,
    "clips": [],
    "show": 1.304,
@@ -2203,10 +2202,10 @@
     "r": 0.043
    },
    "signFace": null,
-   "bytes": 55024,
+   "bytes": 33188,
    "castsShadow": false,
    "clips": [],
-   "show": 2.65,
+   "show": 1.582,
    "notes": "Wrapped picnic sandwich tied with string; 0.10 m long (X), 0.07 m deep."
   },
   "stick": {
@@ -2226,10 +2225,9 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 31884,
+   "bytes": 19368,
    "castsShadow": false,
    "clips": [],
-   "show": 6.224,
    "notes": "One piece, one primitive, for InstancedMesh. Lies along X centred on the origin, 0.20 m long, about 0.02 m thick, a small side nub toward +Z. Poohsticks (tuft in code), Roo's very good stick, the stick heap/pile, trap covering, Eeyore's house (arranged in code)."
   },
   "fir-cone": {
@@ -2250,7 +2248,7 @@
     "r": 0.03
    },
    "signFace": null,
-   "bytes": 66580,
+   "bytes": 40236,
    "castsShadow": false,
    "clips": [],
    "show": 2.143,
@@ -2274,10 +2272,10 @@
     "r": 0.036
    },
    "signFace": null,
-   "bytes": 63640,
+   "bytes": 38188,
    "castsShadow": false,
    "clips": [],
-   "show": 16.484,
+   "show": 1.875,
    "notes": "Lies flat along X (quill end at -X), 0.08 m long. Recolour the vane material (#8f7a64) for the jay's feather (blue-banded) and Owl's flap feathers; quill is #e2d2b2."
   },
   "acorn-cup": {
@@ -2298,10 +2296,10 @@
     "r": 0.016
    },
    "signFace": null,
-   "bytes": 57348,
+   "bytes": 34280,
    "castsShadow": false,
    "clips": [],
-   "show": 7.5,
+   "show": 4.237,
    "notes": "Roo's thing; open side up, stalk at -X."
   },
   "conker": {
@@ -2322,10 +2320,10 @@
     "r": 0.017
    },
    "signFace": null,
-   "bytes": 52632,
+   "bytes": 31752,
    "castsShadow": false,
    "clips": [],
-   "show": 5,
+   "show": 4.043,
    "notes": "Roo's thing; glossy, pale patch on top."
   },
   "snail-shell": {
@@ -2346,10 +2344,10 @@
     "r": 0.012
    },
    "signFace": null,
-   "bytes": 54184,
+   "bytes": 32908,
    "castsShadow": false,
    "clips": [],
-   "show": 6,
+   "show": 5.837,
    "notes": "Roo's thing; stands on its edge, spiral faces +-Z, mouth at lower +X."
   },
   "egg-shell": {
@@ -2370,10 +2368,10 @@
     "r": 0.015
    },
    "signFace": null,
-   "bytes": 62772,
+   "bytes": 37388,
    "castsShadow": false,
    "clips": [],
-   "show": 6,
+   "show": 4.505,
    "notes": "Roo's thing; small blue broken half shell, empty, open side up."
   },
   "button": {
@@ -2394,10 +2392,10 @@
     "r": 0.011
    },
    "signFace": null,
-   "bytes": 55192,
+   "bytes": 33004,
    "castsShadow": false,
    "clips": [],
-   "show": 22.059,
+   "show": 6.024,
    "notes": "Roo's thing; lies flat, 0.025 m across."
   },
   "wool": {
@@ -2418,10 +2416,10 @@
     "r": 0.022
    },
    "signFace": null,
-   "bytes": 65276,
+   "bytes": 38948,
    "castsShadow": false,
    "clips": [],
-   "show": 5.859,
+   "show": 3.024,
    "notes": "Roo's thing; a tuft of sheep's wool, 0.05 m across."
   },
   "beetle-wing": {
@@ -2442,10 +2440,10 @@
     "r": 0.005
    },
    "signFace": null,
-   "bytes": 31772,
+   "bytes": 19340,
    "castsShadow": false,
    "clips": [],
-   "show": 44.118,
+   "show": 12.931,
    "notes": "Roo's thing; one shiny bronze-green domed wing case lying on the ground, 0.012 m long (X)."
   },
   "bottle": {
@@ -2466,7 +2464,7 @@
     "r": 0.038
    },
    "signFace": null,
-   "bytes": 62900,
+   "bytes": 40276,
    "castsShadow": true,
    "clips": [],
    "notes": "Standing, 0.15 m tall; clear glass (glass:true) with a rolled paper tied with string inside, cork on top. Piglet's message (tale 7)."
@@ -2489,7 +2487,7 @@
     "r": 0.13
    },
    "signFace": null,
-   "bytes": 62368,
+   "bytes": 37728,
    "castsShadow": true,
    "clips": [],
    "notes": "Open, upright, canopy 0.30 m across, crook handle on the floor. The upturned umbrella-boat is this model rotated pi about X (canopy down, concave side up; the crook then sticks up). Attach 'Handle' at the crook for Christopher Robin's hand."
@@ -2511,7 +2509,7 @@
     "type": "box"
    },
    "signFace": null,
-   "bytes": 57548,
+   "bytes": 34500,
    "castsShadow": true,
    "clips": [],
    "notes": "A cloth held out like a hammock, 0.45 m corner to corner (x), 0.30 m deep; its lowest sag touches y=0. Attach points CornerL (+X) and CornerR (-X) at the held corners, 0.17 m up: put the two holders' hands there."
@@ -2534,7 +2532,7 @@
     "r": 0.031
    },
    "signFace": null,
-   "bytes": 75616,
+   "bytes": 45484,
    "castsShadow": true,
    "clips": [],
    "notes": "Hangs as on Eeyore (nail up, tuft tip at y=0; meta.floats). Same shapes and colours as the eeyore puppet's tail part (clay/eeyore-tail-spec.md), thin parts thickened ~1.3x. Attach point 'Nail' at the nail head: hang it from Owl's bell-pull hook there. Used as bell-pull, carried item and bag icon. 0.188 m nail head to tuft tip (Eeyore's 0.36644 m/unit)."
@@ -2557,10 +2555,10 @@
     "r": 0.064
    },
    "signFace": null,
-   "bytes": 61956,
+   "bytes": 37188,
    "castsShadow": true,
    "clips": [],
-   "show": 4.425,
+   "show": 1.001,
    "notes": "Lying on the ground, 0.15 m long along Z (grip toward +Z, iron head at -Z). For Christopher Robin's hammer clip, rotate so the handle is in his hand."
   },
   "rope": {
@@ -2581,10 +2579,9 @@
     "r": 0.068
    },
    "signFace": null,
-   "bytes": 74072,
+   "bytes": 44296,
    "castsShadow": true,
    "clips": [],
-   "show": 3.546,
    "notes": "A flat coil lying on the ground, 0.16 m across, a loose end trailing to the front."
   },
   "broom": {
@@ -2605,7 +2602,7 @@
     "r": 0.036
    },
    "signFace": null,
-   "bytes": 72644,
+   "bytes": 43736,
    "castsShadow": true,
    "clips": [],
    "notes": "Piglet's broom standing on its twigs, 0.20 m tall. Attach 'Grip' 3/4 up the stick for his sweep clip (lean it in code)."
@@ -2628,10 +2625,9 @@
     "r": 0.068
    },
    "signFace": null,
-   "bytes": 56464,
+   "bytes": 33984,
    "castsShadow": true,
    "clips": [],
-   "show": 3.191,
    "notes": "Owl's book, closed and lying flat, 0.16 m wide, spine at -X, page edges on the other three sides."
   },
   "balloon": {
@@ -2649,7 +2645,7 @@
    },
    "collider": null,
    "signFace": null,
-   "bytes": 74228,
+   "bytes": 44336,
    "castsShadow": false,
    "clips": [],
    "notes": "One model; recolour the balloon material (base colour #86aed6, the balloon body and knot) blue for Pooh, red for Piglet; the string is #e4d6b4. Node StringEnd at the origin (string's lower end) goes in the friend's hand; meta.floats."
@@ -2672,10 +2668,9 @@
     "r": 0.064
    },
    "signFace": null,
-   "bytes": 64872,
+   "bytes": 38800,
    "castsShadow": true,
    "clips": [],
-   "show": 4.213,
    "notes": "The burst balloon: a crumpled muted-red rubber rag with its knotted neck toward +Z, 0.15 m long. Recolour like balloon if needed."
   },
   "leaf-hat": {
@@ -2696,10 +2691,10 @@
     "r": 0.021
    },
    "signFace": null,
-   "bytes": 62492,
+   "bytes": 37484,
    "castsShadow": true,
    "clips": [],
-   "show": 4.464,
+   "show": 3.055,
    "notes": "Small's Aunt's leaf hat at worn size, 0.035 m wide; pivot at its base centre (attach 'Base' at y=0): sit it on the beetle's HeadTop; pointed leaf tip faces +Z. Scale up for a bag/journal icon."
   },
   "malt-spoon": {
@@ -2720,10 +2715,9 @@
     "r": 0.064
    },
    "signFace": null,
-   "bytes": 72428,
+   "bytes": 43300,
    "castsShadow": true,
    "clips": [],
-   "show": 3.65,
    "notes": "Spoon lying on the ground with a heaped dollop of dark malt in the bowl at +Z, 0.15 m long."
   },
   "tigger-jar": {
@@ -2744,7 +2738,7 @@
     "r": 0.068
    },
    "signFace": null,
-   "bytes": 66336,
+   "bytes": 40048,
    "castsShadow": true,
    "clips": [],
    "notes": "A jar of Something Tiggers Might Like: plain honey-amber jar, cream cloth lid, string bow at the front, no label. 0.15 m tall."
@@ -2767,10 +2761,9 @@
     "r": 0.064
    },
    "signFace": null,
-   "bytes": 48640,
+   "bytes": 29604,
    "castsShadow": true,
    "clips": [],
-   "show": 2.03,
    "notes": "Open four-lobed husk with two three-sided nuts, one more nut fallen in front; 0.15 m across."
   },
   "blackberries": {
@@ -2791,10 +2784,9 @@
     "r": 0.064
    },
    "signFace": null,
-   "bytes": 76576,
+   "bytes": 46300,
    "castsShadow": true,
    "clips": [],
-   "show": 3.846,
    "notes": "A sprig lying on the ground: two dark berries, one red unripe, two leaves; 0.15 m long."
   },
   "clover": {
@@ -2815,7 +2807,7 @@
     "r": 0.051
    },
    "signFace": null,
-   "bytes": 72248,
+   "bytes": 43516,
    "castsShadow": true,
    "clips": [],
    "notes": "A small clump of three trefoils and one pink flower head on a stem; 0.15 m tall."
@@ -2838,10 +2830,10 @@
     "r": 0.064
    },
    "signFace": null,
-   "bytes": 75220,
+   "bytes": 45236,
    "castsShadow": true,
    "clips": [],
-   "show": 1.716,
+   "show": 1.001,
    "notes": "Two acorns in cups lying on a lobed oak leaf; 0.15 m across."
   },
   "watercress": {
@@ -2862,10 +2854,9 @@
     "r": 0.064
    },
    "signFace": null,
-   "bytes": 69672,
+   "bytes": 41700,
    "castsShadow": true,
    "clips": [],
-   "show": 1.689,
    "notes": "A low clump of round leaves on pale stems; 0.15 m across. For the stream bank."
   },
   "condensed-milk": {
@@ -2901,7 +2892,7 @@
      1
     ]
    },
-   "bytes": 68408,
+   "bytes": 41236,
    "castsShadow": true,
    "clips": [],
    "show": 1.25,
@@ -2925,10 +2916,9 @@
     "r": 0.064
    },
    "signFace": null,
-   "bytes": 74944,
+   "bytes": 45404,
    "castsShadow": true,
    "clips": [],
-   "show": 1.35,
    "notes": "Woods curiosity: an empty woven nest tipped on its side, opening toward +Z; 0.15 m across."
   },
   "squirrel-dray": {
@@ -2949,7 +2939,7 @@
     "r": 0.062
    },
    "signFace": null,
-   "bytes": 79480,
+   "bytes": 48512,
    "castsShadow": true,
    "clips": [],
    "notes": "Woods curiosity: a ball of twigs and dry leaves in a forked branch stub standing on moss; 0.20 m tall."
@@ -2972,7 +2962,7 @@
     "r": 0.042
    },
    "signFace": null,
-   "bytes": 72096,
+   "bytes": 43692,
    "castsShadow": true,
    "clips": [],
    "notes": "Woods curiosity: a hazel twig rising from the ground with two hanging catkins and a small leaf; 0.18 m tall."
@@ -2995,7 +2985,7 @@
     "r": 0.029
    },
    "signFace": null,
-   "bytes": 33868,
+   "bytes": 20524,
    "castsShadow": false,
    "clips": [],
    "notes": "Pebble find; also the base for stepping stones, the launch stone and scatter (scale it up and flatten as needed). 0.065 m across (X)."
@@ -3011,7 +3001,7 @@
    "status": "ready",
    "triangles": 1804,
    "primitives": 2,
-   "bytes": 45532,
+   "bytes": 27684,
    "collider": {
     "type": "circle",
     "r": 0.109
@@ -3031,7 +3021,7 @@
    "status": "ready",
    "triangles": 2508,
    "primitives": 2,
-   "bytes": 62292,
+   "bytes": 37484,
    "collider": {
     "type": "circle",
     "r": 0.109
@@ -3051,7 +3041,7 @@
    "status": "ready",
    "triangles": 1428,
    "primitives": 2,
-   "bytes": 37016,
+   "bytes": 22660,
    "clips": [],
    "collider": {
     "type": "circle",

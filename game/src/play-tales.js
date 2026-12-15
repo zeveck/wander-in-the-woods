@@ -16,7 +16,7 @@ export function makeTaleHost(X) {
   const T = W.data.tales, TK = W.data.talk;
   const fs = X.fs;
   const queue = [];
-  let card = 0, waitTrans = false, busyWas = false, rebuilding = false, staged = null;
+  let card = 0, waitTrans = false, busyWas = false, rebuilding = false, staged = null, loadingStage = false;
   let props = [], stays = [], screenVariant = null, perch = null;
   const last = {};
 
@@ -32,9 +32,9 @@ export function makeTaleHost(X) {
   // ---------------------------------------------------------------- staged moments
   const skipEl = document.createElement('div');
   skipEl.textContent = 'Hold Do to skip';
-  Object.assign(skipEl.style, { position: 'fixed', right: '14px', bottom: '12px', font: '15px "Patrick Hand", sans-serif', color: '#fff', opacity: '0.75', textShadow: '0 1px 2px #0008', pointerEvents: 'none', zIndex: 30 });
+  skipEl.id = 'skipHint';
   skipEl.hidden = true;
-  document.body.appendChild(skipEl);
+  (document.getElementById('hud') || document.body).appendChild(skipEl);
   const nameOf = (id) => FR[id]?.name || W.npcs[id]?.name || '';
   const staging = makeStaging({
     scene: X.scene, cam: X.cam, layout: () => G.layout, you: () => X.me(),
@@ -44,11 +44,12 @@ export function makeTaleHost(X) {
       return G.npcs.find((n) => n.id === who) || null;
     },
     makePuppet: X.makePuppet, instance: (m, o) => X.instance(m, o), modelInfo: X.modelInfo,
+    makePuppetNow: X.makePuppetNow, instanceNow: X.instanceNow,
     ground: (x, z) => G.layout?.grid.deckAt(x, z) || 0,
     bubble: (who, text, pos, h) => X.UI.showBubble({ who: nameOf(who), text, more: false, thought: false, at: () => { const p = pos(); return X.toScreen([p[0], h() + 0.03, p[1]]); }, avoid: () => [] }),
     unbubble: () => { if (!G.lines.length) X.UI.hideBubble(); },
     card: (t, sub) => X.UI.showCard(t, sub), uncard: () => X.UI.hideCard(),
-    cue: (n) => tales.cue(n), skipHint: (on) => { skipEl.hidden = !on; },
+    cue: (n) => tales.cue(n), skipHint: (on) => { skipEl.hidden = !on; document.body.classList.toggle('staging', on); },
     doBtn: X.UI.el.doBtn, emit: (ev) => tales.emit(ev),
     stayed: (list) => { staged = list; },
   });
@@ -74,7 +75,12 @@ export function makeTaleHost(X) {
     if (b.stage) {
       const vars = { ...(b.vars || {}), alone: !(b.vars?.tale && tales.partner(b.vars.tale)), ['is_' + G.friend]: true };
       const def = resolveStage(b.stage, vars);
-      if (def) staging.play(b.stage, def, vars);
+      // its models load first, so every actor is there from its first frame
+      const models = def ? [...new Set(def.ops.filter((o) => o.who && o.who !== '@you' && o.model !== '@prints' && (o.model || !X.isLoaded(o.who))).map((o) => o.model || o.who))] : [];
+      if (def && models.some((m) => !X.isLoaded(FR[m]?.model || W.npcs[m]?.model || m))) {
+        loadingStage = true;
+        X.preload(models).catch(() => {}).finally(() => { loadingStage = false; staging.play(b.stage, def, vars); });
+      } else if (def) staging.play(b.stage, def, vars);
     }
     if (b.find) giveFind(b.find);
     if (b.goto) {
@@ -95,15 +101,16 @@ export function makeTaleHost(X) {
     queue.unshift({ say: lines });
     tales.onFound(id);
   }
-  const busy = () => queue.length > 0 || staging.active || card > 0 || waitTrans || rebuilding;
+  const busy = () => queue.length > 0 || staging.active || card > 0 || waitTrans || rebuilding || loadingStage;
 
   // ---------------------------------------------------------------- each step
   function update(dt) {
     if (staging.active) { staging.update(dt); if (!staging.active) afterStage(); return true; }
+    if (loadingStage) return true;
     if (card > 0) { card -= dt; if (card <= 0) X.UI.hideCard(); return true; }
     if (waitTrans) { if (!G.trans) waitTrans = false; else return true; }
     if (rebuilding) return true;
-    while (queue.length && !X.UI.bubbleOpen() && !G.lines.length && !G.trans && !staging.active && card <= 0 && !waitTrans && !rebuilding) runNext();
+    while (queue.length && !X.UI.bubbleOpen() && !G.lines.length && !G.trans && !staging.active && card <= 0 && !waitTrans && !rebuilding && !loadingStage) runNext();
     const b = busy();
     if (busyWas && !b) refresh();
     busyWas = b;
@@ -329,7 +336,9 @@ export function makeTaleHost(X) {
     const l = best[i];
     (G.talkedToday ||= {})[npc] = true;
     out.push({ who: npc, text: fill(l.line, { you: nameOf(you) }) });
-    for (const t of l.then || []) if (t.who !== you) out.push({ who: t.who, text: fill(t.line, { you: nameOf(you) }) });
+    // a friend who answers only joins in if they're here to say it
+    const here = (w) => w === npc || G.npcs.some((n) => n.id === w) || (w === 'roo' && (you === 'kanga' || G.roo));
+    for (const t of l.then || []) if (t.who !== you && here(t.who)) out.push({ who: t.who, text: fill(t.line, { you: nameOf(you) }) });
     return out;
   }
   // The first time the friend reaches a place: a thought about it (if no tale had something to say)
@@ -337,8 +346,9 @@ export function makeTaleHost(X) {
     const f = fs(); f.arrived ||= [];
     if (f.arrived.includes(place)) return null;
     f.arrived.push(place); X.saved();
-    if (place === X.homeOf()) return null;
     const a = TK.arrivals?.[place];
+    // your own home has its own line (never the visitor's)
+    if (place === X.homeOf()) return a?.[G.friend] ? fill(a[G.friend], { you: nameOf(G.friend) }) : null;
     return a ? fill(a[G.friend] || a.default, { you: nameOf(G.friend) }) : null;
   }
   const pick = (list) => (list?.length ? list[Math.floor(Math.random() * list.length)] : null);
