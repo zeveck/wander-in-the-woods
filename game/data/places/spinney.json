@@ -7,7 +7,15 @@
   "backdrop": "pine",
   "ground": "needles",
   "edges": {},
-  "stands": {"branch": [0.3, -0.35]},
+  "stands": {
+    "branch": [0.3, -0.35],
+    "stump-1": [-0.7, -0.3],
+    "stump-2": [0, -0.68],
+    "stump-3": [0.7, -0.3],
+    "stump-4": [0, 0.2],
+    "log": [-0.75, 0.4],
+    "small": [-0.75, 0.42]
+  },
   "walls": [{"kind": "spinney", "height": 0.5, "poly": [[-0.35, -0.5], [0.35, -0.5], [0.35, -0.08], [-0.35, -0.08]]}],
   "pieces": [
     {"model": "larch", "at": [-0.2, -0.38]},

@@ -15,5 +15,6 @@
     {"model": "pine", "at": [-0.16, -0.74], "rot": 257, "scale": 1},
     {"model": "pine", "at": [0.54, -0.57], "rot": 317, "scale": 1}
   ],
-  "arrival": {"default": ""}
+  "arrival": {"default": ""},
+  "stands": {"friend-a": [0, 0.1]}
 }

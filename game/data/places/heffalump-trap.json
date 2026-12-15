@@ -7,7 +7,13 @@
   "backdrop": "pine",
   "ground": "sand",
   "edges": {},
-  "stands": {"pit": [0.3, -0.33], "pit-edge": [0.3, 0.05]},
+  "stands": {
+    "pit": [0.3, -0.33],
+    "pit-edge": [0.3, 0.05],
+    "heffalump": [0.3, -0.33],
+    "friend-a": [-0.25, 0],
+    "robin": [-0.5, 0.25]
+  },
   "walls": [{"kind": "pit", "height": 0.02, "poly": [[0.05, -0.55], [0.55, -0.55], [0.6, -0.15], [0, -0.1]]}],
   "pieces": [
     {"model": "stick-heap", "at": [0.3, -0.33], "scale": 1.1},

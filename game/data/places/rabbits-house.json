@@ -9,7 +9,7 @@
   "ground": "sand",
   "edges": {},
   "start": [-0.35, -0.1],
-  "stands": {"door": [-0.45, -0.25]},
+  "stands": {"door": [-0.45, -0.25], "patch": [0.6, -0.22], "friend-a": [0.15, 0.05], "visitor": [0.1, 0.05]},
   "burrow": [1, 0.35],
   "pieces": [
     {"model": "rabbit-house", "at": [-0.55, -0.6], "role": "house"},
@@ -17,6 +17,8 @@
     {"model": "burrow", "at": [1, 0.35], "role": "burrow"},
     {"model": "birch", "at": [1.2, -0.75]}
   ],
-  "spots": [{"id": "rabbit-bank", "knack": "dig", "at": [-1, 0.2], "find": "rabbit-carrot-first"}],
+  "spots": [
+    {"id": "rabbit-bank", "knack": "dig", "at": [-1, 0.2], "find": "rabbit-carrot-first"}
+  ],
   "arrival": {"default": ""}
 }

@@ -7,7 +7,7 @@
   "backdrop": "beech",
   "ground": "moss",
   "edges": {},
-  "stands": {"step": [0.55, -0.3], "door": [0.4, -0.2]},
+  "stands": {"step": [0.55, -0.3], "door": [0.4, -0.2], "friend-a": [-0.3, 0.1]},
   "pieces": [
     {"model": "robin-house", "at": [0.55, -0.6], "role": "house"},
     {"model": "fence", "at": [-0.6, -0.35], "rot": 0},

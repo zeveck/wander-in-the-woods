@@ -9,7 +9,14 @@
   "ground": "moss",
   "edges": {},
   "start": [-0.35, -0.1],
-  "stands": {"door": [-0.45, -0.25]},
+  "stands": {
+    "door": [-0.45, -0.25],
+    "table": [0.1, -0.2],
+    "jar": [0.1, -0.2],
+    "water": [0.2, 0.15],
+    "visitor": [0.1, 0.1],
+    "kanga": [0.3, 0.05]
+  },
   "pieces": [
     {"model": "piglet-house", "at": [-0.55, -0.6], "role": "house"},
     {"model": "notice-board", "at": [-0.15, -0.5], "sign": "TRESPASSERS W"},
@@ -17,7 +24,9 @@
     {"model": "root-arch", "at": [0.85, -0.2], "role": "root-arch"},
     {"model": "fern", "at": [-1, 0.45]}
   ],
-  "spots": [{"id": "piglet-root", "knack": "squeeze", "at": [0.85, -0.2], "find": "piglet-haycorn-first"}],
+  "spots": [
+    {"id": "piglet-root", "knack": "squeeze", "at": [0.85, -0.2], "find": "piglet-haycorn-first"}
+  ],
   "variants": {
     "flooded": {
       "weather": "rain",

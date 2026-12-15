@@ -19,5 +19,6 @@
     {"model": "burrow", "at": [-0.6, 0.3], "role": "burrow"},
     {"model": "bluebells", "at": [0.6, 0.3]}
   ],
-  "arrival": {"default": ""}
+  "arrival": {"default": ""},
+  "stands": {"small": [0.25, -0.3]}
 }

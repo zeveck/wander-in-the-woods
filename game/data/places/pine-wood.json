@@ -15,5 +15,6 @@
     {"model": "stick-heap", "at": [-0.7, 0.3], "role": "stick-heap"}
   ],
   "variants": {"no-house": {"remove": ["eeyore-house"]}},
-  "arrival": {"default": ""}
+  "arrival": {"default": ""},
+  "stands": {"house": [0.35, -0.12], "heap": [-0.55, 0.25]}
 }

@@ -9,7 +9,16 @@
   "ground": "sand",
   "edges": {},
   "start": [-0.3, -0.1],
-  "stands": {"door": [-0.4, -0.25]},
+  "stands": {
+    "door": [-0.4, -0.25],
+    "cupboard": [-0.05, -0.42],
+    "bath": [0.9, 0.38],
+    "roo-box": [-0.8, 0.05],
+    "washing": [0.7, -0.35],
+    "friend-a": [0.35, 0.05],
+    "robin": [0.5, 0.35],
+    "visitor": [0.1, 0.05]
+  },
   "walls": [{"kind": "bank", "height": 0.18, "poly": [[-1.4, 0.35], [-0.7, 0.35], [-0.7, 0.6], [-1.4, 0.6]]}],
   "pieces": [
     {"model": "kanga-house", "at": [-0.5, -0.6], "role": "house"},

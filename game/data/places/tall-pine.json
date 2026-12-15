@@ -7,7 +7,14 @@
   "backdrop": "pine",
   "ground": "needles",
   "edges": {},
-  "stands": {"trunk": [0.15, -0.3], "branches": [0.15, -0.5]},
+  "stands": {
+    "trunk": [0.15, -0.3],
+    "branches": [0.15, -0.45],
+    "branch-b": [0.32, -0.42],
+    "robin": [0.5, 0],
+    "friend-a": [-0.3, 0],
+    "friend-b": [-0.55, 0.15]
+  },
   "pieces": [
     {"model": "pine", "at": [0.15, -0.55], "scale": 1.4, "role": "tall-pine"},
     {"model": "pine", "at": [-1.1, -0.75]},

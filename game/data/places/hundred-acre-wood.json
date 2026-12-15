@@ -7,7 +7,14 @@
   "backdrop": "beech",
   "ground": "moss",
   "edges": {},
-  "stands": {"door": [0.7, -0.2]},
+  "stands": {
+    "door": [0.7, -0.2],
+    "bell": [0.6, -0.22],
+    "notepaper": [0.7, -0.2],
+    "friend-a": [0.1, 0.1],
+    "robin": [0.35, 0.3],
+    "visitor": [0.3, 0.05]
+  },
   "pieces": [
     {"model": "beech-tree", "at": [-0.9, -0.6]},
     {"model": "beech-tree", "at": [-0.2, -0.75], "scale": 1.1},

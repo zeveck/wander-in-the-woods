@@ -8,7 +8,18 @@
   "backdrop": "forest-top",
   "ground": "heath",
   "edges": {"n": {"kind": "blocked", "reason": "edge"}},
-  "stands": {"sit": [0, -0.25]},
+  "stands": {
+    "sit": [0, -0.25],
+    "sit-robin": [0.25, -0.15],
+    "sit-pooh": [-0.25, -0.15],
+    "g-1": [-0.6, 0.35],
+    "g-2": [-0.3, 0.45],
+    "g-3": [0.3, 0.45],
+    "g-4": [0.6, 0.35],
+    "g-5": [0, 0.5],
+    "g-6": [-0.9, 0.2],
+    "g-7": [0.9, 0.2]
+  },
   "pieces": [
     {"model": "pine", "at": [-0.83, -0.42], "rot": 189, "scale": 1},
     {"model": "pine", "at": [-0.41, -0.86], "rot": 240, "scale": 1},

@@ -26,5 +26,13 @@
       "remove": ["long-pole"]
     }
   },
-  "arrival": {"default": ""}
+  "arrival": {"default": ""},
+  "stands": {
+    "pole": [0.45, 0.32],
+    "bank": [0.95, -0.05],
+    "stream": [1.32, -0.05],
+    "robin": [-0.2, 0.05],
+    "planted": [0.5, -0.38],
+    "friend-a": [-0.5, 0.25]
+  }
 }

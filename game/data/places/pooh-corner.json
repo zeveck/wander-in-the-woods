@@ -7,7 +7,13 @@
   "backdrop": "pine",
   "ground": "needles",
   "edges": {},
-  "stands": {"build": [0.35, -0.4]},
+  "stands": {
+    "build": [0.35, -0.2],
+    "pooh": [-0.35, -0.1],
+    "piglet": [-0.1, 0.05],
+    "eeyore": [0.75, 0.05],
+    "robin": [0.15, 0.35]
+  },
   "pieces": [
     {"model": "pine", "at": [-1, -0.7]},
     {"model": "pine", "at": [-0.4, -0.8], "scale": 0.9},

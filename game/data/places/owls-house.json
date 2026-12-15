@@ -10,14 +10,25 @@
   "ground": "moss",
   "edges": {},
   "start": [-0.35, -0.15],
-  "stands": {"door": [-0.45, -0.25]},
+  "stands": {
+    "door": [-0.45, -0.25],
+    "bell": [-0.3, -0.27],
+    "letterbox": [-0.55, -0.22],
+    "notepaper": [-0.45, -0.25],
+    "friend-a": [0.2, 0],
+    "friend-b": [0.45, 0.15],
+    "robin": [0.3, 0.3],
+    "visitor": [0, 0.05]
+  },
   "pieces": [
     {"model": "owl-house", "at": [-0.65, -0.55], "rot": 15, "role": "house"},
     {"model": "notice", "at": [-0.3, -0.42], "sign": "PLES RING IF AN RNSER IS REQIRD"},
     {"model": "beech-tree", "at": [1.1, -0.7]},
     {"model": "fern", "at": [0.8, 0.5]}
   ],
-  "spots": [{"id": "owl-branch", "knack": "fly", "at": [0.9, -0.35], "height": 0.18, "find": "owl-letter-first"}],
+  "spots": [
+    {"id": "owl-branch", "knack": "fly", "at": [0.9, -0.35], "height": 0.18, "find": "owl-letter-first"}
+  ],
   "variants": {
     "blustery": {"weather": "wind"},
     "fallen": {
