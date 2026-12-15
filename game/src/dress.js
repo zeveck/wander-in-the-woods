@@ -84,7 +84,8 @@ export function coverPlan(L, mood, models, field, { budget = 95000, max = 200, k
       if (!visible(px, pz) || !ok(px, pz, 0.01) || !tallOK(px, pz, model)) continue;
       const h = models[model]?.height ?? 0.1;
       const want = pz > HD + 0.3 ? 0.21 : pz > HD + 0.1 ? 0.15 : pz > HD - 0.3 ? 0.11 : 0.15;
-      const base = Math.min(2.0, want / h);
+      // flowers and heather stay near their own size (scaled up they read as big pink blobs)
+      const base = Math.min(['heather', 'daisies', 'bluebells', 'toadstool'].includes(model) ? 1.35 : 2.0, want / h);
       if (!add(model, px, pz, base * rng.range(0.7, 1.25))) return false;
     }
     return true;

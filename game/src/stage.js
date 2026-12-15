@@ -156,9 +156,11 @@ function groundMesh(L, field, wd, mood) {
 
 // ------------------------------------------------------------------ water
 function waterMesh(w, field) {
-  const step = 0.04, poly = w.poly;
+  const poly = w.poly;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  // a coarser grid for a big flood, so it costs no more than a stream
+  const step = (x1 - x0) * (z1 - z0) > 3 ? 0.06 : 0.04;
   x0 = Math.max(EXTENT.x0, x0 - 0.14); x1 = Math.min(EXTENT.x1, x1 + 0.14); z0 = Math.max(EXTENT.z0, z0 - 0.14); z1 = Math.min(EXTENT.z1, z1 + 0.14);
   const nx = Math.max(2, Math.ceil((x1 - x0) / step)), nz = Math.max(2, Math.ceil((z1 - z0) / step));
   const sd = (x, z) => { let s = sdPoly(x, z, poly); if (w.hole) s = Math.max(s, -sdPoly(x, z, w.hole)); return s; };
@@ -234,7 +236,9 @@ export async function buildStage(L, opts) {
     if (pc.tilt) o.rotation.z = (pc.tilt * Math.PI) / 180;
     const info = modelInfo(pc.model) || {};
     if (pc.sign && info.signFace) o.add(signPlane(pc.sign, info.signFace, { bg: o.userData.standIn || pc.model === 'notice' ? '#ece2c8' : null }));
-    const casts = info.kind === 'puppet' || info.kind === 'house' || info.kind === 'tree' || (info.kind === 'set' && (info.height ?? 0) > 0.15);
+    // shadows only from the bigger things on and near the stage (each caster is another draw call per primitive)
+    const near = Math.abs(pc.at[0]) < HW + 0.45 && pc.at[1] > -HD - 0.35;
+    const casts = near && (info.kind === 'puppet' || info.kind === 'house' || info.kind === 'tree' || (info.kind === 'set' && (info.height ?? 0) * (pc.scale ?? 1) > 0.25));
     o.traverse((m) => { if (m.isMesh && m.name !== 'sign') m.castShadow = casts; });
     o.userData.piece = pc;
     out.pieces.push(o);
