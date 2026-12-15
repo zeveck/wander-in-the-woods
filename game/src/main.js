@@ -281,9 +281,12 @@ function nextLine() {
   const speaker = () => {
     if (who === G.friend || who === 'roo') { const w = who === 'roo' && G.roo ? G.roo : G.player; return { pos: w.pos, h: w.def.height, y: w.puppet.holder.position.y }; }
     const n = G.npcs.find((x) => x.id === who); if (n) return { pos: n.pos, h: n.height, y: n.puppet.holder.position.y };
-    if (who === 'roo' && G.friend === 'kanga') return { pos: G.player.pos, h: G.player.def.height, y: G.player.puppet.holder.position.y };
+    // whoever is in Kanga's pouch (Roo, or Piglet being Roo) speaks from it
+    if ((who === 'roo' || (who === 'piglet' && tales.flags().pigletInPouch)) && G.friend === 'kanga') return { pos: G.player.pos, h: G.player.def.height, y: G.player.puppet.holder.position.y };
     return null;
   };
+  // (for the play-test: a line from someone who isn't on the screen)
+  if (!speaker()) (G.offscreen ||= []).push({ who, text: l.text.slice(0, 50), at: G.loc?.place || G.loc?.id || null });
   G.bubbleFrom = { pos: [...(G.ctrl === 'roo' ? G.roo.pos : G.player.pos)], t: 0, thought: !!l.thought };
   UI.showBubble({ who: l.thought ? '' : name, text: l.text, more: G.lines.length > 0, thought: l.thought,
     at: () => { const s = speaker(); return s ? toScreen([s.pos[0], s.y + s.h + 0.03, s.pos[1]]) : null; },
@@ -491,9 +494,10 @@ function doTarget() {
   // a find right at your feet comes before a tale's stand nearby
   const close = G.finds.find((x) => x.obj.visible && !x.needs && dist(x.at, p) < 0.16);
   if (close) return { kind: 'find', find: close, label: 'Pick up' };
-  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t) return { kind: 'tale', label: t.label || 'Do' }; }
-  // right at your own door: bed (or a rest), even with a friend standing by
-  if (G.loc.type === 'path' && G.loc.place === homeOf() && G.ctrl === 'player' && dist(G.layout.stands.door || G.layout.start, p) < 0.16) return { kind: 'bed', label: G.lightName === 'evening' ? 'Go to bed' : 'Have a rest' };
+  // right at your own door: bed (or a rest), even with a friend standing by or a toy beside it
+  const atDoor = G.loc.type === 'path' && G.loc.place === homeOf() && G.ctrl === 'player' && dist(G.layout.stands.door || G.layout.start, p) < 0.16;
+  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t && !(atDoor && (t.kind === 'toy' || t.kind === 'offer'))) return { kind: 'tale', label: t.label || 'Do' }; }
+  if (atDoor) return { kind: 'bed', label: G.lightName === 'evening' ? 'Go to bed' : 'Have a rest' };
   const npc = G.npcs.filter((n) => dist(n.pos, p) < 0.42).sort((a, b) => dist(a.pos, p) - dist(b.pos, p))[0];
   const f = G.finds.filter((x) => x.obj.visible && dist(x.at, p) < 0.35).sort((a, b) => dist(a.at, p) - dist(b.at, p))[0];
   if (npc && (!f || dist(npc.pos, p) < dist(f.at, p))) return { kind: 'talk', npc, label: 'Talk' };
@@ -1034,6 +1038,7 @@ window.__game = {
     lastExit: G.lastExit || null,
   }),
   frames: () => G.frameLog,
+  offscreen: () => G.offscreen || [],
   step: (seconds = 0, draw = false) => { G.frozen = true; const n = Math.round(seconds * 60); for (let i = 0; i < n; i++) update(1 / 60); if (!G.quiet || draw) render(); return window.__game.state(); },
   resume: () => { G.frozen = false; last = performance.now(); },
   quiet: (on = true) => { G.quiet = on; },

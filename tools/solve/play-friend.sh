@@ -2,11 +2,11 @@
 # play-friend.sh <friend> [seed]: plays every tale for one friend from New Game in the browser session $SESSION
 # (default "tales"; the game served and open there), with tools/solve/solver.js following the where-next thought by
 # real inputs. Screenshots each staged moment (JPEG) into $SHOTS (default design/screenshots/tales/), and writes the
-# moves to tools/solve/<friend>.log.
+# moves to tools/solve/<friend>.log. $PAUSE: seconds into each staged moment for its screenshot (or 0.6 of it, if shorter).
 set -e
 F=$1; SEED=${2:-5}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-SESSION=${SESSION:-tales}; SHOTS=${SHOTS:-$ROOT/design/screenshots/tales}
+SESSION=${SESSION:-tales}; SHOTS=${SHOTS:-$ROOT/design/screenshots/tales}; PAUSE=${PAUSE:-2.5}
 mkdir -p "$SHOTS"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -18,7 +18,7 @@ ev "g.clearSave(); g.quiet(true); g.seed($SEED); await g.setFriend('$F'); return
 TALES=$(node -e "const T=require('$ROOT/game/data/tales.json');console.log(JSON.stringify(T.orders['$F'].filter(id=>T.tales[id]&&(T.tales[id].for==='all'||T.tales[id].for.includes('$F')))))")
 n=0; : > "$ROOT/tools/solve/$F.log"
 for i in $(seq 1 120); do
-  r=$(ev "const r = await __solve.run({ tales: $TALES, max: 400, pause: 1.1 }); return r")
+  r=$(ev "const r = await __solve.run({ tales: $TALES, max: 400, pause: $PAUSE }); return r")
   st=$(echo "$r" | python3 -c "import sys,json; d=json.loads(json.loads(sys.stdin.read())); print('done' if d.get('done') else ('paused:'+d['paused']) if d.get('paused') else 'stuck'); print(d.get('shortcuts'), file=sys.stderr)" 2>"$TMP/sc.txt")
   if [[ $st == paused:* ]]; then
     n=$((n+1)); name=${st#paused:}

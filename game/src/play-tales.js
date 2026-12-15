@@ -111,7 +111,8 @@ export function makeTaleHost(X) {
     if (waitTrans) { if (!G.trans) waitTrans = false; else return true; }
     if (rebuilding) return true;
     while (queue.length && !X.UI.bubbleOpen() && !G.lines.length && !G.trans && !staging.active && card <= 0 && !waitTrans && !rebuilding && !loadingStage) runNext();
-    const b = busy();
+    // (friends come and go only once everything said has been read, so nobody leaves mid-line)
+    const b = busy() || G.lines.length > 0 || (busyWas && X.UI.bubbleOpen());
     if (busyWas && !b) refresh();
     busyWas = b;
     // the ring round the spinney, and other "moving about" steps
@@ -151,8 +152,9 @@ export function makeTaleHost(X) {
       const n = G.npcs.find((x) => x.id === w.id);
       if (n) { dress(n, w); continue; }
       if (making.has(w.id)) continue;
-      making.add(w.id);
-      const pup = await X.makePuppet(w.id).finally(() => making.delete(w.id));
+      // at once if the model has loaded (so a friend is there on the frame they're wanted), else when it has
+      let pup = X.makePuppetNow?.(w.id);
+      if (!pup) { making.add(w.id); pup = await X.makePuppet(w.id).finally(() => making.delete(w.id)); }
       if (G.npcs.some((x) => x.id === w.id) || !wanted().some((x) => x.id === w.id)) continue;
       const pos = w.at;
       pup.facing = pup.faceTarget = Math.atan2(X.me().pos[0] - pos[0], X.me().pos[1] - pos[1]);

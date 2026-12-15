@@ -85,6 +85,15 @@ for (const id of places) {
   notes.push(`crossing-only: ${id}`);
 }
 
+// ---- every mood's music and ambience is a sound the game has
+{
+  const files = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(GAME, 'data/audio.json'), 'utf8')).files || {}));
+  for (const [id, m] of Object.entries(D.woods.moods)) {
+    if (m.ambience && !files.has(`ambience/${m.ambience}.mp3`)) err(`mood ${id}: no ambience/${m.ambience}.mp3`);
+    if (m.music && !files.has(`music/${m.music}.mp3`)) err(`mood ${id}: no music/${m.music}.mp3`);
+  }
+}
+
 // ---- stream edges agree with neighbours (for the map)
 for (const id of places) for (const d of W.place[id].streamEdges || []) {
   const g = W.place[id].grid, v = GRID_VEC[d];
