@@ -28,7 +28,17 @@ export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {} }
   const gx0 = Math.min(...xs), gx1 = Math.max(...xs), gy0 = Math.min(...ys), gy1 = Math.max(...ys);
   const Wd = (gx1 - gx0) * CX + PAD * 2, Ht = (gy1 - gy0) * CY + PAD * 2;
   const at = (id) => [PAD + (P[id].grid[0] - gx0) * CX, PAD + (gy1 - P[id].grid[1]) * CY];
-  let out = `<svg class="map" viewBox="0 0 ${Wd} ${Ht}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the places you have been">`;
+  // frame the places seen so far (and a little round them), so an early map isn't all empty paper
+  const pts = [...seen].filter((id) => P[id]).map(at);
+  let vx0 = 0, vy0 = 0, vx1 = Wd, vy1 = Ht;
+  if (pts.length) {
+    vx0 = Math.max(0, Math.min(...pts.map((p) => p[0])) - CX * 0.9); vx1 = Math.min(Wd, Math.max(...pts.map((p) => p[0])) + CX * 0.9);
+    vy0 = Math.max(0, Math.min(...pts.map((p) => p[1])) - CY * 0.8); vy1 = Math.min(Ht, Math.max(...pts.map((p) => p[1])) + CY * 0.8);
+    const minW = CX * 3.2, minH = CY * 2.6;
+    if (vx1 - vx0 < minW) { const c = (vx0 + vx1) / 2; vx0 = c - minW / 2; vx1 = c + minW / 2; }
+    if (vy1 - vy0 < minH) { const c = (vy0 + vy1) / 2; vy0 = c - minH / 2; vy1 = c + minH / 2; }
+  }
+  let out = `<svg class="map" viewBox="${vx0.toFixed(0)} ${vy0.toFixed(0)} ${(vx1 - vx0).toFixed(0)} ${(vy1 - vy0).toFixed(0)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the places you have been">`;
   out += `<defs><filter id="rough"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`
     + `<clipPath id="deckle"><path d="${deckle(STAMP / 2)}"/></clipPath></defs>`;
   // the stream, through visited stream places (and a little way past)
@@ -70,7 +80,7 @@ export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {} }
       + `<path d="M1 1 L19 6 L1 12 Z" fill="#c2452e" stroke="#7a2a1a" stroke-width="1"/>${inWoods ? '<text x="24" y="12" class="q">?</text>' : ''}</g>`;
   }
   // compass rose, bottom right (south is home-ish)
-  out += `<g class="rose" transform="translate(${Wd - 34},${Ht - 40})"><circle r="20" fill="none" stroke="#8a6f4e" stroke-width="1.2"/><path d="M0 -18 L5 0 L0 18 L-5 0 Z" fill="#c9b48e" stroke="#6e5a40"/><text y="-23" text-anchor="middle">N</text><text y="33" text-anchor="middle">S</text></g>`;
+  out += `<g class="rose" transform="translate(${vx1 - 30},${vy1 - 36})"><circle r="20" fill="none" stroke="#8a6f4e" stroke-width="1.2"/><path d="M0 -18 L5 0 L0 18 L-5 0 Z" fill="#c9b48e" stroke="#6e5a40"/><text y="-23" text-anchor="middle">N</text><text y="33" text-anchor="middle">S</text></g>`;
   out += '</svg>';
   return out;
 }

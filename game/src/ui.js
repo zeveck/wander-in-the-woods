@@ -23,15 +23,19 @@ export function openScreen(id) {
   const s = $('#' + id); s.hidden = false;
   focusIdx = 0; shownAt = performance.now();
   focus(0);
+  menuOpen();
 }
+// bubbles and hints stay behind the menus
+function menuOpen() { document.body.classList.toggle('menu-open', stack.length > 0); }
 export function closeScreen(id) {
   const i = stack.lastIndexOf(id); if (i >= 0) stack.splice(i, 1);
   $('#' + id).hidden = true;
   const t = topScreen();
   if (t) { $('#' + t).hidden = false; focusIdx = 0; focus(0); }
+  menuOpen();
 }
 export function refocus() { focusIdx = 0; if (topScreen()) focus(0); }
-export function closeAll() { while (stack.length) $('#' + stack.pop()).hidden = true; }
+export function closeAll() { while (stack.length) $('#' + stack.pop()).hidden = true; menuOpen(); }
 function buttons() { const t = topScreen(); return t ? $$('#' + t + ' .menu button').filter((b) => !b.hidden && b.offsetParent !== null) : []; }
 function focus(i) {
   const bs = buttons(); if (!bs.length) return;
