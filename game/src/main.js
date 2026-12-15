@@ -710,7 +710,7 @@ function openBurrow(list, b) {
   ring.style.cssText = short ? 'position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;width:auto;height:auto;margin:6px auto 0'
     : 'position:relative;display:block;width:min(460px,84vw);height:min(260px,50vh);margin:6px auto 0';
   const at = (x, y) => (short ? '' : `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);`);
-  const btn = (act, text, x, y) => `<button data-act="${act}" style="${at(x, y)}min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))${short && act === 'stay' ? ';grid-column:1 / -1;justify-self:center;min-width:180px' : ''}">${text}</button>`;
+  const btn = (act, text, x, y) => `<button data-act="${act}" style="${at(x, y)}min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))${short && (act === 'stay' || (n % 2 && act === 'go:' + list[n - 1])) ? ';grid-column:1 / -1;justify-self:center;min-width:180px' : ''}">${text}</button>`;
   // round the ring, stretched to fill its height (top 10%, bottom 88%), "Stay here" in the middle of it
   const pos = list.map((id, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [50 + Math.cos(a) * 34, Math.sin(a)]; });
   const s0 = Math.min(...pos.map((p) => p[1])), s1 = Math.max(...pos.map((p) => p[1]));
