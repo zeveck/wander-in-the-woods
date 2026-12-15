@@ -462,7 +462,9 @@ export function makeTales(W, G) {
   function onTalk(npc, place) {
     for (const id of priority()) {
       const s = stepOf(id), tr = s?.trigger; if (!tr) continue;
-      if (tr.type === 'talk' && tr.npc === npc && (!tr.place || trigPlace(id, s) === place)) {
+      // the friend the step names, or anyone in that step's cast standing with them
+      const withThem = Object.keys(castOf(id)).includes(npc) && placement().at[npc]?.place === placement().at[tr.npc]?.place;
+      if (tr.type === 'talk' && (tr.npc === npc || withThem) && (!tr.place || trigPlace(id, s) === place)) {
         if (tr.carry) { const it = itemOf(tr.carry, id); if (!fs().bag.includes(it)) { G.play([{ say: need(id, s, it) }]); return true; } }
         return run(id, s);
       }
@@ -628,7 +630,14 @@ export function makeTales(W, G) {
       else if (tr.type === 'enter' && tr.after && (sv.since || 0) <= tr.after && place) {
         waiting = true; action = { type: 'away', n: tr.after - (sv.since || 0) + 1 };
         text = (s.wait ? fill(s.wait, vars()) + ' ' : '') + `(${tr.after - (sv.since || 0) + (here === place ? 1 : 0)} more ${tr.after - (sv.since || 0) === 1 ? 'place' : 'places'}.)`;
-      } else if (tr.type === 'found') { action = { type: 'find' }; text = s.hint || s.wait || null; place = s.hintPlace || null; waiting = true; }
+      } else if (tr.type === 'found') {
+        // the nearest find of theirs still lying about (one a friend can just go and get)
+        const who = tr.friend || me();
+        const left = W.data.finds.finds.filter((f) => f.friend === who && f.kind !== 'relation' && !['tale', 'balloon'].includes(f.needs) && !(tr.exclude || []).includes(f.id) && !fs().finds.includes(f.id) && (!f.variant || f.variant === G.variantOf(f.place)));
+        const pl = near(here || G.home(), [...new Set(left.map((f) => f.place))].filter((p) => W.distances(here || G.home(), me(), G.variantOf)[p] != null));
+        action = { type: 'find', find: left.find((f) => f.place === pl)?.id || null };
+        text = s.hint ? fill(s.hint, vars()) : null; place = pl || s.hintPlace || null; waiting = !pl;
+      }
       if (!text) text = s.hint ? fill(s.hint, vars()) : null;
       if (s.wait && !text) { text = fill(s.wait, vars()); }
       if (place && !waiting) {

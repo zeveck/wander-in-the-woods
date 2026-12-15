@@ -212,6 +212,7 @@ async function placeNpcs() {
   // a follower, parked Roo, then friends at home; and a chance meeting in the woods
   for (const w of host.wanted()) {
     const pup = await makePuppet(w.id);
+    if (G.npcs.some((n) => n.id === w.id)) continue;
     const pos = w.at;
     pup.facing = pup.faceTarget = Math.atan2(G.player.pos[0] - pos[0], G.player.pos[1] - pos[1]) * 0.5;
     pup.play('idle');
@@ -467,7 +468,12 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function doTarget() {
   const w = me(), p = w.pos;
   if (UI.bubbleOpen()) return { kind: 'next', label: 'Next' };
+  // a find right at your feet comes before a tale's stand nearby
+  const close = G.finds.find((x) => x.obj.visible && !x.needs && dist(x.at, p) < 0.16);
+  if (close) return { kind: 'find', find: close, label: 'Pick up' };
   if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t) return { kind: 'tale', label: t.label || 'Do' }; }
+  // right at your own door: bed (or a rest), even with a friend standing by
+  if (G.loc.type === 'path' && G.loc.place === homeOf() && G.ctrl === 'player' && dist(G.layout.stands.door || G.layout.start, p) < 0.16) return { kind: 'bed', label: G.lightName === 'evening' ? 'Go to bed' : 'Have a rest' };
   const npc = G.npcs.filter((n) => dist(n.pos, p) < 0.42).sort((a, b) => dist(a.pos, p) - dist(b.pos, p))[0];
   const f = G.finds.filter((x) => x.obj.visible && dist(x.at, p) < 0.35).sort((a, b) => dist(a.at, p) - dist(b.at, p))[0];
   if (npc && (!f || dist(npc.pos, p) < dist(f.at, p))) return { kind: 'talk', npc, label: 'Talk' };
@@ -1026,6 +1032,7 @@ window.__game = {
   openTale: (id, step = 0, by = null) => { tales.open(String(id), by, { silent: true }); fs().tales[id].step = step; fs().current = String(id); saved(); return fs().tales[id]; },
   // the tales: where next (text and what to do), the step, who's where, and skipping a staged moment
   whereNext: () => tales.whereNextInfo(G.loc),
+  edge: (place, dir) => W.edge(place, dir, variantOf(place)),
   tale: (id) => { id = String(id ?? tales.current()); return { id, title: W.data.tales.tales[id]?.title, save: fs().tales[id], step: tales.stepOf(id) }; },
   placement: () => tales.placement(),
   skipStage: () => { host.skip(); return window.__game.step(0.1); },

@@ -135,6 +135,7 @@ export function makeTaleHost(X) {
     placeProps();
     applyPerch();
   }
+  const making = new Set();
   async function refreshNpcs() {
     const want = wanted();
     const ids = new Set(want.map((w) => w.id));
@@ -142,7 +143,10 @@ export function makeTaleHost(X) {
     for (const w of want) {
       const n = G.npcs.find((x) => x.id === w.id);
       if (n) { dress(n, w); continue; }
-      const pup = await X.makePuppet(w.id);
+      if (making.has(w.id)) continue;
+      making.add(w.id);
+      const pup = await X.makePuppet(w.id).finally(() => making.delete(w.id));
+      if (G.npcs.some((x) => x.id === w.id) || !wanted().some((x) => x.id === w.id)) continue;
       const pos = w.at;
       pup.facing = pup.faceTarget = Math.atan2(X.me().pos[0] - pos[0], X.me().pos[1] - pos[1]);
       pup.play('idle');
@@ -170,7 +174,7 @@ export function makeTaleHost(X) {
       let at = null;
       if (a.stand === 'follow') { const p = X.me().pos; at = [p[0] + 0.28, p[1] + 0.12]; }
       else at = L.stands?.[a.stand] || (a.home ? L.stands?.[W.npcs[a.id]?.stand || 'door'] : null) || L.stands?.met || L.start;
-      if (a.home) at = [at[0] + (out.length % 2 ? -0.25 : 0.22), at[1] + 0.12];
+      if (a.home) at = [at[0] + (out.length % 2 ? -0.32 : 0.28), at[1] + 0.12];
       used.add(a.id);
       out.push({ id: a.id, at: X.nearestOpen(G.masks.walk, at), y: a.y || 0, clip: a.clip || null, tale: a.tale || null, why: a.why, leadIn: a.why === 'lead-in', follow: a.stand === 'follow' });
     }

@@ -14,6 +14,8 @@
   async function settle() { await g.settle(); const r = await g.beats(60, pauseAt); if (r.paused) { paused = r.paused; throw new Error('PAUSED'); } return r; }
   async function walkOut(dir) {
     const before = S().place || S().woods;
+    // Owl flies over what she can't walk across
+    if (S().exits?.[dir]?.label === 'Fly over' && !S().flying) { g.knack(); g.step(0.6); }
     g.walkTo(...inner[dir], 8);
     // then push at the gap with the walker's own path (beyond the edge)
     const st = S();
@@ -27,10 +29,11 @@
     return (S().place || S().woods) !== before;
   }
   const near = (p, d = 0.16) => { const st = S().position; const dx = st[0] - p[0], dz = st[1] - p[1], l = Math.hypot(dx, dz) || 1; return [p[0] + (dx / l) * d, p[1] + (dz / l) * d]; };
-  async function doAt(stand, knack = false) {
+  async function doAt(stand, knack = false, off = 0.1) {
     const L = g.layout(); const at = L.stands[stand];
     if (!at) return false;
-    if (!S().perched) g.walkTo(...near(at, 0.1), 10);
+    if (S().flying && !knack) { g.knack(); g.step(0.6); }
+    if (!S().perched) g.walkTo(...near(at, off), 10);
     if (knack) g.knack(); else g.do();
     await settle();
     return true;
@@ -38,7 +41,7 @@
   async function talkTo(npc) {
     const n = g.npcs().find((x) => x.id === npc);
     if (!n) return false;
-    g.walkTo(...near(n.at, 0.22), 10);
+    g.walkTo(...near(n.at, 0.14), 10);
     g.do();
     await settle();
     return true;
@@ -50,6 +53,8 @@
       const i = g.whereNext();
       const dir = i.place === place ? i.dir : null;
       if (dir) { await walkOut(dir); continue; }
+      // in the woods: South three times is always home, and the paths go on from there
+      if (st.woods && S().exits?.s?.label) { await walkOut('s'); continue; }
       // the woods, or no path: shortcut
       shortcuts++; log.push(`shortcut to ${place}`);
       await g.goTo(place); await settle();
@@ -66,15 +71,32 @@
     const i = g.whereNext(), a = i.action || {};
     log.push(`${i.tale}:${i.step} ${a.type} ${i.place || ''}`);
     if (S().bubble) { g.do(); await settle(); return; }
-    if (a.type === 'morning') { await goPlace(i.place); await doAt('door'); return; }
+    // Roo still out when the next thing is Kanga's: back in the pouch first (Knack brings him home)
+    if (S().control === 'roo' && a.as !== 'roo') { g.knack(); g.step(0.6); await settle(); return; }
+    if (a.type === 'morning') { await goPlace(i.place); await doAt('door', false, 0.02); return; }
     if (a.type === 'woods') { const ex = Object.entries(S().exits).find(([, e]) => e.kind === 'woods' && e.label); if (ex) await walkOut(ex[0]); else { const ex2 = Object.entries(S().exits).find(([, e]) => e.label); if (ex2) await walkOut(ex2[0]); } return; }
     if (a.type === 'away') { const ex = Object.entries(S().exits).find(([, e]) => e.label && e.kind !== 'woods') || Object.entries(S().exits).find(([, e]) => e.label); if (ex) await walkOut(ex[0]); return; }
     if (a.type === 'find') {
-      const here = S().findsHere.find((f) => f.visible && !f.needs);
-      if (here) { g.walkTo(...near(here.at, 0.1)); g.do(); await settle(); return; }
-      shortcuts++; log.push('find shortcut'); g.three().G; await g.goTo(S().place === 'pooh-house' ? 'piglets-house' : 'pooh-house'); await settle(); return;
+      if (i.place && S().place !== i.place) { await goPlace(i.place); return; }
+      const f = S().findsHere.find((x) => x.id === a.find) || S().findsHere[0];
+      if (!f) { shortcuts++; log.push('no find here'); return; }
+      g.walkTo(...near(f.at, f.needs ? 0.3 : 0.06), 10);
+      if (f.needs && f.needs !== 'think') { g.knack(); await settle(); g.step(1.5); }
+      if (S().findsHere.some((x) => x.id === f.id)) { if (f.needs === 'think') { g.knack(); await settle(); } g.walkTo(...near(f.at, 0.06), 10); g.do(); }
+      await settle(); return;
     }
     if (a.type === 'wait') { await home(); await doAt('door'); return; }
+    // Roo on his own: from the place beside the gap, hop out, through, Do, and back to Mama
+    if (a.as === 'roo' && i.place && S().place !== i.place && S().control !== 'roo') {
+      const gap = ['n', 'e', 's', 'w'].map((d) => [d, g.edge(i.place, d)]).find(([, e]) => e.kind === 'crossing' && e.to);
+      if (gap) {
+        const [from, back] = gap[1].to;
+        await goPlace(from); g.knack(); g.step(0.8); await settle();
+        await walkOut(back);
+        if (S().place === i.place) { await doAt(a.stand); g.knack(); g.step(0.5); await settle(); }
+        return;
+      }
+    }
     if (i.place && i.place !== '@woods' && S().place !== i.place) { await goPlace(i.place, i); return; }
     if (a.type === 'enter' || a.type === 'visits') { const ex = Object.entries(S().exits).find(([, e]) => e.label && e.kind !== 'woods'); if (ex) { await walkOut(ex[0]); await goPlace(i.place); } return; }
     if (a.type === 'do' || a.type === 'source') { if (a.as === 'roo' && S().control !== 'roo') { g.knack(); await settle(); } await doAt(a.stand); return; }
