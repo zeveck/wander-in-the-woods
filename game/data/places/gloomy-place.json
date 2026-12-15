@@ -1,0 +1,22 @@
+{
+  "id": "gloomy-place",
+  "name": "Eeyore's Gloomy Place",
+  "grid": [4, 2],
+  "homeOf": ["eeyore"],
+  "homeEdge": "s",
+  "mood": "misty",
+  "backdrop": "misty",
+  "ground": "bog",
+  "edges": {},
+  "start": [-0.2, 0.25],
+  "stands": {"puddle": [0, 0.05], "door": [-0.2, 0.15]},
+  "water": [{"flow": [0.01, 0], "poly": [[-0.3, -0.35], [0.25, -0.4], [0.35, -0.1], [-0.25, -0.05]]}],
+  "pieces": [
+    {"model": "rushes", "at": [-0.9, -0.55]},
+    {"model": "thistle-patch", "at": [0.8, -0.5]},
+    {"model": "rushes", "at": [0.5, 0.45]},
+    {"model": "gorse", "at": [1.05, 0.15], "role": "gorse-clump"}
+  ],
+  "spots": [{"id": "eeyore-gorse", "knack": "plod", "at": [1.05, 0.15], "find": "eeyore-thistle-first"}],
+  "arrival": {"default": ""}
+}

@@ -1,0 +1,19 @@
+{
+  "id": "pine-wood",
+  "name": "The Little Pine Wood",
+  "grid": [2, 2],
+  "homeOf": [],
+  "mood": "pine",
+  "backdrop": "pine",
+  "ground": "needles",
+  "edges": {},
+  "pieces": [
+    {"model": "pine", "at": [-1, -0.65]},
+    {"model": "pine", "at": [-0.3, -0.8]},
+    {"model": "pine", "at": [0.9, -0.7]},
+    {"model": "stick-house", "at": [0.35, -0.35], "role": "eeyore-house"},
+    {"model": "stick-heap", "at": [-0.7, 0.3], "role": "stick-heap"}
+  ],
+  "variants": {"no-house": {"remove": ["eeyore-house"]}},
+  "arrival": {"default": ""}
+}

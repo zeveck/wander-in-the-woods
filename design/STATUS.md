@@ -1,0 +1,60 @@
+# A Wander in the Woods
+
+## Requests
+
+1. (new game) `A gentle 3D stop-motion claymation exploration game in the Hundred Acre Wood, after A. A. Milne's Winnie-the-Pooh (1926) and The House at Pooh Corner (1928), with E. H. Shepard's original drawings as the only reference for the look of the friends and the Forest. You choose a friend (Pooh, Piglet, Eeyore, Owl, Rabbit, Kanga and Roo, Tigger) and explore the Wood as them. It's about exploration, whimsy and the beauty of the woods: the fun and imagination of the books and a little beyond. Nobody is ever hurt, and there's no failing, only finding.
+
+The Wood is a map of screens. Each screen is a small clay diorama of one place in the Wood that you walk around in, and from most screens you can go north, south, east or west, unless there's a reason you can't (a stream, a steep bank, a big tree, a fence).
+
+There are two kinds of screens:
+- Explicit path screens are hand-made. Some of their exits are defined to lead to another explicit screen, forming paths to planned places, finds, challenges and moments: Pooh's house, Piglet's house, Owl's house, Eeyore's Gloomy Place, Rabbit's house, Kanga's house, Poohsticks Bridge, the Six Pine Trees, the Heffalump trap, the Woozle tracks round the spinney, the floody place, the Enchanted Place at the top of the Forest, and so on. Use only places, events and things from these two books, or new ones in their spirit.
+- Woods screens are generated. Taking an exit on a path screen that isn't defined puts you on a generated woods screen: lovely, varied, sometimes with a small thing to find. Generated screens stay the same if you come back to them in the same visit.
+
+The rules for getting lost and found:
+- From a woods screen, each exit has a chance to bring you back onto the explicit paths. If it does, you land on a path screen within N steps (along the paths) of the screen where you left them, where N is the number of woods screens you have crossed since leaving. Otherwise it leads to another woods screen. Tune the chance so wandering feels like an adventure, not a maze.
+- Going south three times in a row through the woods always brings you home: back to the friend's own home area, the way Pooh finds his way home through the mist by thinking of his honey pots.
+
+The explicit paths, the places and the things to find are all data, so more paths, places and finds can be added later without changing the code. Make the first set enough to fill out a satisfying first game.
+
+Each friend has their own home, things they love to find and collect (Pooh's honey pots, Piglet's haycorns, Eeyore's thistles, Owl's letters, Rabbit's carrots and his Relations, Kanga and Roo's things, Tigger's search for what Tiggers like), and a way of moving that suits them. Some places are only reachable, or only make sense, for certain friends. Along the paths are little puzzles and gentle challenges from the books (Poohsticks, catching a Heffalump, tracking the Woozles, finding Eeyore's tail, a house for Eeyore, Piglet entirely surrounded by water, getting Tigger down from the tree) and small moments where friends meet and talk in Milne's voice. A journal keeps what you've found, and progress is saved.
+
+--share-design --art-sheet --walkthrough --trailer --gamepad --feedback --publish --budget 50 --no-confirm`
+
+- "A Wander in the Woods makes more sense? It's called the 100 Acre Woods, and that has better alliteration?" → the game is now *A Wander in the Woods* (folder wander-in-the-woods/).
+
+## Settings
+
+- Platform: both (desktop and phone)
+- Target: web
+- Stop-motion: yes
+- 3D: yes
+- Kinds: adventure (exploration)
+- Scope: large (seven friends, many places, a world to explore)
+- Gamepad: yes
+- Feedback: on
+- Budget: $50
+- Rounds: 2
+- Share design: page (mockups $5 of the budget)
+- Art sheet: yes · Walkthrough: yes · Trailer: yes
+- Publish: yes, at the end (GAMEGEN_DOMAIN synapticnoise.com, gallery zeveck/synapticnoise, plans page synapticnoise.com/plans, making-of on)
+- No-confirm: yes
+- Credit: Rich Conlan (from GAMEGEN_CREDIT)
+- ElevenLabs tier: creator
+- Available: imagegen2, nanogen, audiogen, anim8gen, claygen, playwright-cli, ffmpeg, Pillow; 32 cores, 47 GB
+- Game folder: wander-in-the-woods/ (a new folder, next to other projects)
+- Plans page: yes
+- Design shared: https://synapticnoise.com/plans/wander-in-the-woods/
+- Carry-over from expotition: credit only Milne's two books and Shepard's drawings as the source, and name no film studio anywhere (README, credits, pages, alt text).
+
+## Phases
+
+- [x] 1 Brief: design/BRIEF.md, with the checklist of everything asked for.
+- [x] 2 Design: large scope; 7 friends, 28 path places, 8 woods moods, 13 tales, journal. Cast reused from expotition's clay models.
+- [x] 3 Design review: two rounds (round 1: 30 findings, 4 must-fix; round 2: 29 findings, 3 must-fix), all fixed; converged. Re-read against the request: everything is in. Camera settled on a test page (game/spike).
+- [x] 3b Share design: page with 3 mock pictures, map and cast; card on the plans page (Planned)
+- [x] 4 Art and audio: 113 clay models (8 friends, Christopher Robin, Heffalump, Woozle, 9 creatures, 18 trees/tree-houses, 34 places/props/undergrowth, 41 finds and props), 10 backdrops + journal paper, 11 music, 10 ambience, 11 pips/chime, 76 effects. $21.58 of $50. Walk speeds re-set from measured clip speeds. Art sheet: https://synapticnoise.com/plans/wander-in-the-woods/art/. Pooh's larder: in code.
+- [ ] 5 Build
+- [ ] 6 Play-test
+- [ ] 7 Final review
+- [ ] 8 Polish (+ walkthrough, trailer)
+- [ ] 9 Wrap up (+ publish)

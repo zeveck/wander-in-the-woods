@@ -1,0 +1,18 @@
+{
+  "id": "bee-tree",
+  "name": "The Bee Tree",
+  "grid": [2, 5],
+  "homeOf": [],
+  "mood": "beech",
+  "backdrop": "beech",
+  "ground": "moss",
+  "edges": {},
+  "stands": {"hole": [-0.35, -0.4], "foot": [-0.6, -0.2]},
+  "pieces": [
+    {"model": "bee-tree", "at": [-0.35, -0.6], "role": "bee-tree"},
+    {"model": "gorse", "at": [-0.85, -0.25], "role": "gorse-bush"},
+    {"model": "beech-tree", "at": [1.1, -0.7]},
+    {"model": "foxglove", "at": [0.7, 0.45]}
+  ],
+  "arrival": {"default": ""}
+}

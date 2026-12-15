@@ -1,0 +1,42 @@
+{
+  "id": "piglets-house",
+  "name": "Piglet's House",
+  "grid": [1, 4],
+  "homeOf": ["piglet"],
+  "homeEdge": "n",
+  "mood": "beech",
+  "backdrop": "beech",
+  "ground": "moss",
+  "edges": {},
+  "start": [-0.35, -0.1],
+  "stands": {"door": [-0.45, -0.25]},
+  "pieces": [
+    {"model": "piglet-house", "at": [-0.55, -0.6], "role": "house"},
+    {"model": "notice-board", "at": [-0.15, -0.5], "sign": "TRESPASSERS W"},
+    {"model": "piglet-table", "at": [0.1, -0.35]},
+    {"model": "root-arch", "at": [0.85, -0.2], "role": "root-arch"},
+    {"model": "fern", "at": [-1, 0.45]}
+  ],
+  "spots": [{"id": "piglet-root", "knack": "squeeze", "at": [0.85, -0.2], "find": "piglet-haycorn-first"}],
+  "variants": {
+    "flooded": {
+      "weather": "rain",
+      "homeEdge": null,
+      "confinesHome": true,
+      "edges": {
+        "n": {"kind": "crossing", "crossing": "flood"},
+        "e": {"kind": "crossing", "crossing": "flood"},
+        "s": {"kind": "crossing", "crossing": "flood"},
+        "w": {"kind": "crossing", "crossing": "flood"}
+      },
+      "water": [
+        {
+          "flow": [0.05, 0.02],
+          "poly": [[-1.5, -1], [1.5, -1], [1.5, 1], [-1.5, 1]],
+          "hole": [[-1, -0.9], [0.3, -0.9], [0.45, 0.2], [-0.2, 0.45], [-1.1, 0.1]]
+        }
+      ]
+    }
+  },
+  "arrival": {"default": ""}
+}

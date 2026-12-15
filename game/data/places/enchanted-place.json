@@ -1,0 +1,27 @@
+{
+  "id": "enchanted-place",
+  "name": "Galleons Lap",
+  "longName": "Galleons Lap, the Enchanted Place",
+  "grid": [3, 7],
+  "homeOf": [],
+  "mood": "heath",
+  "backdrop": "forest-top",
+  "ground": "heath",
+  "edges": {"n": {"kind": "blocked", "reason": "edge"}},
+  "stands": {"sit": [0, -0.25]},
+  "pieces": [
+    {"model": "pine", "at": [-0.83, -0.42], "rot": 189, "scale": 1},
+    {"model": "pine", "at": [-0.41, -0.86], "rot": 240, "scale": 1},
+    {"model": "pine", "at": [0.31, -0.9], "rot": 292, "scale": 1},
+    {"model": "pine", "at": [0.8, -0.5], "rot": 343, "scale": 1},
+    {"model": "pine", "at": [0.69, 0.03], "rot": 35, "scale": 1},
+    {"model": "pine", "at": [-0.62, 0.1], "rot": 138, "scale": 1},
+    {"model": "beech-tree", "at": [-1.25, 0.25], "rot": 20},
+    {"model": "beech-tree", "at": [1.25, 0.2], "rot": 200},
+    {"model": "heather", "at": [-0.5, 0.55]},
+    {"model": "heather", "at": [0.55, 0.6]},
+    {"model": "heather", "at": [0.2, -0.2]},
+    {"model": "big-stone", "at": [-0.35, -0.25], "scale": 0.7}
+  ],
+  "arrival": {"default": ""}
+}

@@ -1,0 +1,23 @@
+{
+  "id": "bramble-hollow",
+  "name": "The Bramble Hollow",
+  "grid": [0, 3],
+  "homeOf": [],
+  "mood": "bluebell",
+  "backdrop": "bluebell",
+  "ground": "moss",
+  "edges": {
+    "s": {"kind": "blocked", "reason": "bramble"},
+    "e": {"kind": "blocked", "reason": "bramble"},
+    "w": {"kind": "blocked", "reason": "bramble"}
+  },
+  "burrow": [-0.6, 0.3],
+  "pieces": [
+    {"model": "bramble", "at": [-0.8, -0.6]},
+    {"model": "bramble", "at": [0.8, -0.6]},
+    {"model": "bramble", "at": [0.2, -0.75]},
+    {"model": "burrow", "at": [-0.6, 0.3], "role": "burrow"},
+    {"model": "bluebells", "at": [0.6, 0.3]}
+  ],
+  "arrival": {"default": ""}
+}

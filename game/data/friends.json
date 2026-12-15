@@ -1,0 +1,269 @@
+{
+ "playable": [
+  "pooh",
+  "piglet",
+  "eeyore",
+  "owl",
+  "rabbit",
+  "kanga",
+  "tigger"
+ ],
+ "friends": {
+  "pooh": {
+   "name": "Pooh",
+   "home": "pooh-house",
+   "model": "pooh",
+   "height": 0.35,
+   "radius": 0.1,
+   "speed": 0.45,
+   "crosses": [],
+   "knack": {
+    "id": "think",
+    "label": "Think",
+    "at": "Think"
+   },
+   "collects": {
+    "name": "honey pots",
+    "one": "honey pot",
+    "model": "honey-pot"
+   },
+   "colour": "#d9a441",
+   "pip": "bassoon",
+   "footstep": "pooh",
+   "homeThought": "Pooh thought of his honey pots, and his feet took him home.",
+   "firstMorning": [
+    "It was a fine morning, and Pooh thought he would see what was about.",
+    "There was a smell of honey somewhere."
+   ]
+  },
+  "piglet": {
+   "name": "Piglet",
+   "home": "piglets-house",
+   "model": "piglet",
+   "height": 0.22,
+   "radius": 0.06,
+   "speed": 0.45,
+   "scamper": 0.48,
+   "crosses": [
+    "gap"
+   ],
+   "knack": {
+    "id": "squeeze",
+    "label": "Squeeze"
+   },
+   "collects": {
+    "name": "haycorns",
+    "one": "haycorn",
+    "model": "haycorn"
+   },
+   "colour": "#eab5b0",
+   "pip": "piccolo",
+   "footstep": "piglet",
+   "homeThought": "Piglet thought of his haycorns, and there was his own front door.",
+   "firstMorning": [
+    "It was a bright, brave sort of morning, and Piglet felt Quite Brave about it.",
+    "Something small and round was tucked under the root by his door."
+   ],
+   "gait": "run"
+  },
+  "eeyore": {
+   "name": "Eeyore",
+   "home": "gloomy-place",
+   "model": "eeyore",
+   "height": 0.38,
+   "radius": 0.14,
+   "speed": 0.42,
+   "crosses": [
+    "stream",
+    "thicket"
+   ],
+   "knack": {
+    "id": "plod",
+    "label": "Plod on"
+   },
+   "collects": {
+    "name": "thistles",
+    "one": "thistle",
+    "model": "thistle"
+   },
+   "colour": "#8d8a88",
+   "pip": "tuba",
+   "footstep": "eeyore",
+   "homeThought": "Eeyore thought of nothing in particular, and there it was.",
+   "firstMorning": [
+    "It was a morning, Eeyore supposed. They do keep coming.",
+    "There was a thistle in the middle of that gorse. Not that anyone would care."
+   ]
+  },
+  "owl": {
+   "name": "Owl",
+   "home": "owls-house",
+   "model": "owl",
+   "height": 0.3,
+   "radius": 0.09,
+   "speed": 0.24,
+   "flySpeed": 0.85,
+   "flyHeight": 0.18,
+   "crosses": [
+    "stream",
+    "bank",
+    "thicket",
+    "flood"
+   ],
+   "crossesFlying": true,
+   "knack": {
+    "id": "fly",
+    "label": "Fly",
+    "labelOff": "Land"
+   },
+   "collects": {
+    "name": "letters",
+    "one": "letter",
+    "model": "letter"
+   },
+   "colour": "#8a6440",
+   "pip": "flute",
+   "footstep": "owl",
+   "homeThought": "Owl thought of his notepaper and his comfortable chair, and found he was home.",
+   "firstMorning": [
+    "A Morning of Some Importance, Owl decided, stepping out of The Chestnuts.",
+    "Up on that branch, unless he was much mistaken, was a Letter."
+   ]
+  },
+  "rabbit": {
+   "name": "Rabbit",
+   "home": "rabbits-house",
+   "model": "rabbit",
+   "height": 0.37,
+   "radius": 0.09,
+   "speed": 0.75,
+   "crosses": [
+    "gap"
+   ],
+   "burrows": true,
+   "knack": {
+    "id": "dig",
+    "label": "Dig"
+   },
+   "collects": {
+    "name": "carrots",
+    "one": "carrot",
+    "model": "carrot"
+   },
+   "meets": "relations",
+   "colour": "#a07a55",
+   "pip": "clarinet",
+   "footstep": "rabbit",
+   "homeThought": "Rabbit thought of his carrots, all in their rows, and there they were.",
+   "firstMorning": [
+    "A Busy Day, Rabbit told himself. Things to Organize.",
+    "And first, that carrot under the little bank, which had no business being there."
+   ],
+   "hide": [
+    "paper",
+    "pencil"
+   ]
+  },
+  "kanga": {
+   "name": "Kanga",
+   "fullName": "Kanga and Roo",
+   "home": "kangas-house",
+   "model": "kanga",
+   "height": 0.41,
+   "radius": 0.12,
+   "speed": 0.65,
+   "crosses": [
+    "bank"
+   ],
+   "hasRoo": true,
+   "knack": {
+    "id": "roo",
+    "label": "Roo, hop out",
+    "labelIn": "Roo, hop in"
+   },
+   "collects": {
+    "name": "Roo's Interesting Things",
+    "one": "Interesting Thing",
+    "model": "feather"
+   },
+   "colour": "#b08a62",
+   "pip": "horn",
+   "footstep": "kanga",
+   "homeThought": "Kanga thought of supper and bathtime, and bounded home.",
+   "firstMorning": [
+    "It was a fine washing day, and Kanga stepped out to see to it.",
+    "\"Mama! There's a feather under the bench!\" said Roo."
+   ],
+   "rooNode": "roo"
+  },
+  "roo": {
+   "name": "Roo",
+   "subOf": "kanga",
+   "model": "roo",
+   "height": 0.16,
+   "radius": 0.05,
+   "speed": 0.55,
+   "crosses": [
+    "gap"
+   ],
+   "gapAloneToPathOnly": true,
+   "knack": {
+    "id": "roo-in",
+    "label": "Back to Mama"
+   },
+   "colour": "#c8a27a",
+   "pip": "whistle",
+   "footstep": "roo"
+  },
+  "tigger": {
+   "name": "Tigger",
+   "home": "kangas-house",
+   "model": "tigger",
+   "height": 0.38,
+   "radius": 0.1,
+   "speed": 0.6,
+   "crosses": [
+    "bank"
+   ],
+   "knack": {
+    "id": "bounce",
+    "label": "Bounce"
+   },
+   "collects": {
+    "name": "Things to Try",
+    "one": "Thing to Try",
+    "model": "beech-nuts"
+   },
+   "colour": "#c8963e",
+   "stripes": "#6e4a2a",
+   "pip": "xylophone",
+   "footstep": "tigger",
+   "homeThought": "Tigger thought of breakfast, and bounced all the way home.",
+   "firstMorning": [
+    "Tigger woke up feeling Very Bouncy, which was how he usually felt.",
+    "Up on that bank was something that might be Breakfast."
+   ]
+  }
+ },
+ "npcs": {
+  "robin": {
+   "name": "Christopher Robin",
+   "model": "robin",
+   "height": 0.62,
+   "radius": 0.1,
+   "colour": "#7f9b7a",
+   "pip": "recorder",
+   "home": "christopher-robins",
+   "stand": "step"
+  }
+ },
+ "maxClipRate": 1.6,
+ "airborneLift": {
+  "clips": [
+   "fall",
+   "float",
+   "jump"
+  ],
+  "y": 0.015
+ }
+}

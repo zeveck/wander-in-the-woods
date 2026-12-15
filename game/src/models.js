@@ -1,0 +1,181 @@
+// models.js: every model by name from data/models.json. A model whose GLB is ready is loaded once and cloned
+// (SkeletonUtils for puppets); anything missing gets a stand-in made of clay shapes at the same height, so the
+// real models drop in later by name. Everything goes through applyClay: set pieces never boil.
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { applyClay, bead } from '../vendor/claygen/kit/clay.js';
+
+const loader = new GLTFLoader();
+const cache = new Map();   // id -> Promise<{ root, clips, standIn }>
+let MODELS = {}, CLAY_OPTS = {};
+export const UNIT = 0.35;  // the scene's clay unit: Pooh's height
+
+export function initModels(models, { phone = false } = {}) { MODELS = models; CLAY_OPTS = phone ? { prints: 0 } : {}; }
+export const modelInfo = (id) => MODELS[id];
+
+const isPuppet = (m) => m && (m.kind === 'puppet' || m.kind === 'creature');
+
+// Load (once) and clay a model's template.
+export function loadModel(id) {
+  if (cache.has(id)) return cache.get(id);
+  const m = MODELS[id];
+  const p = (async () => {
+    if (m && m.status === 'ready') {
+      try {
+        const gltf = await loader.loadAsync(`assets/models/${m.file}`);
+        const root = gltf.scene;
+        root.updateWorldMatrix(true, true);
+        if (isPuppet(m)) applyClay(root, { unit: UNIT, ...CLAY_OPTS });
+        else applyClay(root, { still: true, boil: 0, unit: UNIT, ...CLAY_OPTS });
+        return { root, clips: gltf.animations || [], standIn: false };
+      } catch (e) { console.warn(`model ${id}: ${e.message}; using a stand-in`); }
+    }
+    const root = standIn(id, m);
+    if (isPuppet(m)) applyClay(root, { still: false, ...CLAY_OPTS });
+    else applyClay(root, { still: true, boil: 0, ...CLAY_OPTS });
+    return { root, clips: [], standIn: true };
+  })();
+  cache.set(id, p);
+  return p;
+}
+
+export function preload(ids) { return Promise.all([...new Set(ids)].map((id) => loadModel(id))); }
+
+// A placed copy: { object, clips, standIn }. scale multiplies the model's own size (and its `show` scale).
+export async function instance(id, { scale = 1 } = {}) {
+  const t = await loadModel(id);
+  const m = MODELS[id] || {};
+  const object = isPuppet(m) && !t.standIn ? SkeletonUtils.clone(t.root) : t.root.clone(true);
+  const holder = new THREE.Group();
+  holder.name = id;
+  holder.add(object);
+  holder.scale.setScalar(scale * (m.show ?? 1));
+  holder.userData = { model: id, standIn: t.standIn, clips: t.clips, inner: object };
+  return holder;
+}
+
+// Many copies of a small model as InstancedMeshes, one per primitive; transforms: [{ at:[x,z], rot, scale, y }].
+export async function instanced(id, transforms, { shadow = false } = {}) {
+  const t = await loadModel(id);
+  const m = MODELS[id] || {};
+  const g = new THREE.Group();
+  t.root.updateWorldMatrix(true, true);
+  const meshes = [];
+  t.root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  for (const mesh of meshes) {
+    const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, transforms.length);
+    im.castShadow = shadow; im.receiveShadow = true;
+    transforms.forEach((tr, i) => {
+      q.setFromAxisAngle(up, ((tr.rot ?? 0) * Math.PI) / 180);
+      s.setScalar((tr.scale ?? 1) * (m.show ?? 1));
+      p.set(tr.at[0], tr.y ?? 0, tr.at[1]);
+      M4.compose(p, q, s).multiply(mesh.matrixWorld);
+      im.setMatrixAt(i, M4);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    g.add(im);
+  }
+  return g;
+}
+
+// ------------------------------------------------------------------------------------------------ stand-ins
+const mat = (c) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: 0.85 });
+function mesh(geom, colour, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(geom, mat(colour)); o.position.set(x, y, z); return o; }
+const sph = (r, ws = 14) => new THREE.SphereGeometry(r, ws, Math.max(8, ws * 0.7));
+const cyl = (r0, r1, h, s = 12) => new THREE.CylinderGeometry(r0, r1, h, s);
+const lighter = (c, k = 0.25) => '#' + new THREE.Color(c).lerp(new THREE.Color('#fff4e0'), k).getHexString();
+const darker = (c, k = 0.3) => '#' + new THREE.Color(c).lerp(new THREE.Color('#2a2018'), k).getHexString();
+
+export function standIn(id, m = { height: 0.2, standIn: { shape: 'box', colour: '#9a8a70' } }) {
+  const H = m.height ?? 0.2, s = m.standIn || { shape: 'box', colour: '#9a8a70' }, c = s.colour || '#9a8a70';
+  const g = new THREE.Group();
+  g.name = 'standin-' + id;
+  const add = (o) => (g.add(o), o);
+  switch (s.shape) {
+    case 'puppet': {
+      const long = !!s.long, bodyH = H * 0.42, r = H * (long ? 0.16 : 0.2);
+      const body = add(mesh(new THREE.CapsuleGeometry(r, bodyH * 0.6, 6, 12), c, 0, r + bodyH * 0.3 + H * 0.06, 0));
+      if (long) { body.rotation.x = Math.PI / 2; body.position.y = H * 0.32; body.scale.set(1, 1.3, 1); }
+      if (s.belly) add(mesh(sph(r * 0.75), s.belly, 0, body.position.y - H * 0.02, long ? r * 0.3 : r * 0.45)).scale.set(1, 1.1, 0.6);
+      for (const sx of [-1, 1]) add(mesh(cyl(r * 0.32, r * 0.36, H * 0.14, 8), darker(c, 0.1), sx * r * 0.5, H * 0.07, long ? sx * 0 : 0));
+      if (long) for (const sx of [-1, 1]) add(mesh(cyl(r * 0.3, r * 0.32, H * 0.14, 8), darker(c, 0.1), sx * r * 0.5, H * 0.07, -r * 1.4));
+      const headR = H * (long ? 0.14 : 0.17), hy = long ? H * 0.62 : H * 0.8, hz = long ? r * 1.6 : 0;
+      add(mesh(sph(headR), s.head || c, 0, hy, hz));
+      add(mesh(sph(headR * 0.45), lighter(s.head || c, 0.35), 0, hy - headR * 0.25, hz + headR * 0.8)).scale.set(1, 0.8, 0.8);
+      for (const sx of [-1, 1]) { const e = new THREE.Mesh(sph(headR * 0.13, 8), bead(0x15110e)); e.position.set(sx * headR * 0.38, hy + headR * 0.15, hz + headR * 0.86); add(e); }
+      const ear = { round: () => sph(headR * 0.32, 10), pointy: () => new THREE.ConeGeometry(headR * 0.28, headR * 0.55, 8), tall: () => new THREE.CapsuleGeometry(headR * 0.16, headR * 0.9, 4, 8), long: () => new THREE.CapsuleGeometry(headR * 0.15, headR * 1.0, 4, 8), tufts: () => new THREE.ConeGeometry(headR * 0.18, headR * 0.45, 6) }[s.ears];
+      if (ear) for (const sx of [-1, 1]) { const e = add(mesh(ear(), darker(s.head || c, 0.1), sx * headR * 0.62, hy + headR * (s.ears === 'tall' || s.ears === 'long' ? 1.05 : 0.8), hz - headR * 0.1)); e.rotation.z = -sx * (s.ears === 'long' ? 0.9 : 0.25); }
+      if (s.hair) add(mesh(sph(headR * 1.02), s.hair, 0, hy + headR * 0.25, hz - headR * 0.12)).scale.set(1, 0.7, 1);
+      if (s.stripes) for (let i = 0; i < 3; i++) add(mesh(new THREE.TorusGeometry(r * 1.01, r * 0.08, 6, 16), s.stripes, 0, body.position.y - bodyH * 0.25 + i * bodyH * 0.25, 0)).rotation.x = Math.PI / 2;
+      if (s.pouch) add(mesh(sph(r * 0.5), lighter(c, 0.2), 0, body.position.y - H * 0.05, r * 0.7)).scale.set(1.1, 0.9, 0.6);
+      if (s.round) body.scale.set(1.15, 1, 1.1);
+      break;
+    }
+    case 'blob': add(mesh(sph(H * 0.5, 10), c, 0, H * 0.5, 0)).scale.set(1.2, 0.8, 1.4); break;
+    case 'tree': case 'pine': case 'willow': {
+      const tr = H * 0.06;
+      add(mesh(cyl(tr * 0.8, tr * 1.2, H * 0.7, 9), c, 0, H * 0.35, 0));
+      if (s.shape === 'pine') for (let i = 0; i < 4; i++) add(mesh(new THREE.ConeGeometry(H * (0.26 - i * 0.045), H * 0.3, 10), s.leaves, 0, H * (0.48 + i * 0.15), 0));
+      else if (s.shape === 'willow') add(mesh(sph(H * 0.32, 12), s.leaves, 0, H * 0.72, 0)).scale.set(1.2, 0.9, 1.2);
+      else for (const [x, y, z, r] of [[0, 0.82, 0, 0.27], [-0.17, 0.7, 0.05, 0.2], [0.18, 0.68, -0.05, 0.21], [0.03, 0.62, 0.16, 0.16]]) add(mesh(sph(H * r, 11), s.leaves, H * x, H * y, H * z));
+      break;
+    }
+    case 'tree-house': {
+      add(mesh(cyl(H * 0.16, H * 0.22, H * 0.75, 12), c, 0, H * 0.375, 0));
+      add(mesh(new THREE.BoxGeometry(H * 0.13, H * 0.2, H * 0.04), s.door || '#8a6040', 0, H * 0.1, H * 0.19));
+      if (s.hole) add(mesh(sph(H * 0.05, 8), '#2a2018', 0, H * 0.62, H * 0.15));
+      for (const [x, y, z, r] of [[0, 0.88, 0, 0.32], [-0.22, 0.74, 0.04, 0.22], [0.24, 0.72, -0.05, 0.23]]) add(mesh(sph(H * r, 12), s.leaves || '#7d9450', H * x, H * y, H * z));
+      break;
+    }
+    case 'bank-house': {
+      add(mesh(sph(H * 0.9, 16), c, 0, 0, 0)).scale.set(1.0, 0.8, 0.55);
+      const n = s.doors || 1;
+      for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : (i / (n - 1) - 0.5) * H * 1.3; add(mesh(new THREE.CircleGeometry(H * (n === 1 ? 0.18 : 0.08), 16), s.door || '#6a4a30', x, H * (n === 1 ? 0.2 : 0.12), H * 0.47)); }
+      break;
+    }
+    case 'bridge': {
+      const span = s.span || 1.4;
+      add(mesh(new THREE.BoxGeometry(span, 0.03, 0.5), c, 0, 0.065, 0));
+      for (const z of [-0.24, 0.24]) { add(mesh(new THREE.BoxGeometry(span * 0.75, 0.02, 0.02), darker(c, 0.1), 0, 0.2, z)); for (let i = -2; i <= 2; i++) add(mesh(new THREE.BoxGeometry(0.025, 0.14, 0.025), darker(c, 0.1), i * span * 0.18, 0.13, z)); }
+      break;
+    }
+    case 'signpost': add(mesh(new THREE.BoxGeometry(0.025, H, 0.025), c, 0, H / 2, 0)); add(mesh(new THREE.BoxGeometry(0.24, 0.07, 0.02), lighter(c, 0.2), 0, H * 0.83, 0)); break;
+    case 'notice': add(mesh(new THREE.BoxGeometry(0.1, 0.08, 0.004), c, 0, 0.05, 0)); break;
+    case 'board': add(mesh(new THREE.BoxGeometry(0.02, H * 0.55, 0.02), darker(c), 0, H * 0.275, 0)); add(mesh(new THREE.BoxGeometry(0.22, 0.14, 0.02), lighter(c, 0.15), 0, H * 0.72, 0)); break;
+    case 'pole': add(mesh(cyl(0.012, 0.015, H, 8), c, 0, H / 2, 0)); add(mesh(new THREE.BoxGeometry(0.18, 0.09, 0.01), '#efe6cf', 0, H * 0.8, 0.01)); break;
+    case 'burrow': add(mesh(sph(0.1, 12), '#a08a60', 0, 0, 0)).scale.set(1.3, 0.45, 1.1); add(mesh(new THREE.CircleGeometry(0.05, 14), '#2a2018', 0, 0.035, 0.07)).rotation.x = -0.6; break;
+    case 'door': add(mesh(new THREE.BoxGeometry(0.12, 0.2, 0.03), c, 0, 0.1, 0)); break;
+    case 'sticks': case 'stick-house':
+      if (s.shape === 'stick-house') add(mesh(new THREE.ConeGeometry(H * 0.8, H, 8, 1, true), c, 0, H / 2, 0));
+      for (let i = 0; i < 9; i++) { const st = add(mesh(cyl(0.008, 0.008, 0.25, 5), i % 2 ? c : darker(c, 0.15), (i - 4) * 0.025, 0.01 + (i % 3) * 0.015, (i % 2) * 0.03)); st.rotation.z = Math.PI / 2; st.rotation.y = (i - 4) * 0.3; }
+      break;
+    case 'patch': add(mesh(new THREE.BoxGeometry(0.4, 0.04, 0.25), c, 0, 0.02, 0)); for (let i = 0; i < 6; i++) add(mesh(sph(0.025, 6), '#6e9a4a', -0.15 + (i % 3) * 0.15, 0.05, -0.06 + Math.floor(i / 3) * 0.12)); break;
+    case 'line': for (const x of [-0.35, 0.35]) add(mesh(cyl(0.01, 0.01, H, 6), '#8a6a48', x, H / 2, 0)); add(mesh(cyl(0.003, 0.003, 0.7, 4), c, 0, H * 0.95, 0)).rotation.z = Math.PI / 2; for (let i = 0; i < 3; i++) add(mesh(new THREE.BoxGeometry(0.08, 0.1, 0.005), ['#e8d8c8', '#c8d8e0', '#e0c8c0'][i], -0.2 + i * 0.2, H * 0.83, 0)); break;
+    case 'box': add(mesh(new THREE.BoxGeometry(H * 0.9, H, H * 0.6), c, 0, H / 2, 0)); break;
+    case 'bench': add(mesh(new THREE.BoxGeometry(0.3, 0.025, 0.1), c, 0, H, 0)); for (const x of [-0.12, 0.12]) add(mesh(new THREE.BoxGeometry(0.025, H, 0.08), darker(c), x, H / 2, 0)); break;
+    case 'tub': add(mesh(cyl(0.13, 0.1, H, 14), c, 0, H / 2, 0)); break;
+    case 'table': add(mesh(cyl(0.07, 0.07, 0.015, 12), c, 0, H, 0)); add(mesh(cyl(0.012, 0.015, H, 6), darker(c), 0, H / 2, 0)); break;
+    case 'arch': add(mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 12, Math.PI), c, 0, 0, 0)); break;
+    case 'fence': for (const x of [-0.24, 0, 0.24]) add(mesh(new THREE.BoxGeometry(0.025, H, 0.025), c, x, H / 2, 0)); for (const y of [0.1, 0.2]) add(mesh(new THREE.BoxGeometry(0.5, 0.02, 0.015), c, 0, y, 0)); break;
+    case 'gate': for (const x of [-0.12, 0.12]) add(mesh(new THREE.BoxGeometry(0.025, H, 0.025), c, x, H / 2, 0)); for (const y of [0.08, 0.18]) add(mesh(new THREE.BoxGeometry(0.24, 0.02, 0.012), lighter(c, 0.1), 0, y, 0)); break;
+    case 'tuft': for (let i = 0; i < 5; i++) { const t = add(mesh(new THREE.ConeGeometry(H * 0.12, H, 5), i % 2 ? c : lighter(c, 0.12), Math.cos(i * 1.3) * H * 0.2, H / 2, Math.sin(i * 1.3) * H * 0.2)); t.rotation.z = Math.cos(i * 2.1) * 0.3; t.rotation.x = Math.sin(i * 2.1) * 0.3; } break;
+    case 'bush': for (const [x, y, z, r] of [[0, 0.5, 0, 0.45], [-0.35, 0.35, 0.1, 0.35], [0.35, 0.38, -0.05, 0.37], [0.05, 0.3, 0.3, 0.3]]) add(mesh(sph(H * r, 10), c, H * x, H * y, H * z)); if (id === 'gorse') for (let i = 0; i < 6; i++) add(mesh(sph(H * 0.06, 6), '#e0b840', Math.cos(i) * H * 0.4, H * (0.5 + 0.1 * Math.sin(i * 3)), Math.sin(i) * H * 0.35)); break;
+    case 'rock': add(mesh(new THREE.DodecahedronGeometry(H * 0.6, 1), c, 0, H * 0.35, 0)).scale.set(1.3, 0.8, 1); break;
+    case 'log': add(mesh(cyl(H * 0.5, H * 0.5, 0.4, 10), c, 0, H * 0.5, 0)).rotation.z = Math.PI / 2; break;
+    case 'stump': add(mesh(cyl(H * 0.45, H * 0.55, H, 10), c, 0, H / 2, 0)); add(mesh(cyl(H * 0.42, H * 0.42, 0.005, 10), '#c8a878', 0, H + 0.003, 0)); break;
+    case 'toadstool': add(mesh(cyl(H * 0.15, H * 0.18, H * 0.6, 6), '#ece0c8', 0, H * 0.3, 0)); add(mesh(sph(H * 0.4, 10), c, 0, H * 0.65, 0)).scale.set(1, 0.55, 1); break;
+    case 'pot': add(mesh(cyl(H * 0.36, H * 0.3, H * 0.8, 14), c, 0, H * 0.4, 0)); add(mesh(new THREE.TorusGeometry(H * 0.3, H * 0.06, 6, 14), lighter(c, 0.1), 0, H * 0.82, 0)).rotation.x = Math.PI / 2; break;
+    case 'nut': add(mesh(sph(H * 0.32, 10), c, 0, H * 0.32, 0)).scale.set(1, 1.15, 1); add(mesh(sph(H * 0.2, 8), darker(c, 0.2), 0, H * 0.62, 0)).scale.set(1, 0.5, 1); break;
+    case 'thistle': add(mesh(cyl(H * 0.03, H * 0.04, H * 0.6, 5), '#6e8a4a', 0, H * 0.3, 0)); add(mesh(sph(H * 0.2, 8), c, 0, H * 0.75, 0)); break;
+    case 'paper': add(mesh(new THREE.BoxGeometry(H * 0.8, H * 0.6, 0.01), c, 0, H * 0.3, 0)).rotation.x = -0.3; break;
+    case 'carrot': { const k = add(mesh(new THREE.ConeGeometry(H * 0.15, H * 0.7, 8), c, 0, H * 0.35, 0)); k.rotation.z = Math.PI; k.position.y = H * 0.4; add(mesh(new THREE.ConeGeometry(H * 0.1, H * 0.3, 5), '#6e9a4a', 0, H * 0.85, 0)); break; }
+    case 'stick': add(mesh(cyl(H * 0.06, H * 0.07, H * 1.6, 6), c, 0, H * 0.06, 0)).rotation.z = Math.PI / 2; break;
+    case 'balloon': add(mesh(sph(H * 0.35, 12), c, 0, H * 0.65, 0)).scale.set(1, 1.15, 1); add(mesh(cyl(0.002, 0.002, H * 0.4, 4), '#efe6cf', 0, H * 0.2, 0)); break;
+    default: add(mesh(new THREE.BoxGeometry(H * 0.8, H, H * 0.8), c, 0, H / 2, 0));
+  }
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}

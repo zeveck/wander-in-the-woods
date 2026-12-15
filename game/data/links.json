@@ -1,0 +1,42 @@
+{
+  "links": [
+    {"from": ["enchanted-place", "s"], "to": ["six-pines", "n"], "kind": "path"},
+    {"from": ["six-pines", "w"], "to": ["heffalump-trap", "e"], "kind": "path"},
+    {"from": ["six-pines", "e"], "to": ["tall-pine", "w"], "kind": "path"},
+    {"from": ["six-pines", "s"], "to": ["christopher-robins", "n"], "kind": "path"},
+    {"from": ["tall-pine", "e"], "to": ["north-pole", "w"], "kind": "path"},
+    {"from": ["north-pole", "s"], "to": ["stream-head", "n"], "kind": "path"},
+    {"from": ["stream-head", "s"], "to": ["stream-bend", "n"], "kind": "path"},
+    {"from": ["stream-head", "w"], "to": ["rabbits-house", "e"], "kind": "path"},
+    {"from": ["heffalump-trap", "w"], "to": ["big-stones", "e"], "kind": "crossing", "crossing": "bank"},
+    {"from": ["heffalump-trap", "s"], "to": ["bee-tree", "n"], "kind": "path"},
+    {"from": ["bee-tree", "s"], "to": ["pooh-house", "n"], "kind": "path"},
+    {"from": ["bee-tree", "w"], "to": ["hundred-acre-wood", "e"], "kind": "path"},
+    {"from": ["bee-tree", "e"], "to": ["christopher-robins", "w"], "kind": "path"},
+    {"from": ["hundred-acre-wood", "w"], "to": ["owls-house", "e"], "kind": "path"},
+    {"from": ["owls-house", "s"], "to": ["spinney", "n"], "kind": "path"},
+    {"from": ["spinney", "e"], "to": ["piglets-house", "w"], "kind": "path"},
+    {"from": ["spinney", "s"], "to": ["bramble-hollow", "n"], "kind": "crossing", "crossing": "gap"},
+    {"from": ["piglets-house", "e"], "to": ["pooh-house", "w"], "kind": "path"},
+    {"from": ["piglets-house", "s"], "to": ["floody-place", "n"], "kind": "path"},
+    {"from": ["pooh-house", "s"], "to": ["pooh-corner", "n"], "kind": "path"},
+    {"from": ["christopher-robins", "e"], "to": ["rabbits-house", "w"], "kind": "path"},
+    {"from": ["christopher-robins", "s"], "to": ["sandy-pit", "n"], "kind": "path"},
+    {"from": ["sandy-pit", "e"], "to": ["kangas-house", "w"], "kind": "path"},
+    {"from": ["kangas-house", "e"], "to": ["stream-bend", "w"], "kind": "path"},
+    {"from": ["kangas-house", "s"], "to": ["relations", "n"], "kind": "path"},
+    {"from": ["stream-bend", "e"], "to": ["the-island", "w"], "kind": "crossing", "crossing": "stream"},
+    {"from": ["floody-place", "e"], "to": ["pooh-corner", "w"], "kind": "path"},
+    {"from": ["pooh-corner", "s"], "to": ["pine-wood", "n"], "kind": "path"},
+    {"from": ["pooh-corner", "e"], "to": ["gorse-bush", "w"], "kind": "path"},
+    {"from": ["pine-wood", "e"], "to": ["poohsticks-bridge", "w"], "kind": "path"},
+    {"from": ["poohsticks-bridge", "e"], "to": ["gloomy-place", "w"], "kind": "path"},
+    {"from": ["relations", "s"], "to": ["gloomy-place", "n"], "kind": "path"},
+    {
+      "from": ["gloomy-place", "e"],
+      "to": ["thistle-field", "w"],
+      "kind": "crossing",
+      "crossing": "thicket"
+    }
+  ]
+}

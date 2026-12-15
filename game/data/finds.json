@@ -1,0 +1,92 @@
+{
+  "finds": [
+    {
+      "id": "pooh-honey-first",
+      "friend": "pooh",
+      "kind": "own",
+      "model": "honey-pot",
+      "place": "pooh-house",
+      "at": [-0.8, 0.2],
+      "spot": "pooh-stump",
+      "needs": "think",
+      "label": "HUNNY",
+      "name": "A honey pot in the hollow stump",
+      "line": "A pot of honey, in a stump. Just where a Bear would think of it."
+    },
+    {
+      "id": "piglet-haycorn-first",
+      "friend": "piglet",
+      "kind": "own",
+      "model": "haycorn",
+      "place": "piglets-house",
+      "at": [0.85, -0.2],
+      "spot": "piglet-root",
+      "needs": "squeeze",
+      "name": "A haycorn under the root",
+      "line": "A haycorn! A very small one, for a Very Small Animal."
+    },
+    {
+      "id": "eeyore-thistle-first",
+      "friend": "eeyore",
+      "kind": "own",
+      "model": "thistle",
+      "place": "gloomy-place",
+      "at": [1.05, 0.15],
+      "spot": "eeyore-gorse",
+      "needs": "plod",
+      "name": "A thistle in the gorse",
+      "line": "A thistle. Prickly. Thank you, I suppose."
+    },
+    {
+      "id": "owl-letter-first",
+      "friend": "owl",
+      "kind": "own",
+      "model": "letter",
+      "place": "owls-house",
+      "at": [0.9, -0.35],
+      "height": 0.18,
+      "spot": "owl-branch",
+      "needs": "fly",
+      "text": "PLEZ CNOKE IF AN RNSR IS NOT REQID",
+      "name": "A notice on a branch",
+      "line": "PLEZ CNOKE IF AN RNSR IS NOT REQID. Admirably put, if I say so myself."
+    },
+    {
+      "id": "rabbit-carrot-first",
+      "friend": "rabbit",
+      "kind": "own",
+      "model": "carrot",
+      "place": "rabbits-house",
+      "at": [-1, 0.2],
+      "spot": "rabbit-bank",
+      "needs": "dig",
+      "name": "A carrot under the little bank",
+      "line": "One carrot, out of its row. Now that is Not Organized."
+    },
+    {
+      "id": "roo-feather-first",
+      "friend": "kanga",
+      "kind": "own",
+      "model": "feather",
+      "place": "kangas-house",
+      "at": [0.15, -0.32],
+      "spot": "roo-bench",
+      "needs": "roo",
+      "name": "A feather",
+      "line": "\"A feather, Mama! A real one!\" \"So it is, dear.\""
+    },
+    {
+      "id": "tigger-beechnut-first",
+      "friend": "tigger",
+      "kind": "own",
+      "model": "beech-nuts",
+      "place": "kangas-house",
+      "at": [-1.05, 0.48],
+      "spot": "tigger-bank",
+      "needs": "bounce",
+      "verdict": "Tiggers don't like beech nuts. Too nutty.",
+      "name": "Beech nuts",
+      "line": "Beech nuts! Is that what Tiggers like? *munch* ...Too nutty."
+    }
+  ]
+}

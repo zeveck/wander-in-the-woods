@@ -1,0 +1,17 @@
+{
+  "id": "relations",
+  "name": "Rabbit's Friends-and-Relations",
+  "grid": [4, 3],
+  "homeOf": [],
+  "mood": "birch",
+  "backdrop": "birch",
+  "ground": "sand",
+  "edges": {},
+  "burrow": [0.9, 0.3],
+  "pieces": [
+    {"model": "relations-bank", "at": [-0.7, -0.62], "role": "bank"},
+    {"model": "burrow", "at": [0.9, 0.3], "role": "burrow"},
+    {"model": "birch", "at": [-1.2, -0.7]}
+  ],
+  "arrival": {"default": ""}
+}

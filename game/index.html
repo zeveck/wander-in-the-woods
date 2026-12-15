@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  window.__pwa = { bip: null };
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__pwa.bip = e; });
+  addEventListener('appinstalled', function () { window.__pwa.bip = null; window.__pwa.installedEarly = true; });
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe3c6">
+<title>A Wander in the Woods: a claymation-style wander through the Forest</title>
+<meta name="description" content="Choose a friend, step out of your front door, and wander the Forest of Milne's Pooh books one little clay diorama at a time: play Poohsticks, track Woozles, get gloriously lost and always find your way home.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/claygen/three/three.module.js", "three/addons/": "./vendor/claygen/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="game">
+  <canvas id="c" aria-label="The Forest"></canvas>
+
+  <div id="hud" hidden>
+    <button id="btnPause" class="hudbtn" aria-label="Pause"><span class="ico-pause"></span></button>
+    <div id="bag" aria-label="Bag"></div>
+    <div id="placeName" class="fell"></div>
+    <div id="hudRight">
+      <div id="compass" aria-label="Compass"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="#f4ead2" stroke="#8a7458" stroke-width="2"/><path d="M28 9 L32 28 L28 47 L24 28 Z" fill="#c9b48e" stroke="#6e5a40" stroke-width="1"/><text x="28" y="8.5" font-size="8" text-anchor="middle" fill="#3a2e25">N</text><text x="28" y="54.5" font-size="8" text-anchor="middle" fill="#3a2e25">S</text><g id="streakDots"><circle cx="18" cy="44" r="2.6"/><circle cx="28" cy="40.5" r="2.6"/><circle cx="38" cy="44" r="2.6"/></g></svg></div>
+      <button id="btnJournal" class="hudbtn" aria-label="Journal"><span class="ico-book"></span></button>
+    </div>
+  </div>
+
+  <div id="touch" hidden>
+    <button id="btnKnack" class="tbtn" aria-label="Knack"><span class="lbl"></span></button>
+    <button id="btnDo" class="tbtn" aria-label="Do"><span class="lbl"></span></button>
+  </div>
+  <div id="stick"><div class="knob"></div></div>
+  <div id="prompts" hidden></div>
+  <div id="exitLabel" class="paper-label" hidden></div>
+  <div id="bubble" class="bubble" hidden><div class="who"></div><div class="text"></div><div class="more"></div></div>
+  <div id="fade"><div class="name fell"></div></div>
+  <div id="card" class="card" hidden><div class="title fell"></div><div class="sub"></div></div>
+
+  <section id="title" class="screen" data-screen hidden>
+    <h1 class="fell">A Wander<br>in the Woods</h1>
+    <p class="press" id="pressAny">Press any key, or tap</p>
+    <div class="menu" role="menu">
+      <button data-act="wander">Wander</button>
+      <button data-act="howto">How to Play</button>
+      <button data-act="settings">Settings</button>
+      <button data-act="credits">Credits</button>
+    </div>
+  </section>
+
+  <section id="choose" class="screen paper" data-screen hidden>
+    <h2 class="fell">Who will go wandering?</h2>
+    <div class="friends menu row" role="menu"></div>
+    <div class="detail"></div>
+    <div class="menu starts" role="menu"></div>
+  </section>
+
+  <section id="pause" class="screen paper small" data-screen hidden>
+    <h2 class="fell">Paused</h2>
+    <div class="menu" role="menu">
+      <button data-act="resume">Resume</button>
+      <button data-act="journal">Journal</button>
+      <button data-act="howto">How to Play</button>
+      <button data-act="settings">Settings</button>
+      <button data-act="choose">Choose a different friend</button>
+      <button data-act="title">Back to the title</button>
+    </div>
+  </section>
+
+  <section id="journal" class="screen journal" data-screen hidden>
+    <div class="page">
+      <h2 class="fell"></h2>
+      <p class="hint"></p>
+      <ul class="finds"></ul>
+      <p class="extra"></p>
+      <h3 class="fell">Tales</h3>
+      <ul class="tales"></ul>
+      <p class="lost">If you're ever lost, go South three times, thinking of home.</p>
+      <div class="menu" role="menu"><button data-act="close">Close</button></div>
+    </div>
+  </section>
+
+  <section id="howto" class="screen paper small" data-screen hidden>
+    <h2 class="fell">How to Play</h2>
+    <div class="howto-body"></div>
+    <ul class="lines">
+      <li>Walk about, and look for things.</li>
+      <li>Hold your knack if you're not sure where to go.</li>
+      <li>If you're lost, go South three times.</li>
+    </ul>
+    <div class="menu" role="menu"><button data-act="back">Back</button></div>
+  </section>
+
+  <section id="settings" class="screen paper small" data-screen hidden>
+    <h2 class="fell">Settings</h2>
+    <div class="menu" role="menu">
+      <button data-act="mute"></button>
+      <button data-act="reduce"></button>
+      <button data-act="text"></button>
+      <button data-act="erase">Erase all progress</button>
+      <button data-act="back">Back</button>
+    </div>
+  </section>
+
+  <section id="credits" class="screen paper small" data-screen hidden>
+    <h2 class="fell">Credits</h2>
+    <p>Made by Rich Conlan (idea), after <i>Winnie-the-Pooh</i> (1926) and <i>The House at Pooh Corner</i> (1928) by A.&nbsp;A.&nbsp;Milne, with drawings by E.&nbsp;H.&nbsp;Shepard.</p>
+    <p>Made with <a href="https://github.com/zeveck/gamegen" target="_blank" rel="noopener">gamegen</a> and <a href="https://github.com/zeveck/claygen" target="_blank" rel="noopener">claygen</a>, whose clay look began with <a href="https://github.com/fournarin/claymation" target="_blank" rel="noopener">claymation by Narinthon Yangngam</a>.</p>
+    <p>Fonts: IM Fell English and Patrick Hand (SIL Open Font License).</p>
+    <div class="menu" role="menu"><button data-act="back">Back</button></div>
+  </section>
+
+  <div id="turn" hidden><div class="fell">Turn me sideways</div><div>This wander is made for holding your phone the long way.</div></div>
+  <div id="loading"><div class="fell">A Wander in the Woods</div><div class="bar"><i></i></div></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

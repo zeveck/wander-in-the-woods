@@ -1,0 +1,29 @@
+{
+  "curiosities": [
+    {"id": "robin", "name": "A robin", "model": "redbreast", "line": ""},
+    {"id": "snail", "name": "A snail", "model": "snail", "line": ""},
+    {"id": "toadstools", "name": "A ring of toadstools", "model": "toadstool", "line": ""},
+    {"id": "nest", "name": "A fallen nest (empty)", "model": "fallen-nest", "line": ""},
+    {"id": "bluebells", "name": "Bluebells", "model": "bluebells", "line": ""},
+    {"id": "foxgloves", "name": "Foxgloves", "model": "foxglove", "line": ""},
+    {"id": "butterfly", "name": "A butterfly", "model": null, "line": ""},
+    {"id": "woodpecker", "name": "A woodpecker's tapping", "model": null, "line": ""},
+    {"id": "dragonfly", "name": "A dragonfly", "model": "dragonfly", "line": ""},
+    {"id": "toad", "name": "A toad", "model": "toad", "line": ""},
+    {"id": "feather", "name": "A feather", "model": "feather", "line": ""},
+    {"id": "fir-cone", "name": "A fir cone", "model": "fir-cone", "line": ""},
+    {"id": "dray", "name": "A squirrel's dray", "model": "squirrel-dray", "line": ""},
+    {"id": "fronds", "name": "Fern fronds", "model": "fern", "line": ""},
+    {"id": "rainbow", "name": "A rainbow", "model": null, "line": ""},
+    {"id": "fireflies", "name": "Fireflies", "model": null, "line": ""},
+    {"id": "web", "name": "A spider's web with dew", "model": null, "line": ""},
+    {"id": "catkin", "name": "A hazel catkin", "model": "hazel-catkin", "line": ""},
+    {
+      "id": "sleeping-bear",
+      "name": "A mossy stone like a sleeping bear",
+      "model": "moss-stone",
+      "line": ""
+    },
+    {"id": "woozle", "name": "The Woozle (glimpsed)", "model": "woozle", "line": ""}
+  ]
+}

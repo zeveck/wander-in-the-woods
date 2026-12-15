@@ -1,0 +1,17 @@
+{
+  "id": "gorse-bush",
+  "name": "The Gorse-Bush",
+  "grid": [3, 3],
+  "homeOf": [],
+  "mood": "heath",
+  "backdrop": "forest-top",
+  "ground": "heath",
+  "edges": {},
+  "pieces": [
+    {"model": "gorse", "at": [0.2, -0.45], "scale": 1.8, "role": "gorse-bush"},
+    {"model": "heather", "at": [-0.8, 0.3]},
+    {"model": "heather", "at": [0.9, 0.4]},
+    {"model": "birch", "at": [-1.15, -0.7]}
+  ],
+  "arrival": {"default": ""}
+}

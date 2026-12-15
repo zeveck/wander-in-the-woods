@@ -1,0 +1,22 @@
+{
+  "id": "spinney",
+  "name": "The Larch Spinney",
+  "grid": [0, 4],
+  "homeOf": [],
+  "mood": "pine",
+  "backdrop": "pine",
+  "ground": "needles",
+  "edges": {},
+  "stands": {"branch": [0.3, -0.35]},
+  "walls": [{"kind": "spinney", "height": 0.5, "poly": [[-0.35, -0.5], [0.35, -0.5], [0.35, -0.08], [-0.35, -0.08]]}],
+  "pieces": [
+    {"model": "larch", "at": [-0.2, -0.38]},
+    {"model": "larch", "at": [0.22, -0.4]},
+    {"model": "larch", "at": [0, -0.2], "scale": 0.9},
+    {"model": "stump", "at": [-0.7, -0.3], "role": "stump-1", "collider": false},
+    {"model": "stump", "at": [0, -0.68], "role": "stump-2", "collider": false},
+    {"model": "stump", "at": [0.7, -0.3], "role": "stump-3", "collider": false},
+    {"model": "stump", "at": [0, 0.2], "role": "stump-4", "collider": false}
+  ],
+  "arrival": {"default": ""}
+}

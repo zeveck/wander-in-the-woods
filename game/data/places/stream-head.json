@@ -1,0 +1,18 @@
+{
+  "id": "stream-head",
+  "name": "Up the Stream",
+  "grid": [5, 5],
+  "homeOf": [],
+  "mood": "stream",
+  "backdrop": "stream-valley",
+  "ground": "moss",
+  "streamEdges": ["e", "n", "s"],
+  "edges": {"e": {"kind": "blocked", "reason": "stream"}},
+  "pieces": [
+    {"model": "alder", "at": [-0.95, -0.7]},
+    {"model": "stone", "at": [1.15, -0.2], "scale": 1.4},
+    {"model": "stone", "at": [1.3, 0.15], "scale": 1.4},
+    {"model": "rushes", "at": [0.8, 0.55]}
+  ],
+  "arrival": {"default": ""}
+}

@@ -1,0 +1,18 @@
+{
+  "id": "tall-pine",
+  "name": "The Tall Pine",
+  "grid": [4, 6],
+  "homeOf": [],
+  "mood": "pine",
+  "backdrop": "pine",
+  "ground": "needles",
+  "edges": {},
+  "stands": {"trunk": [0.15, -0.3], "branches": [0.15, -0.5]},
+  "pieces": [
+    {"model": "pine", "at": [0.15, -0.55], "scale": 1.4, "role": "tall-pine"},
+    {"model": "pine", "at": [-1.1, -0.75]},
+    {"model": "birch", "at": [1.2, -0.7]},
+    {"model": "fern", "at": [-0.6, 0.5]}
+  ],
+  "arrival": {"default": ""}
+}

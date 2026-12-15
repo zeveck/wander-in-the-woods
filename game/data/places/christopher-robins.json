@@ -1,0 +1,19 @@
+{
+  "id": "christopher-robins",
+  "name": "Christopher Robin's House",
+  "grid": [3, 5],
+  "homeOf": [],
+  "mood": "beech",
+  "backdrop": "beech",
+  "ground": "moss",
+  "edges": {},
+  "stands": {"step": [0.55, -0.3], "door": [0.4, -0.2]},
+  "pieces": [
+    {"model": "robin-house", "at": [0.55, -0.6], "role": "house"},
+    {"model": "fence", "at": [-0.6, -0.35], "rot": 0},
+    {"model": "gate", "at": [-0.05, -0.35]},
+    {"model": "notice-board", "at": [0.2, -0.45], "sign": "GON OUT\nBACKSON\nBISY\nBACKSON"},
+    {"model": "daisies", "at": [-0.8, -0.55]}
+  ],
+  "arrival": {"default": ""}
+}

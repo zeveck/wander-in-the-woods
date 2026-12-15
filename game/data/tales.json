@@ -1,0 +1,179 @@
+{
+  "orders": {
+    "pooh": ["1", "9", "4", "2", "3", "5", "6", "7", "8", "11", "12", "13"],
+    "piglet": ["1", "2", "16", "4", "3", "5", "14", "6", "7", "8", "11", "12", "13"],
+    "eeyore": ["1", "4E", "2", "3", "5", "6", "7", "8", "11", "12", "13"],
+    "owl": ["1", "4", "3", "14", "5", "6", "7", "8", "11", "12", "13"],
+    "rabbit": ["1", "11", "2", "4", "3", "15", "5", "6", "7", "8", "12", "13"],
+    "kanga": ["16", "1", "2", "4", "3", "5", "6", "7", "8", "11", "12", "13"],
+    "tigger": ["10", "1", "2", "4", "3", "15", "5", "6", "7", "8", "11", "12", "13"]
+  },
+  "conflictOrder": ["7", "14", "8", "12", "16", "15", "2", "6", "4", "4E", "5", "11", "9", "10", "3", "1", "13"],
+  "tales": {
+    "1": {
+      "title": "In Which We Play Poohsticks",
+      "for": "all",
+      "place": "poohsticks-bridge",
+      "leadIn": {
+        "default": {"by": "pooh", "line": "Poohsticks, {you}? At the bridge. Come and play!"},
+        "pooh": {
+          "by": "piglet",
+          "line": "Poohsticks, Pooh? At the bridge. It's South, and then South, and then East."
+        },
+        "piglet": {
+          "by": "pooh",
+          "line": "Poohsticks, Piglet? At the bridge. It's South, then East, then South, then East. I think."
+        },
+        "eeyore": {"by": "piglet", "line": "Poohsticks, Eeyore? At the bridge. It's just West of here."},
+        "owl": {
+          "by": "pooh",
+          "line": "Poohsticks, Owl? At the bridge. It's South, East, South, East, then South and East."
+        },
+        "rabbit": {
+          "by": "pooh",
+          "line": "Poohsticks, Rabbit? At the bridge. It's West, South and East to Kanga's, then South, South, and West."
+        },
+        "kanga": {
+          "by": "piglet",
+          "line": "Poohsticks, Kanga? Roo can play too. At the bridge: South to the Relations, South, then West."
+        },
+        "tigger": {
+          "by": "piglet",
+          "line": "Poohsticks, Tigger? At the bridge. South to the Relations, South, then West. No bouncing on it."
+        }
+      },
+      "offer": "There's a pile of sticks by the bridge. Perhaps later, when someone has asked.",
+      "partner": {
+        "rule": "leadInGiver",
+        "fallback": ["piglet", "pooh", "rabbit", "kanga", "tigger", "eeyore", "robin"],
+        "alone": "Left one. No, right one."
+      },
+      "cast": {"partner": {"at": "poohsticks-bridge", "stand": "partner"}},
+      "steps": [
+        {
+          "id": "arrive",
+          "trigger": {"type": "enter", "place": "poohsticks-bridge"},
+          "say": [{"who": "@partner", "line": "Choose a stick from the pile, {you}. A good floaty one."}],
+          "next": "pick"
+        },
+        {
+          "id": "pick",
+          "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "stick-pile"},
+          "actions": [{"give": "poohstick"}],
+          "say": [
+            {
+              "who": "@you",
+              "line": "This one. It has a Look about it. Now to the upstream rail, on the bridge."
+            }
+          ],
+          "next": "drop"
+        },
+        {
+          "id": "drop",
+          "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "upstream-rail", "carry": "poohstick"},
+          "actions": [{"take": "poohstick"}, {"stage": "poohsticks-drop"}],
+          "say": [{"who": "@partner", "line": "Ready... steady... now! Quick, to the downstream rail!"}],
+          "next": "watch"
+        },
+        {
+          "id": "watch",
+          "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "downstream-rail"},
+          "actions": [
+            {"stage": "poohsticks-race"},
+            {"count": "poohsticks.played"},
+            {"countIfWon": "poohsticks.won"}
+          ],
+          "say": [
+            {
+              "who": "@partner",
+              "line": "Hooray! What a game. Let's have another. Another stick from the pile, by the bridge."
+            }
+          ],
+          "next": "pick2"
+        },
+        {
+          "id": "pick2",
+          "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "stick-pile"},
+          "actions": [{"give": "poohstick"}],
+          "next": "drop2",
+          "say": [{"who": "@you", "line": "Another good one. Back to the upstream rail, on the bridge."}]
+        },
+        {
+          "id": "drop2",
+          "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "upstream-rail", "carry": "poohstick"},
+          "actions": [{"take": "poohstick"}, {"stage": "eeyore-floats"}],
+          "next": "arrive-tigger",
+          "say": [
+            {
+              "who": "@partner",
+              "line": "Look! That isn't a stick at all. It's Eeyore, floating backwards."
+            },
+            {
+              "who": "eeyore",
+              "line": "Don't mind me. I'm just floating. On the bridge, by the downstream rail, if anyone wants to know."
+            }
+          ]
+        },
+        {
+          "id": "arrive-tigger",
+          "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "downstream-rail"},
+          "actions": [{"stage": "tigger-arrives"}, {"count": "poohsticks.played"}, {"done": true}],
+          "say": [
+            {"who": "tigger", "line": "I didn't bounce. I coughed."},
+            {
+              "who": "@partner",
+              "line": "Well. That was a very good game of Poohsticks. Speaking of which, ask at home tomorrow what comes next."
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "eeyore": {
+          "replace": {
+            "drop2": {
+              "id": "drop2",
+              "trigger": {
+                "type": "do",
+                "place": "poohsticks-bridge",
+                "spot": "upstream-rail",
+                "carry": "poohstick"
+              },
+              "actions": [{"take": "poohstick"}, {"stage": "eeyore-float-self"}],
+              "next": "arrive-tigger",
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "And now I appear to be in the stream. Floating. On the bridge again, at the downstream rail, as it turns out."
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "10": {
+      "title": "In Which Tigger Finds Out What Tiggers Like",
+      "for": ["tigger"],
+      "place": "pooh-house",
+      "stub": true,
+      "leadIn": {
+        "tigger": {
+          "by": "kanga",
+          "line": "Breakfast, Tigger dear? I wonder what Tiggers like. You might ask at Pooh's house: West to the Sandy Pit, then North, West and South."
+        }
+      }
+    },
+    "16": {
+      "title": "In Which Kanga and Baby Roo Come to the Forest, and Piglet Has a Bath",
+      "for": ["kanga", "piglet"],
+      "place": "sandy-pit",
+      "stub": true,
+      "leadIn": {
+        "kanga": {
+          "by": "rabbit",
+          "line": "Welcome to the Forest, now that you've settled in! Do come to the Sandy Pit. It's just West of here."
+        }
+      }
+    }
+  }
+}

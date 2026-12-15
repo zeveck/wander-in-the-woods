@@ -1,0 +1,19 @@
+{
+  "id": "pooh-corner",
+  "name": "Pooh Corner",
+  "grid": [2, 3],
+  "homeOf": [],
+  "mood": "pine",
+  "backdrop": "pine",
+  "ground": "needles",
+  "edges": {},
+  "stands": {"build": [0.35, -0.4]},
+  "pieces": [
+    {"model": "pine", "at": [-1, -0.7]},
+    {"model": "pine", "at": [-0.4, -0.8], "scale": 0.9},
+    {"model": "pine", "at": [1.15, -0.65]},
+    {"model": "fern", "at": [0.7, 0.5]}
+  ],
+  "variants": {"eeyore-house": {"add": [{"model": "stick-house", "at": [0.35, -0.45], "role": "eeyore-house"}]}},
+  "arrival": {"default": ""}
+}

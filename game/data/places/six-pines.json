@@ -1,0 +1,19 @@
+{
+  "id": "six-pines",
+  "name": "The Six Pine Trees",
+  "grid": [3, 6],
+  "homeOf": [],
+  "mood": "pine",
+  "backdrop": "pine",
+  "ground": "needles",
+  "edges": {},
+  "pieces": [
+    {"model": "pine", "at": [0.71, -0.04], "rot": 17, "scale": 1},
+    {"model": "pine", "at": [0.16, 0.34], "rot": 77, "scale": 1},
+    {"model": "pine", "at": [-0.54, 0.17], "rot": 137, "scale": 1},
+    {"model": "pine", "at": [-0.71, -0.36], "rot": 197, "scale": 1},
+    {"model": "pine", "at": [-0.16, -0.74], "rot": 257, "scale": 1},
+    {"model": "pine", "at": [0.54, -0.57], "rot": 317, "scale": 1}
+  ],
+  "arrival": {"default": ""}
+}

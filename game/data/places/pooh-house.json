@@ -1,0 +1,23 @@
+{
+  "id": "pooh-house",
+  "name": "Pooh's House",
+  "grid": [2, 4],
+  "homeOf": ["pooh"],
+  "homeEdge": "e",
+  "mood": "beech",
+  "backdrop": "beech",
+  "ground": "moss",
+  "edges": {},
+  "start": [0.35, -0.1],
+  "stands": {"door": [0.4, -0.25], "step": [0.6, -0.3]},
+  "pieces": [
+    {"model": "pooh-house", "at": [0.55, -0.6], "role": "house", "sign": "MR SANDERS"},
+    {"model": "honey-pot", "at": [0.95, -0.35], "scale": 1, "role": "larder"},
+    {"model": "stump", "at": [-0.8, 0.2], "role": "hollow-stump"},
+    {"model": "beech-tree", "at": [-1.1, -0.7]},
+    {"model": "foxglove", "at": [-0.4, -0.65]}
+  ],
+  "spots": [{"id": "pooh-stump", "knack": "think", "at": [-0.8, 0.2], "find": "pooh-honey-first"}],
+  "variants": {"flooded": {"weather": "rain", "edges": {"w": {"kind": "crossing", "crossing": "flood"}}}},
+  "arrival": {"default": ""}
+}

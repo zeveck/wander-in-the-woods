@@ -1,0 +1,27 @@
+{
+  "id": "kangas-house",
+  "name": "Kanga's House",
+  "grid": [4, 4],
+  "homeOf": ["kanga", "tigger"],
+  "homeEdge": "n",
+  "mood": "birch",
+  "backdrop": "birch",
+  "ground": "sand",
+  "edges": {},
+  "start": [-0.3, -0.1],
+  "stands": {"door": [-0.4, -0.25]},
+  "walls": [{"kind": "bank", "height": 0.18, "poly": [[-1.4, 0.35], [-0.7, 0.35], [-0.7, 0.6], [-1.4, 0.6]]}],
+  "pieces": [
+    {"model": "kanga-house", "at": [-0.5, -0.6], "role": "house"},
+    {"model": "washing-line", "at": [0.75, -0.55]},
+    {"model": "kanga-bench", "at": [0.15, -0.4], "role": "bench"},
+    {"model": "kanga-cupboard", "at": [-0.05, -0.62]},
+    {"model": "bath", "at": [1.05, 0.2]},
+    {"model": "roo-box", "at": [-1, 0.1]}
+  ],
+  "spots": [
+    {"id": "roo-bench", "knack": "roo", "at": [0.15, -0.32], "find": "roo-feather-first"},
+    {"id": "tigger-bank", "knack": "bounce", "at": [-1.05, 0.48], "find": "tigger-beechnut-first"}
+  ],
+  "arrival": {"default": ""}
+}

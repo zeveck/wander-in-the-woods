@@ -1,0 +1,31 @@
+{
+  "id": "poohsticks-bridge",
+  "name": "Poohsticks Bridge",
+  "grid": [3, 2],
+  "homeOf": [],
+  "mood": "stream",
+  "backdrop": "stream-valley",
+  "ground": "moss",
+  "streamEdges": ["n", "s"],
+  "edges": {
+    "n": {"kind": "blocked", "reason": "water", "dress": false},
+    "s": {"kind": "blocked", "reason": "water", "dress": false}
+  },
+  "stands": {
+    "upstream-rail": [0, -0.14],
+    "downstream-rail": [0, 0.14],
+    "stick-pile": [-0.95, -0.3],
+    "partner": [0.18, -0.14],
+    "west": [-1, 0],
+    "east": [1, 0]
+  },
+  "water": [{"flow": [0, 0.08], "poly": [[-0.4, -1], [0.4, -1], [0.4, 1], [-0.4, 1]]}],
+  "decks": [{"from": [-0.75, -0.24], "to": [0.75, 0.24], "axis": "x", "height": 0.08, "rails": true}],
+  "pieces": [
+    {"model": "bridge", "at": [0, 0], "role": "bridge"},
+    {"model": "stick-pile", "at": [-1, -0.45], "role": "stick-pile"},
+    {"model": "alder", "at": [-1.1, -0.75]},
+    {"model": "willow", "at": [1.1, -0.7]}
+  ],
+  "arrival": {"default": ""}
+}

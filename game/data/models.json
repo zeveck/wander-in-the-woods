@@ -1,0 +1,3055 @@
+{
+ "note": "status: standin until tools/models-sync.mjs finds the GLB in game/assets/models/. Heights in metres as placed.",
+ "models": {
+  "pooh": {
+   "file": "pooh.glb",
+   "kind": "puppet",
+   "height": 0.35,
+   "status": "ready",
+   "triangles": 25624,
+   "primitives": 19,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#d9a441",
+    "ears": "round",
+    "belly": "#e6bb62"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.1
+   },
+   "bytes": 785264,
+   "clips": [
+    "idle",
+    "run",
+    "walk",
+    "jump",
+    "fall",
+    "flinch",
+    "cheer",
+    "float",
+    "talk",
+    "sit",
+    "think",
+    "lift",
+    "give",
+    "eat"
+   ],
+   "castsShadow": true,
+   "gaitSpeed": {
+    "walk": 0.3,
+    "run": 0.37
+   },
+   "notes": "Exp look unchanged (plump, bare). walk/run re-made: planted feet, read from 28-30 deg above; feet stay planted when the ground speed equals naturalSpeed (m/s at timeScale 1), so play walk at timeScale = speed / 0.30 (design 0.5 m/s -> 1.67) or slow him. Clips stepped on twos (talk/think/eat at 6 fps, idle/sit/float at 4). lift ends in a carry pose (paws hugged in front: parent the item to RightHand); give ends with both paws held out: hold its last frame for 'hold out'. eat and think are seated (bottom on the floor, legs out); the honey pot goes on 'Lap' (about (0, 0.039, 0.10) m in the sit/eat poses), no pot in the model. Jar goes on HeadTop. jump is the take-off only (the game moves him); fall and float are airborne poses (soles about 15 mm below his origin)."
+  },
+  "piglet": {
+   "file": "piglet.glb",
+   "kind": "puppet",
+   "height": 0.22,
+   "status": "ready",
+   "triangles": 27076,
+   "primitives": 19,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#eab5b0",
+    "ears": "pointy"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.065
+   },
+   "bytes": 819216,
+   "clips": [
+    "idle",
+    "run",
+    "walk",
+    "jump",
+    "fall",
+    "flinch",
+    "cheer",
+    "hop2",
+    "talk",
+    "sit",
+    "squeeze",
+    "sweep",
+    "write",
+    "lift",
+    "give"
+   ],
+   "castsShadow": true,
+   "gaitSpeed": {
+    "walk": 0.18,
+    "run": 0.3
+   },
+   "notes": "Exp look unchanged. walk (6-frame scamper) and run (4-frame) re-made with planted feet; natural speeds are far below the design's 0.55 / 0.70 m/s (his legs are 4 cm long): play at timeScale = speed / naturalSpeed (about 3x walking, 2.3x scampering) or slow him; at 12 fps stepping, above about 2x the steps blur into a shuffle. sweep: loop, broom (another model) in RightHand, trotters about 80 mm up. write: standing at piglet-table (0.10 m): trotters at 100-107 mm high, 65 mm in front of his origin, so put the table's near edge about 0.04 m in front of him. squeeze: one-shot crouch-small then dart, ends at rest (the game moves him through). lift ends hugging (carry); give ends held out."
+  },
+  "eeyore": {
+   "file": "eeyore.glb",
+   "kind": "puppet",
+   "height": 0.38,
+   "status": "ready",
+   "triangles": 29796,
+   "primitives": 26,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#8d8a88",
+    "ears": "long",
+    "long": true,
+    "belly": "#a7a3a0"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "bytes": 1002608,
+   "clips": [
+    "idle",
+    "jump",
+    "fall",
+    "flinch",
+    "cheer",
+    "walk",
+    "run",
+    "talk",
+    "sit",
+    "sigh",
+    "plod",
+    "lift",
+    "give"
+   ],
+   "castsShadow": true,
+   "gaitSpeed": {
+    "walk": 0.29,
+    "run": 0.79
+   },
+   "notes": "Exp look unchanged. TAIL: node 'tail' holds the nail and the bending 'tailCoil' (a skinned mesh with 3 bones): set tail.visible = false until tale 4 / 4E is done; the loose find is specified in .gamegen/clay/eeyore-tail-spec.md. walk is a planted diagonal plod (8 frames), run a trot; walk timeScale = 0.48 / 0.29 = 1.65. He holds things in his mouth: 'Mouth' (also named 'RightHand', same spot) on the head; 'Back' is on his back. lift: head down, take it, head up (ends 'carry'); give: head stretched out and down, last frame = hold out. plod is a single held pose (head lowered), for the knack icon and pushing on (or walk with neck/head turned down in code). sit: on his haunches, forelegs straight. sigh: one-shot, 2 s at 8 fps."
+  },
+  "owl": {
+   "file": "owl.glb",
+   "kind": "puppet",
+   "height": 0.3,
+   "status": "ready",
+   "triangles": 29416,
+   "primitives": 19,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#8a6440",
+    "ears": "tufts",
+    "belly": "#c9a77a",
+    "round": true
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.09
+   },
+   "bytes": 892716,
+   "castsShadow": true,
+   "clips": [
+    "idle",
+    "walk",
+    "jump",
+    "fall",
+    "flinch",
+    "cheer",
+    "flap",
+    "glide",
+    "read",
+    "talk",
+    "sit",
+    "lift",
+    "give"
+   ],
+   "gaitSpeed": {
+    "walk": 0.15
+   },
+   "notes": "Exp look unchanged except his rest head turn (Exp -0.75 rad, made for a side view) is now -0.2, so his face reads from every side. RightHand/LeftHand are now on his wing tips (things held between them, as in give/lift/read); talons are TalonL/TalonR. walk is a planted waddle (big side-to-side rock); natural 0.15 m/s vs design 0.40: timeScale about 2.7, or slow him. Flying: flap (one-shot take-off) then glide (loop); the game lifts him to 0.18 m. read: the letter (another model) goes on 'Letter' (about (0, 0.11, 0.12) m), wings up either side of it. sit: settled on his tummy, toes peeking out in front. lift ends 'carry' (wing tips together in front), give ends held out."
+  },
+  "rabbit": {
+   "file": "rabbit.glb",
+   "kind": "puppet",
+   "height": 0.37,
+   "status": "ready",
+   "triangles": 28628,
+   "primitives": 28,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#a07a55",
+    "ears": "tall",
+    "belly": "#d8c2a0"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.09
+   },
+   "bytes": 962084,
+   "clips": [
+    "idle",
+    "run",
+    "jump",
+    "fall",
+    "flinch",
+    "cheer",
+    "dive",
+    "walk",
+    "talk",
+    "sit",
+    "dig",
+    "lift",
+    "give",
+    "list"
+   ],
+   "castsShadow": true,
+   "notes": "Step walk/run by distance: one cycle per stride (m), feet then plant (checked numerically: contact feet at y=0, steady slide). walk = busy two-footed hop (6 fr), run = long bound (8 fr). Parts 'paper' (on body) and 'pencil' (on armR) are the list props: HIDE them except while 'list' plays. lift ends in a carry pose (paws together at the chest); give ends arms out in front = 'hold out' (hold its last frame). dig is a loop. dive (Exp) dips 28 mm below the floor on purpose (into a burrow); fall is airborne.",
+   "gaitSpeed": {
+    "walk": 0.548,
+    "run": 0.737
+   }
+  },
+  "kanga": {
+   "file": "kanga.glb",
+   "kind": "puppet",
+   "height": 0.41,
+   "status": "ready",
+   "triangles": 26988,
+   "primitives": 34,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#b08a62",
+    "ears": "tall",
+    "belly": "#d2b48e",
+    "pouch": true
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.12
+   },
+   "bytes": 944104,
+   "clips": [
+    "idle",
+    "run",
+    "jump",
+    "fall",
+    "flinch",
+    "cheer",
+    "walk",
+    "talk",
+    "sit",
+    "lift",
+    "give",
+    "tidy"
+   ],
+   "castsShadow": true,
+   "notes": "Roo in the pouch is the node 'roo' (children rooHead, rooEarL, rooEarR, rooArmL, rooArmR, rooLeftHand, rooRightHand): set roo.visible = false and the pouch shows empty (hollow, with a lip). Roo's pose keys ride along in every clip. walk = big soft two-footed bound (10 fr, long float), run = faster flatter bound (8 fr); step both by distance per stride. tidy (loop) is standing, paws up and forward smoothing/pegging: used for washing and the bath. sit = sat back on her tail, feet out. give's last frame = hold out.",
+   "gaitSpeed": {
+    "walk": 0.522,
+    "run": 1.256
+   }
+  },
+  "roo": {
+   "file": "roo.glb",
+   "kind": "puppet",
+   "height": 0.16,
+   "status": "ready",
+   "triangles": 20052,
+   "primitives": 19,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#c8a27a",
+    "ears": "tall"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.05
+   },
+   "bytes": 688860,
+   "clips": [
+    "idle",
+    "run",
+    "jump",
+    "fall",
+    "flinch",
+    "cheer",
+    "hop-out",
+    "hop-in",
+    "walk",
+    "talk",
+    "sit",
+    "swim",
+    "cling"
+   ],
+   "castsShadow": true,
+   "notes": "walk = little bouncy two-footed hops (6 fr), run = big bounds (8 fr). swim (loop, 12 fps): lying level, head up, dog-paddling and kicking; lowest point ~0 at origin, body at y 0.046 m: place him so the water surface is at about y 0.04-0.05 in his space; no splash geometry: the game should add splash/ripple marks at his paws. cling (loop, 6 fps): hanging by both raised paws; paws (LeftHand/RightHand) at y ~0.10 m, feet dangle to y -0.033: put the branch/pole at the paws (lift him by poleY - 0.10). Exp idle etc. sit ~4 mm into the floor (the Exp sculpt's toes), unchanged.",
+   "gaitSpeed": {
+    "walk": 0.38,
+    "run": 0.447
+   }
+  },
+  "tigger": {
+   "file": "tigger.glb",
+   "kind": "puppet",
+   "height": 0.38,
+   "status": "ready",
+   "triangles": 28024,
+   "primitives": 28,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#c8963e",
+    "ears": "round",
+    "stripes": "#6e4a2a",
+    "belly": "#e2c48a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.1
+   },
+   "bytes": 923372,
+   "clips": [
+    "idle",
+    "run",
+    "walk",
+    "jump",
+    "fall",
+    "flinch",
+    "cheer",
+    "bounce",
+    "lift",
+    "give",
+    "talk",
+    "sit",
+    "cling",
+    "taste"
+   ],
+   "castsShadow": true,
+   "notes": "Re-sculpted after Shepard: lankier (long body, legs, arms), muted ochre with dark brown stripes, oatmeal tummy and wide muzzle (concept tigger-v3.png). walk = springy trot with a little float (8 fr), run = long bounding strides (6 fr); step by distance per stride. cling (loop): hanging from a branch held overhead, paws at y ~0.32 m (put the branch there). taste (one-shot, 28 fr @12): paw to mouth, munches, pause, then the face (head back, shudder, 'tongue' part pokes out) and holds faceEnd with the tongue out; the tongue is hidden inside the muzzle in every other clip. bounce (Exp) is one-shot. lift ends in the carry, give's last frame = hold out.",
+   "gaitSpeed": {
+    "walk": 0.39,
+    "run": 1.622
+   }
+  },
+  "robin": {
+   "file": "robin.glb",
+   "kind": "puppet",
+   "height": 0.62,
+   "status": "ready",
+   "triangles": 28988,
+   "primitives": 31,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#7f9b7a",
+    "ears": "none",
+    "head": "#e9c7a8",
+    "hair": "#8a5a32"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.1
+   },
+   "bytes": 854056,
+   "castsShadow": true,
+   "clips": [
+    "idle",
+    "walk",
+    "open",
+    "cheer",
+    "wave",
+    "give",
+    "talk",
+    "sit",
+    "hammer"
+   ],
+   "notes": "Christopher Robin re-dressed for summer: soft-blue smock with round collar, sandy shorts, bare legs, brown sandals (no muffler, coat or wellingtons). open = opens an umbrella held in RightHand: hands together in front, left hand pushes the runner up, right arm lifts it over his head and holds (one-shot, ends held; the Exp 'open' was kneel-and-lift-a-lid, replaced). give: leans and holds both hands out in front, last frame held = 'hold out' (item at RightHand). talk 4-frame nod + right hand, loop. sit: sits on the ground, legs out, loop (for a step, lower him by about 0.1 m). hammer: crouched a little, right hand taps at about hip height in front (a nail at ~0.25 m), loop; mallet goes in RightHand."
+  },
+  "heffalump": {
+   "file": "heffalump.glb",
+   "kind": "puppet",
+   "height": 0.75,
+   "status": "ready",
+   "triangles": 26148,
+   "primitives": 21,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#8c98a8",
+    "ears": "round"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.26
+   },
+   "bytes": 730312,
+   "castsShadow": true,
+   "clips": [
+    "walk",
+    "sleep",
+    "oh",
+    "sit",
+    "climb-out"
+   ],
+   "notes": "Soft grey-blue, round saucer ears, no leaves, smaller eyes. climb-out (one-shot, 21 frames at 12 fps): starts sunk about 0.22 m below y=0 with front feet up on the rim (the pit or a ground hole must hide what is below the floor), heaves up and forward and ends at rest standing at the origin. Place the model at ground level on the pit's edge, facing out of it."
+  },
+  "woozle": {
+   "file": "woozle.glb",
+   "kind": "puppet",
+   "height": 0.22,
+   "status": "ready",
+   "triangles": 29348,
+   "primitives": 14,
+   "still": false,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "puppet",
+    "colour": "#9a8a70",
+    "ears": "pointy",
+    "long": true
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.08
+   },
+   "bytes": 772428,
+   "castsShadow": true,
+   "clips": [
+    "walk",
+    "sniff",
+    "oh"
+   ],
+   "notes": "Exp shape, recoloured brown-grey wool with a sandy snout and tail (was mauve-grey). Its reference picture is the Exp one (shape only)."
+  },
+  "bee": {
+   "file": "bee.glb",
+   "kind": "creature",
+   "height": 0.05,
+   "status": "ready",
+   "triangles": 2708,
+   "primitives": 9,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#e0b040"
+   },
+   "collider": null,
+   "bytes": 78588,
+   "castsShadow": false,
+   "clips": [
+    "fly"
+   ],
+   "notes": "Simple bee, no face; meta.floats. fly is a 4-frame buzz loop; move it along its path in code."
+  },
+  "redbreast": {
+   "file": "redbreast.glb",
+   "kind": "creature",
+   "height": 0.09,
+   "status": "ready",
+   "triangles": 2524,
+   "primitives": 13,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#b0603a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.04
+   },
+   "bytes": 87764,
+   "castsShadow": true,
+   "clips": [
+    "hop",
+    "peck"
+   ],
+   "notes": "Exp robin redbreast remade lighter with thicker legs; peck (new) loop: looks, two pecks at the ground, back up."
+  },
+  "beetle": {
+   "file": "beetle.glb",
+   "kind": "creature",
+   "height": 0.08,
+   "status": "ready",
+   "triangles": 2900,
+   "primitives": 13,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#3c3a30"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.05
+   },
+   "bytes": 107812,
+   "castsShadow": true,
+   "clips": [
+    "walk",
+    "wave"
+   ],
+   "notes": "Small / Henry Rush / Small's Aunt: recolour by setting the colour of the mesh under the 'shell' node (shell.clay, one primitive, base #8a5a3a); body #5a4232, legs #4a3628. HeadTop is where the Aunt's leaf-hat sits. wave: rears back and waves its front-left leg, loop."
+  },
+  "mouse": {
+   "file": "mouse.glb",
+   "kind": "creature",
+   "height": 0.1,
+   "status": "ready",
+   "triangles": 2924,
+   "primitives": 15,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#9a8a7a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.045
+   },
+   "bytes": 108040,
+   "castsShadow": true,
+   "clips": [
+    "idle",
+    "walk"
+   ],
+   "notes": "Early, Late, Cousin Vole: recolour the fur (#b88a62, the main primitives) per mouse. The ears are part of the head mesh, so for the rounder-eared vole scale the 'head' node a little wider (about 1.1 in x) or tell the art task to make a vole variant. walk is a hunched scurry loop (6 frames at 12 fps)."
+  },
+  "hedgehog": {
+   "file": "hedgehog.glb",
+   "kind": "creature",
+   "height": 0.12,
+   "status": "ready",
+   "triangles": 2924,
+   "primitives": 10,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#7a6048"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.08
+   },
+   "bytes": 97060,
+   "castsShadow": true,
+   "clips": [
+    "idle",
+    "walk"
+   ],
+   "notes": "Old Prickle: a coat of chunky clay spikes."
+  },
+  "mole": {
+   "file": "mole.glb",
+   "kind": "creature",
+   "height": 0.12,
+   "status": "ready",
+   "triangles": 2608,
+   "primitives": 12,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#4a4440"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.05
+   },
+   "bytes": 85116,
+   "castsShadow": true,
+   "clips": [
+    "idle"
+   ],
+   "notes": "Mrs. Mole-in-Law, with gold wire spectacles; idle: breathes, peers, rubs her paws."
+  },
+  "snail": {
+   "file": "snail.glb",
+   "kind": "creature",
+   "height": 0.08,
+   "status": "ready",
+   "triangles": 2072,
+   "primitives": 6,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#b09060"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.04
+   },
+   "bytes": 63872,
+   "castsShadow": true,
+   "clips": [
+    "slide"
+   ],
+   "notes": "The shell is its own node ('shell') and can be hidden if the snail-shell find is used separately. slide: slow ripple loop; move it slowly in code."
+  },
+  "toad": {
+   "file": "toad.glb",
+   "kind": "creature",
+   "height": 0.08,
+   "status": "ready",
+   "triangles": 2420,
+   "primitives": 13,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#7a7a4a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.05
+   },
+   "bytes": 81532,
+   "castsShadow": true,
+   "clips": [
+    "hop"
+   ],
+   "notes": "hop: crouch, a leap up (in place) and a squashed landing, then a pause; loop. Move it forward during frames 4 to 9."
+  },
+  "dragonfly": {
+   "file": "dragonfly.glb",
+   "kind": "creature",
+   "height": 0.015,
+   "status": "ready",
+   "triangles": 2880,
+   "primitives": 7,
+   "still": false,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "blob",
+    "colour": "#4a8aa0"
+   },
+   "collider": null,
+   "bytes": 82392,
+   "castsShadow": false,
+   "clips": [
+    "hover"
+   ],
+   "notes": "Made with --height 0.015 so it is 0.074 m long and 0.079 m across the wings (the design's 0.08 is its size, not its height). meta.floats; hover is a 2-frame wing beat; raise it in code (it sits near y=0)."
+  },
+  "pooh-house": {
+   "file": "pooh-house.glb",
+   "kind": "house",
+   "height": 1.2,
+   "status": "ready",
+   "triangles": 10840,
+   "primitives": 11,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "tree-house",
+    "colour": "#8a6a48",
+    "door": "#a07040",
+    "leaves": "#7d9450"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.27
+   },
+   "signFace": {
+    "at": [
+     0,
+     0.3827,
+     0.1864
+    ],
+    "size": [
+     0.1775,
+     0.0422
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "bytes": 272940,
+   "nodes": {
+    "Door": [
+     0,
+     0,
+     0.17
+    ],
+    "Bell": [
+     0.1361,
+     0.2995,
+     0.1672
+    ]
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Pooh's tree: arched plank door with brass ring knocker and knob, blank board above the door for MR SANDERS, small brass bell on a bracket right of the door (Bell node), flat stone doorstep. No bell-pull. No larder sculpted (honey pots are their own models)"
+  },
+  "piglet-house": {
+   "file": "piglet-house.glb",
+   "kind": "house",
+   "height": 1.2,
+   "status": "ready",
+   "triangles": 9200,
+   "primitives": 8,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "tree-house",
+    "colour": "#9a8a78",
+    "door": "#8a6040",
+    "leaves": "#8aa05a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.173
+   },
+   "signFace": {
+    "at": [
+     0.2156,
+     0.185,
+     0.2446
+    ],
+    "size": [
+     0.1387,
+     0.0486
+    ],
+    "facing": [
+     -0.2474,
+     0,
+     0.9689
+    ]
+   },
+   "bytes": 229856,
+   "nodes": {
+    "Door": [
+     0,
+     0,
+     0.126
+    ]
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Piglet's beech: small door at the foot (+Z); broken post with a blank broken-off board front-right (the board is tilted about -0.08 rad round its normal) for TRESPASSERS W"
+  },
+  "owl-house": {
+   "file": "owl-house.glb",
+   "kind": "house",
+   "height": 1.2,
+   "status": "ready",
+   "triangles": 6164,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "tree-house",
+    "colour": "#7a5a40",
+    "door": "#6a4a30",
+    "leaves": "#6e8a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.213
+   },
+   "signFace": null,
+   "bytes": 153248,
+   "nodes": {
+    "Door": [
+     0,
+     0,
+     0.1236
+    ]
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Owl's chestnut with a flattened arched door place at the foot: put owl-door (unscaled, 0.27 m) with its origin at the Door node's WORLD position, facing +Z of the house. Do not parent it under Door (that inherits the house's GLB scale)"
+  },
+  "robin-house": {
+   "file": "robin-house.glb",
+   "kind": "house",
+   "height": 1.2,
+   "status": "ready",
+   "triangles": 9580,
+   "primitives": 7,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "tree-house",
+    "colour": "#806048",
+    "door": "#5e8a50",
+    "leaves": "#7a9a52"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.242
+   },
+   "signFace": {
+    "at": [
+     0.1638,
+     0.2228,
+     0.1172
+    ],
+    "size": [
+     0.078,
+     0.0557
+    ],
+    "facing": [
+     0.8134,
+     0,
+     0.5817
+    ]
+   },
+   "bytes": 238396,
+   "nodes": {
+    "Door": [
+     0,
+     0,
+     0.142
+    ]
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Christopher Robin's oak: green door at the foot (+Z), small blank board beside it on the right, angled toward front-right"
+  },
+  "bee-tree": {
+   "file": "bee-tree.glb",
+   "kind": "house",
+   "height": 1.3,
+   "status": "ready",
+   "triangles": 3920,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "tree-house",
+    "colour": "#7e6046",
+    "door": "#2a2018",
+    "leaves": "#7a9a52",
+    "hole": true
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.208
+   },
+   "signFace": null,
+   "bytes": 98972,
+   "nodes": {
+    "Hole": [
+     0,
+     0.7738,
+     0.1132
+    ]
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "the oak with a dark hole high in the trunk at the Hole node (about 0.77 m up, facing +Z); crown parted in front of it; no nest (bees in code). In the play shot the hole is near the frame top if the tree stands at the back: stand it mid-stage or use the tale shot"
+  },
+  "rabbit-house": {
+   "file": "rabbit-house.glb",
+   "kind": "house",
+   "height": 0.6,
+   "status": "ready",
+   "triangles": 11936,
+   "primitives": 7,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "bank-house",
+    "colour": "#c9ad7c",
+    "door": "#6a4a30"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 293952,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Sandy bank 1.03 x 0.76 m (z -0.35..0.41 incl. mat and stones). Round-topped door at the front: centre x 0, its face at z 0.22, 0.21 m wide, 0.26 m tall; woven mat in front at z 0.35 (walkable, not in the collider)."
+  },
+  "kanga-house": {
+   "file": "kanga-house.glb",
+   "kind": "house",
+   "height": 0.8,
+   "status": "ready",
+   "triangles": 11812,
+   "primitives": 9,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "bank-house",
+    "colour": "#c4a676",
+    "door": "#8a6a48"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 294236,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Snug bank house 1.54 x 1.0 m (wide: stand it at the back, it can be scaled 0.85 in x/z if crowded). Sage-green round-topped door: centre x -0.07, face at z 0.32, 0.31 m wide, 0.44 m tall; round window at (0.26, 0.31); chimney pot on top at (0.22, -0.16); flat doorstep stone in front of the door."
+  },
+  "relations-bank": {
+   "file": "relations-bank.glb",
+   "kind": "house",
+   "height": 0.4,
+   "status": "ready",
+   "triangles": 11880,
+   "primitives": 7,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "bank-house",
+    "colour": "#c2a274",
+    "doors": 6,
+    "door": "#5a4030"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 293904,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Long low bank 1.46 x 0.5 m. Front (+Z) has 8 round burrow holes (dark inside), three tiny doors (x -0.42, 0.33, 0.44 m; 0.07 m wide, 0.1 m tall) and a low tunnel arch at x -0.02 (0.1 m wide, 0.14 m tall). Relations (0.08-0.12 m) can stand at the doors; its burrow spot is the separate `burrow` model."
+  },
+  "bridge": {
+   "file": "bridge.glb",
+   "kind": "house",
+   "height": 0.35,
+   "status": "ready",
+   "triangles": 11356,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": true,
+   "standIn": {
+    "shape": "bridge",
+    "colour": "#8a6a48",
+    "span": 1.4
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 277512,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Spans along X (east-west); the stream runs N-S under it. Deck (walkable strip): x -0.69..0.69, z -0.16..0.16; top height profile [x,y] m: [[-0.69,0.026],[-0.6,0.068],[-0.5,0.109],[-0.45,0.12],[0.45,0.12],[0.5,0.11],[0.6,0.07],[0.69,0.026]] (flat 0.12 in the middle, ramps to the banks). Rails (walls, top at ~0.31 m): boxes {x:0,z:-0.2,w:1.18,d:0.08} and {x:0,z:0.2,w:1.18,d:0.08}; posts at (±0.45, ±0.2) r 0.04 inside those boxes. Upstream rail is -Z (north), downstream +Z (south). The ramp ends beyond |x|>0.59 have no rails. Posts go down to y=0 (stand in the water/bed)."
+  },
+  "washing-line": {
+   "file": "washing-line.glb",
+   "kind": "set",
+   "height": 0.4,
+   "status": "ready",
+   "triangles": 8528,
+   "primitives": 6,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "line",
+    "colour": "#d8d0c0"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 212420,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Line along X between two forked poles at x ±0.39 m; rope at about 0.34 m (sags to 0.31 in the middle); vest, cloth and sock hang down to about 0.2 m. Kanga's 'tidy' idle reaches up to it. Collider is only the two pole feet really: circles r 0.05 at (±0.39, 0) would do."
+  },
+  "kanga-cupboard": {
+   "file": "kanga-cupboard.glb",
+   "kind": "set",
+   "height": 0.3,
+   "status": "ready",
+   "triangles": 7248,
+   "primitives": 7,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "box",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 182028,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Open cupboard facing +Z, 0.25 m wide: shelf tops at y 0.024, 0.126, 0.216 m. Top shelf: green jar (left), cloth-covered cream jar = Extract of Malt (right); middle shelf: condensed-milk tin (left, x -0.05), honey-brown jar = the jar of Something Tiggers Might Like (right, x 0.045); bottom: a bowl. No sign face (finds at the cupboard are placed in code)."
+  },
+  "kanga-bench": {
+   "file": "kanga-bench.glb",
+   "kind": "set",
+   "height": 0.12,
+   "status": "ready",
+   "triangles": 3628,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "bench",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 90120,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Seat top at 0.12 m, 0.34 m long along X: a sit spot for Kanga / friends (sit at y 0.12)."
+  },
+  "bath": {
+   "file": "bath.glb",
+   "kind": "set",
+   "height": 0.1,
+   "status": "ready",
+   "triangles": 5448,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tub",
+    "colour": "#9aa0a4"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.15
+   },
+   "signFace": null,
+   "bytes": 132876,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Oval tin bath 0.29 x 0.21 m, 0.1 m tall, filled with soapy water at y ~0.076 m (Piglet sits in it: put his hips at the water line). Handles at the X ends."
+  },
+  "roo-box": {
+   "file": "roo-box.glb",
+   "kind": "set",
+   "height": 0.1,
+   "status": "ready",
+   "triangles": 4868,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "box",
+    "colour": "#a07a50"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 122092,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Roo's open toy box with a red ball and a stick inside."
+  },
+  "fence": {
+   "file": "fence.glb",
+   "kind": "set",
+   "height": 0.25,
+   "status": "ready",
+   "triangles": 2708,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "fence",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 66632,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "One section 0.66 m long along X (posts at ±0.26 m, rails overhang to ±0.33): lay sections every 0.6 m so the rails overlap, rotate for other edges. Rails on the +Z face."
+  },
+  "gate": {
+   "file": "gate.glb",
+   "kind": "set",
+   "height": 0.25,
+   "status": "ready",
+   "triangles": 4944,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "gate",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 122516,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Two posts at x ±0.235 m; the gate leaf is its own node 'leaf' (pivot at the left post, x -0.2 m, local translation -0.85 in the model's units) so the game can swing it open by turning 'leaf' about y (about -1.4 rad opens it toward +Z). Gap when open about 0.4 m."
+  },
+  "piglet-table": {
+   "file": "piglet-table.glb",
+   "kind": "set",
+   "height": 0.1,
+   "status": "ready",
+   "triangles": 3308,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "table",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.08
+   },
+   "signFace": null,
+   "bytes": 82120,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Round table top at 0.1 m (pencil placed in code on top)."
+  },
+  "root-arch": {
+   "file": "root-arch.glb",
+   "kind": "set",
+   "height": 0.18,
+   "status": "ready",
+   "triangles": 5668,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "arch",
+    "colour": "#6e5038"
+   },
+   "collider": null,
+   "signFace": null,
+   "bytes": 140112,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Root arch: opening runs front to back (along Z) under the root: about 0.11 m wide at the ground and 0.11 m high at x 0 — only a squeezing Piglet fits (play his 'squeeze' through it). Total 0.4 x 0.19 m, 0.18 m tall (the design's 0.1 m was too low for the opening; 0.18 keeps it low). Blocking: two boxes for the mounds {x:-0.13,z:0,w:0.14,d:0.18} and {x:0.13,z:0,w:0.14,d:0.18}; the middle strip |x|<0.055 is the squeeze way."
+  },
+  "signpost": {
+   "file": "signpost.glb",
+   "kind": "set",
+   "height": 0.4,
+   "status": "ready",
+   "triangles": 3188,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "signpost",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.04
+   },
+   "signFace": {
+    "at": [
+     0.03,
+     0.301,
+     0.043
+    ],
+    "size": [
+     0.16,
+     0.07
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "bytes": 80520,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Blank arrow board pointing +X on a post (post at origin). Mirror (scale x -1) or turn for a left-pointing sign. Two nail heads sit at the board's left end, outside the face."
+  },
+  "notice": {
+   "file": "notice.glb",
+   "kind": "set",
+   "height": 0.1,
+   "status": "ready",
+   "triangles": 2972,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "notice",
+    "colour": "#efe6cf"
+   },
+   "collider": null,
+   "signFace": {
+    "at": [
+     0,
+     0.044,
+     0.019
+    ],
+    "size": [
+     0.07,
+     0.07
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "bytes": 74160,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "A pinned paper 0.083 x 0.1 m, back flat at z 0: press it onto trunks and doors (move it so its back touches the surface). Red pin at the top centre (y 0.09), outside the face. No collider."
+  },
+  "notice-board": {
+   "file": "notice-board.glb",
+   "kind": "set",
+   "height": 0.35,
+   "status": "ready",
+   "triangles": 3796,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "board",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.04
+   },
+   "signFace": {
+    "at": [
+     0,
+     0.24,
+     0.049
+    ],
+    "size": [
+     0.19,
+     0.125
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "bytes": 93932,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Blank board in a raised rim on one post."
+  },
+  "pole": {
+   "file": "pole.glb",
+   "kind": "set",
+   "height": 0.65,
+   "status": "ready",
+   "triangles": 2616,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pole",
+    "colour": "#9a7a50"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.03
+   },
+   "signFace": {
+    "at": [
+     -0.01,
+     0.51,
+     0.072
+    ],
+    "size": [
+     0.17,
+     0.085
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "bytes": 65592,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "0.65 m pole, foot at the origin, small blank board near the top. Planted upright for the North Pole; for the long pole lying on the bank turn it -pi/2 about Z (or X) and lift it by 0.03 m; Roo's cling moves along it in code."
+  },
+  "burrow": {
+   "file": "burrow.glb",
+   "kind": "set",
+   "height": 0.15,
+   "status": "ready",
+   "triangles": 7704,
+   "primitives": 5,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "burrow",
+    "colour": "#5a4632"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.12
+   },
+   "signFace": null,
+   "bytes": 190952,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Earth mound 0.27 m across with a dark hole facing +Z (hole about 0.08 m wide, 0.09 m tall); the dive spot is at (0, 0, 0.14) in front of the hole."
+  },
+  "owl-door": {
+   "file": "owl-door.glb",
+   "kind": "set",
+   "height": 0.27,
+   "status": "ready",
+   "triangles": 3348,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "door",
+    "colour": "#6a4a30"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.063
+   },
+   "signFace": null,
+   "bytes": 84328,
+   "nodes": {
+    "BellHook": [
+     0.0784,
+     0.1837,
+     0.0649
+    ]
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Owl's door: plank door in a pale rounded frame, iron ring knocker, curled hook (BellHook node) for the bell-pull (eeyore-tail, then a rope). Origin = bottom centre of its back; back hollowed to hug a trunk of radius about 0.11 m. On owl-house: at its Door node. On the Wolery (beech-tree at 1.1x): origin at about (0, 0, +0.09) in the 1.1x beech (its bark front is z 0.13 at 0.1 m up, 0.08 at 0.2 m; the lower frame sinks into the root flare)"
+  },
+  "stick-heap": {
+   "file": "stick-heap.glb",
+   "kind": "set",
+   "height": 0.12,
+   "status": "standin",
+   "triangles": null,
+   "primitives": null,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "sticks",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.15
+   },
+   "signFace": null
+  },
+  "stick-pile": {
+   "file": "stick-pile.glb",
+   "kind": "set",
+   "height": 0.08,
+   "status": "standin",
+   "triangles": null,
+   "primitives": null,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "sticks",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.08
+   },
+   "signFace": null
+  },
+  "stick-house": {
+   "file": "stick-house.glb",
+   "kind": "set",
+   "height": 0.3,
+   "status": "standin",
+   "triangles": null,
+   "primitives": null,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stick-house",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.22
+   },
+   "signFace": null
+  },
+  "veg-patch": {
+   "file": "veg-patch.glb",
+   "kind": "set",
+   "height": 0.06,
+   "status": "standin",
+   "triangles": null,
+   "primitives": null,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "patch",
+    "colour": "#6a5038"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.18
+   },
+   "signFace": null
+  },
+  "oak": {
+   "file": "oak.glb",
+   "kind": "tree",
+   "height": 1.2,
+   "status": "ready",
+   "triangles": 3504,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tree",
+    "colour": "#7e6046",
+    "leaves": "#7a9a52"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.172
+   },
+   "bytes": 87696,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "woods oak; base for bee-tree, robin-house, pooh-house"
+  },
+  "beech-tree": {
+   "file": "beech-tree.glb",
+   "kind": "tree",
+   "height": 1.2,
+   "status": "ready",
+   "triangles": 3356,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tree",
+    "colour": "#8f8676",
+    "leaves": "#8aa05a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.145
+   },
+   "bytes": 84172,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "woods beech; base for piglet-house and the Wolery (scale 1.1, owl-door against the trunk front)"
+  },
+  "pine": {
+   "file": "pine.glb",
+   "kind": "tree",
+   "height": 1.25,
+   "status": "standin",
+   "triangles": null,
+   "primitives": null,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pine",
+    "colour": "#7a5a40",
+    "leaves": "#5e7a4a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.07
+   }
+  },
+  "larch": {
+   "file": "larch.glb",
+   "kind": "tree",
+   "height": 1.2,
+   "status": "ready",
+   "triangles": 1776,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pine",
+    "colour": "#7a5a40",
+    "leaves": "#8aa060"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.096
+   },
+   "bytes": 43736,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "larch, soft tiers in a cone"
+  },
+  "birch": {
+   "file": "birch.glb",
+   "kind": "tree",
+   "height": 1.25,
+   "status": "ready",
+   "triangles": 3624,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tree",
+    "colour": "#e0dcd0",
+    "leaves": "#a4b46a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.088
+   },
+   "bytes": 92404,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "silver birch, white trunk with dark marks"
+  },
+  "chestnut": {
+   "file": "chestnut.glb",
+   "kind": "tree",
+   "height": 1.2,
+   "status": "ready",
+   "triangles": 3648,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tree",
+    "colour": "#7a5a40",
+    "leaves": "#6e8a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.161
+   },
+   "bytes": 92624,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "woods horse chestnut with cream flower candles; fallen = same model on its side"
+  },
+  "willow": {
+   "file": "willow.glb",
+   "kind": "tree",
+   "height": 1,
+   "status": "ready",
+   "triangles": 3492,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "willow",
+    "colour": "#8a7a5a",
+    "leaves": "#9aae6a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.105
+   },
+   "bytes": 87300,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "small willow, hanging strands (leans +X)"
+  },
+  "alder": {
+   "file": "alder.glb",
+   "kind": "tree",
+   "height": 1.1,
+   "status": "ready",
+   "triangles": 2072,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tree",
+    "colour": "#6e5a46",
+    "leaves": "#7e9a5a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.098
+   },
+   "bytes": 53460,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "alder, oval deep-green crown"
+  },
+  "far-pine": {
+   "file": "far-pine.glb",
+   "kind": "far-tree",
+   "height": 0.8,
+   "status": "ready",
+   "triangles": 684,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pine",
+    "colour": "#5a4a3a",
+    "leaves": "#5a7050"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.079
+   },
+   "bytes": 19232,
+   "castsShadow": false,
+   "clips": [],
+   "notes": "far-bank pine, instance in a row; no shadows needed"
+  },
+  "far-beech": {
+   "file": "far-beech.glb",
+   "kind": "far-tree",
+   "height": 0.8,
+   "status": "ready",
+   "triangles": 728,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tree",
+    "colour": "#6a6050",
+    "leaves": "#7a9058"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.081
+   },
+   "bytes": 20292,
+   "castsShadow": false,
+   "clips": [],
+   "notes": "far-bank beech"
+  },
+  "far-birch": {
+   "file": "far-birch.glb",
+   "kind": "far-tree",
+   "height": 0.8,
+   "status": "ready",
+   "triangles": 668,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tree",
+    "colour": "#a8a498",
+    "leaves": "#90a468"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.067
+   },
+   "bytes": 18848,
+   "castsShadow": false,
+   "clips": [],
+   "notes": "far-bank birch"
+  },
+  "fern": {
+   "file": "fern.glb",
+   "kind": "ground-cover",
+   "height": 0.15,
+   "status": "ready",
+   "triangles": 596,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tuft",
+    "colour": "#6e8a4a"
+   },
+   "collider": null,
+   "bytes": 15496,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Ground cover: never casts shadows; instance along the edges."
+  },
+  "grass-tuft": {
+   "file": "grass-tuft.glb",
+   "kind": "ground-cover",
+   "height": 0.08,
+   "status": "ready",
+   "triangles": 480,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tuft",
+    "colour": "#8aa058"
+   },
+   "collider": null,
+   "bytes": 13020,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Ground cover."
+  },
+  "bluebells": {
+   "file": "bluebells.glb",
+   "kind": "ground-cover",
+   "height": 0.1,
+   "status": "ready",
+   "triangles": 548,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tuft",
+    "colour": "#7a80c0"
+   },
+   "collider": null,
+   "bytes": 16120,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Ground cover."
+  },
+  "heather": {
+   "file": "heather.glb",
+   "kind": "ground-cover",
+   "height": 0.08,
+   "status": "ready",
+   "triangles": 572,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tuft",
+    "colour": "#9a6a90"
+   },
+   "collider": null,
+   "bytes": 16504,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Ground cover for the heath."
+  },
+  "bracken-frond": {
+   "file": "bracken-frond.glb",
+   "kind": "ground-cover",
+   "height": 0.2,
+   "status": "ready",
+   "triangles": 504,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tuft",
+    "colour": "#8a9448"
+   },
+   "collider": null,
+   "bytes": 13712,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Ground cover; arches toward +Z (vary the turn)."
+  },
+  "gorse": {
+   "file": "gorse.glb",
+   "kind": "undergrowth",
+   "height": 0.25,
+   "status": "ready",
+   "triangles": 1476,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "bush",
+    "colour": "#7a8a3a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.16
+   },
+   "bytes": 38804,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Gorse bush (Eeyore plods through gorse thickets: make its collider soft in code)."
+  },
+  "bramble": {
+   "file": "bramble.glb",
+   "kind": "undergrowth",
+   "height": 0.3,
+   "status": "ready",
+   "triangles": 1464,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "bush",
+    "colour": "#4e6a3a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.22
+   },
+   "bytes": 39200,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Bramble clump; a `bramble` edge is a row of these (with thistle-patch)."
+  },
+  "rushes": {
+   "file": "rushes.glb",
+   "kind": "undergrowth",
+   "height": 0.35,
+   "status": "ready",
+   "triangles": 1436,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tuft",
+    "colour": "#7a8a50"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.08
+   },
+   "bytes": 37132,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Rushes with bulrush heads, by the water."
+  },
+  "big-stone": {
+   "file": "big-stone.glb",
+   "kind": "undergrowth",
+   "height": 0.3,
+   "status": "ready",
+   "triangles": 1388,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "rock",
+    "colour": "#9a9890"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.22
+   },
+   "bytes": 34988,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Big stones and rocks; a `rocks` edge is a row of these (vary turn/scale)."
+  },
+  "log": {
+   "file": "log.glb",
+   "kind": "undergrowth",
+   "height": 0.15,
+   "status": "ready",
+   "triangles": 1388,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "log",
+    "colour": "#7a5a40"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "bytes": 36252,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Fallen log along X, 0.47 m long, 0.15 m tall."
+  },
+  "stump": {
+   "file": "stump.glb",
+   "kind": "undergrowth",
+   "height": 0.2,
+   "status": "ready",
+   "triangles": 1484,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stump",
+    "colour": "#7a5a40"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.15
+   },
+   "bytes": 38384,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Tree stump, flat pale top at 0.2 m (a honey pot can sit on/behind it)."
+  },
+  "foxglove": {
+   "file": "foxglove.glb",
+   "kind": "undergrowth",
+   "height": 0.3,
+   "status": "ready",
+   "triangles": 896,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tuft",
+    "colour": "#c08ab0"
+   },
+   "collider": null,
+   "bytes": 23900,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Flower; no collider."
+  },
+  "toadstool": {
+   "file": "toadstool.glb",
+   "kind": "undergrowth",
+   "height": 0.08,
+   "status": "ready",
+   "triangles": 1416,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "toadstool",
+    "colour": "#c05a40"
+   },
+   "collider": null,
+   "bytes": 37320,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Little toadstool cluster; no collider."
+  },
+  "moss-stone": {
+   "file": "moss-stone.glb",
+   "kind": "undergrowth",
+   "height": 0.12,
+   "status": "ready",
+   "triangles": 1468,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "rock",
+    "colour": "#7a8a5a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.09
+   },
+   "bytes": 37904,
+   "clips": [],
+   "castsShadow": true,
+   "notes": "Mossy stone."
+  },
+  "daisies": {
+   "file": "daisies.glb",
+   "kind": "undergrowth",
+   "height": 0.07,
+   "status": "ready",
+   "triangles": 1400,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "tuft",
+    "colour": "#ece6d0"
+   },
+   "collider": null,
+   "bytes": 37660,
+   "clips": [],
+   "castsShadow": false,
+   "notes": "Daisy clump; no collider."
+  },
+  "thistle-patch": {
+   "file": "thistle-patch.glb",
+   "kind": "undergrowth",
+   "height": 0.13,
+   "status": "ready",
+   "triangles": 1476,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "bush",
+    "colour": "#8a7aa0"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "bytes": 38136,
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Undergrowth clump (<= 1,500 tris): Eeyore's thistle patch (home source), Thistle Field, gorse/thistle thickets. Chunky by budget. Never casts shadows."
+  },
+  "honey-pot": {
+   "file": "honey-pot.glb",
+   "kind": "find",
+   "height": 0.115,
+   "status": "ready",
+   "triangles": 2916,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pot",
+    "colour": "#c88a3a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.049
+   },
+   "signFace": {
+    "at": [
+     0,
+     0.055,
+     0.056
+    ],
+    "size": [
+     0.055,
+     0.033
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "bytes": 73896,
+   "castsShadow": false,
+   "clips": [],
+   "show": 1.304,
+   "notes": "Plain rounded crock with a rolled rim and honey inside; blank cream sign face on the front (+Z) for HUNNY / HIPY PAPY. Also the Useful Pot, the jar on Pooh's head (turn it upside down over the HeadTop) and the Floating Bear (at 2x). Pooh's larder. Shown at >= 0.15 m (scale 1.3x)."
+  },
+  "haycorn": {
+   "file": "haycorn.glb",
+   "kind": "find",
+   "height": 0.115,
+   "status": "ready",
+   "triangles": 2556,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#a07a40"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.037
+   },
+   "signFace": null,
+   "bytes": 65084,
+   "castsShadow": false,
+   "clips": [],
+   "show": 1.304,
+   "notes": "Piglet's find and haycorn jar source; Exp size 0.115 m, tipped slightly."
+  },
+  "thistle": {
+   "file": "thistle.glb",
+   "kind": "find",
+   "height": 0.115,
+   "status": "ready",
+   "triangles": 2832,
+   "primitives": 5,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "thistle",
+    "colour": "#8a6aa0"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.044
+   },
+   "signFace": null,
+   "bytes": 72764,
+   "castsShadow": false,
+   "clips": [],
+   "show": 1.304,
+   "notes": "Eeyore's find, Tigger's taste; Exp size 0.115 m. Leaves out to +-X."
+  },
+  "letter": {
+   "file": "letter.glb",
+   "kind": "find",
+   "height": 0.115,
+   "status": "ready",
+   "triangles": 2444,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#efe6cf"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.071
+   },
+   "signFace": null,
+   "bytes": 61520,
+   "castsShadow": false,
+   "clips": [],
+   "show": 1.304,
+   "notes": "Owl's notepaper: an envelope standing on its long edge, leaning back; blank, no writing (seal in the middle, so no sign face). Pinned on a branch for Owl's first find."
+  },
+  "carrot": {
+   "file": "carrot.glb",
+   "kind": "find",
+   "height": 0.115,
+   "status": "ready",
+   "triangles": 2420,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "carrot",
+    "colour": "#e08a3a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.025
+   },
+   "signFace": null,
+   "bytes": 60536,
+   "castsShadow": false,
+   "clips": [],
+   "show": 1.304,
+   "notes": "Rabbit's find and patch source; tipped toward -X."
+  },
+  "malt-jar": {
+   "file": "malt-jar.glb",
+   "kind": "find",
+   "height": 0.115,
+   "status": "ready",
+   "triangles": 2520,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pot",
+    "colour": "#8a5a30"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.047
+   },
+   "signFace": {
+    "at": [
+     0,
+     0.042,
+     0.046
+    ],
+    "size": [
+     0.058,
+     0.036
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "bytes": 64660,
+   "castsShadow": false,
+   "clips": [],
+   "show": 1.304,
+   "notes": "Something Tiggers Might Like (Kanga's cupboard); blank cream label on the front (+Z) is a sign face; the tigger-jar may reuse it."
+  },
+  "sandwich": {
+   "file": "sandwich.glb",
+   "kind": "find",
+   "height": 0.0566,
+   "status": "ready",
+   "triangles": 2184,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "box",
+    "colour": "#e0caa0"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.043
+   },
+   "signFace": null,
+   "bytes": 55024,
+   "castsShadow": false,
+   "clips": [],
+   "show": 2.65,
+   "notes": "Wrapped picnic sandwich tied with string; 0.10 m long (X), 0.07 m deep."
+  },
+  "stick": {
+   "file": "stick.glb",
+   "kind": "find",
+   "height": 0.0241,
+   "status": "ready",
+   "triangles": 1260,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 31884,
+   "castsShadow": false,
+   "clips": [],
+   "show": 6.224,
+   "notes": "One piece, one primitive, for InstancedMesh. Lies along X centred on the origin, 0.20 m long, about 0.02 m thick, a small side nub toward +Z. Poohsticks (tuft in code), Roo's very good stick, the stick heap/pile, trap covering, Eeyore's house (arranged in code)."
+  },
+  "fir-cone": {
+   "file": "fir-cone.glb",
+   "kind": "find",
+   "height": 0.07,
+   "status": "ready",
+   "triangles": 2760,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#8a6040"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.03
+   },
+   "signFace": null,
+   "bytes": 66580,
+   "castsShadow": false,
+   "clips": [],
+   "show": 2.143,
+   "notes": "Roo's thing, a curiosity, Roo's Poohstick. Stands on its base."
+  },
+  "feather": {
+   "file": "feather.glb",
+   "kind": "find",
+   "height": 0.0091,
+   "status": "ready",
+   "triangles": 2540,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#b0a8a0"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.036
+   },
+   "signFace": null,
+   "bytes": 63640,
+   "castsShadow": false,
+   "clips": [],
+   "show": 16.484,
+   "notes": "Lies flat along X (quill end at -X), 0.08 m long. Recolour the vane material (#8f7a64) for the jay's feather (blue-banded) and Owl's flap feathers; quill is #e2d2b2."
+  },
+  "acorn-cup": {
+   "file": "acorn-cup.glb",
+   "kind": "find",
+   "height": 0.02,
+   "status": "ready",
+   "triangles": 2336,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#8a6a40"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.016
+   },
+   "signFace": null,
+   "bytes": 57348,
+   "castsShadow": false,
+   "clips": [],
+   "show": 7.5,
+   "notes": "Roo's thing; open side up, stalk at -X."
+  },
+  "conker": {
+   "file": "conker.glb",
+   "kind": "find",
+   "height": 0.03,
+   "status": "ready",
+   "triangles": 2076,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#7a4028"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.017
+   },
+   "signFace": null,
+   "bytes": 52632,
+   "castsShadow": false,
+   "clips": [],
+   "show": 5,
+   "notes": "Roo's thing; glossy, pale patch on top."
+  },
+  "snail-shell": {
+   "file": "snail-shell.glb",
+   "kind": "find",
+   "height": 0.025,
+   "status": "ready",
+   "triangles": 2212,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#c0a070"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.012
+   },
+   "signFace": null,
+   "bytes": 54184,
+   "castsShadow": false,
+   "clips": [],
+   "show": 6,
+   "notes": "Roo's thing; stands on its edge, spiral faces +-Z, mouth at lower +X."
+  },
+  "egg-shell": {
+   "file": "egg-shell.glb",
+   "kind": "find",
+   "height": 0.025,
+   "status": "ready",
+   "triangles": 2544,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#a8c8d0"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.015
+   },
+   "signFace": null,
+   "bytes": 62772,
+   "castsShadow": false,
+   "clips": [],
+   "show": 6,
+   "notes": "Roo's thing; small blue broken half shell, empty, open side up."
+  },
+  "button": {
+   "file": "button.glb",
+   "kind": "find",
+   "height": 0.0068,
+   "status": "ready",
+   "triangles": 2240,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#5a6a8a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.011
+   },
+   "signFace": null,
+   "bytes": 55192,
+   "castsShadow": false,
+   "clips": [],
+   "show": 22.059,
+   "notes": "Roo's thing; lies flat, 0.025 m across."
+  },
+  "wool": {
+   "file": "wool.glb",
+   "kind": "find",
+   "height": 0.0256,
+   "status": "ready",
+   "triangles": 2680,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#ece6da"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.022
+   },
+   "signFace": null,
+   "bytes": 65276,
+   "castsShadow": false,
+   "clips": [],
+   "show": 5.859,
+   "notes": "Roo's thing; a tuft of sheep's wool, 0.05 m across."
+  },
+  "beetle-wing": {
+   "file": "beetle-wing.glb",
+   "kind": "find",
+   "height": 0.0034,
+   "status": "ready",
+   "triangles": 1264,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#4a7a6a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.005
+   },
+   "signFace": null,
+   "bytes": 31772,
+   "castsShadow": false,
+   "clips": [],
+   "show": 44.118,
+   "notes": "Roo's thing; one shiny bronze-green domed wing case lying on the ground, 0.012 m long (X)."
+  },
+  "bottle": {
+   "file": "bottle.glb",
+   "kind": "find",
+   "height": 0.15,
+   "status": "ready",
+   "triangles": 2756,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pot",
+    "colour": "#9ab0a0"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.038
+   },
+   "signFace": null,
+   "bytes": 62900,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Standing, 0.15 m tall; clear glass (glass:true) with a rolled paper tied with string inside, cork on top. Piglet's message (tale 7)."
+  },
+  "umbrella": {
+   "file": "umbrella.glb",
+   "kind": "find",
+   "height": 0.325,
+   "status": "ready",
+   "triangles": 2432,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pot",
+    "colour": "#4a4a5a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.13
+   },
+   "signFace": null,
+   "bytes": 62368,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Open, upright, canopy 0.30 m across, crook handle on the floor. The upturned umbrella-boat is this model rotated pi about X (canopy down, concave side up; the crook then sticks up). Attach 'Handle' at the crook for Christopher Robin's hand."
+  },
+  "tunic": {
+   "file": "tunic.glb",
+   "kind": "find",
+   "height": 0.1592,
+   "status": "ready",
+   "triangles": 2284,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#7f9b7a"
+   },
+   "collider": {
+    "type": "box"
+   },
+   "signFace": null,
+   "bytes": 57548,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "A cloth held out like a hammock, 0.45 m corner to corner (x), 0.30 m deep; its lowest sag touches y=0. Attach points CornerL (+X) and CornerR (-X) at the held corners, 0.17 m up: put the two holders' hands there."
+  },
+  "eeyore-tail": {
+   "file": "eeyore-tail.glb",
+   "kind": "find",
+   "height": 0.188,
+   "status": "ready",
+   "triangles": 2984,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#8d8a88"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.031
+   },
+   "signFace": null,
+   "bytes": 75616,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Hangs as on Eeyore (nail up, tuft tip at y=0; meta.floats). Same shapes and colours as the eeyore puppet's tail part (clay/eeyore-tail-spec.md), thin parts thickened ~1.3x. Attach point 'Nail' at the nail head: hang it from Owl's bell-pull hook there. Used as bell-pull, carried item and bag icon. 0.188 m nail head to tuft tip (Eeyore's 0.36644 m/unit)."
+  },
+  "hammer": {
+   "file": "hammer.glb",
+   "kind": "find",
+   "height": 0.0339,
+   "status": "ready",
+   "triangles": 2464,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#8a6a48"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.064
+   },
+   "signFace": null,
+   "bytes": 61956,
+   "castsShadow": true,
+   "clips": [],
+   "show": 4.425,
+   "notes": "Lying on the ground, 0.15 m long along Z (grip toward +Z, iron head at -Z). For Christopher Robin's hammer clip, rotate so the handle is in his hand."
+  },
+  "rope": {
+   "file": "rope.glb",
+   "kind": "find",
+   "height": 0.0423,
+   "status": "ready",
+   "triangles": 2984,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#c0a878"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.068
+   },
+   "signFace": null,
+   "bytes": 74072,
+   "castsShadow": true,
+   "clips": [],
+   "show": 3.546,
+   "notes": "A flat coil lying on the ground, 0.16 m across, a loose end trailing to the front."
+  },
+  "broom": {
+   "file": "broom.glb",
+   "kind": "find",
+   "height": 0.2,
+   "status": "ready",
+   "triangles": 2868,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#a08048"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.036
+   },
+   "signFace": null,
+   "bytes": 72644,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Piglet's broom standing on its twigs, 0.20 m tall. Attach 'Grip' 3/4 up the stick for his sweep clip (lean it in code)."
+  },
+  "book": {
+   "file": "book.glb",
+   "kind": "find",
+   "height": 0.047,
+   "status": "ready",
+   "triangles": 2236,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "box",
+    "colour": "#7a4a3a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.068
+   },
+   "signFace": null,
+   "bytes": 56464,
+   "castsShadow": true,
+   "clips": [],
+   "show": 3.191,
+   "notes": "Owl's book, closed and lying flat, 0.16 m wide, spine at -X, page edges on the other three sides."
+  },
+  "balloon": {
+   "file": "balloon.glb",
+   "kind": "find",
+   "height": 0.29,
+   "status": "ready",
+   "triangles": 2972,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "balloon",
+    "colour": "#5a7ac0"
+   },
+   "collider": null,
+   "signFace": null,
+   "bytes": 74228,
+   "castsShadow": false,
+   "clips": [],
+   "notes": "One model; recolour the balloon material (base colour #86aed6, the balloon body and knot) blue for Pooh, red for Piglet; the string is #e4d6b4. Node StringEnd at the origin (string's lower end) goes in the friend's hand; meta.floats."
+  },
+  "balloon-burst": {
+   "file": "balloon-burst.glb",
+   "kind": "find",
+   "height": 0.0356,
+   "status": "ready",
+   "triangles": 2608,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#c04a40"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.064
+   },
+   "signFace": null,
+   "bytes": 64872,
+   "castsShadow": true,
+   "clips": [],
+   "show": 4.213,
+   "notes": "The burst balloon: a crumpled muted-red rubber rag with its knotted neck toward +Z, 0.15 m long. Recolour like balloon if needed."
+  },
+  "leaf-hat": {
+   "file": "leaf-hat.glb",
+   "kind": "find",
+   "height": 0.0336,
+   "status": "ready",
+   "triangles": 2484,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#6e8a4a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.021
+   },
+   "signFace": null,
+   "bytes": 62492,
+   "castsShadow": true,
+   "clips": [],
+   "show": 4.464,
+   "notes": "Small's Aunt's leaf hat at worn size, 0.035 m wide; pivot at its base centre (attach 'Base' at y=0): sit it on the beetle's HeadTop; pointed leaf tip faces +Z. Scale up for a bag/journal icon."
+  },
+  "malt-spoon": {
+   "file": "malt-spoon.glb",
+   "kind": "find",
+   "height": 0.0411,
+   "status": "ready",
+   "triangles": 2900,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#c0c0b8"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.064
+   },
+   "signFace": null,
+   "bytes": 72428,
+   "castsShadow": true,
+   "clips": [],
+   "show": 3.65,
+   "notes": "Spoon lying on the ground with a heaped dollop of dark malt in the bowl at +Z, 0.15 m long."
+  },
+  "tigger-jar": {
+   "file": "tigger-jar.glb",
+   "kind": "find",
+   "height": 0.15,
+   "status": "ready",
+   "triangles": 2604,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pot",
+    "colour": "#c8963e"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.068
+   },
+   "signFace": null,
+   "bytes": 66336,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "A jar of Something Tiggers Might Like: plain honey-amber jar, cream cloth lid, string bow at the front, no label. 0.15 m tall."
+  },
+  "beech-nuts": {
+   "file": "beech-nuts.glb",
+   "kind": "find",
+   "height": 0.0739,
+   "status": "ready",
+   "triangles": 1880,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#8a6040"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.064
+   },
+   "signFace": null,
+   "bytes": 48640,
+   "castsShadow": true,
+   "clips": [],
+   "show": 2.03,
+   "notes": "Open four-lobed husk with two three-sided nuts, one more nut fallen in front; 0.15 m across."
+  },
+  "blackberries": {
+   "file": "blackberries.glb",
+   "kind": "find",
+   "height": 0.039,
+   "status": "ready",
+   "triangles": 2988,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#4a2a4a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.064
+   },
+   "signFace": null,
+   "bytes": 76576,
+   "castsShadow": true,
+   "clips": [],
+   "show": 3.846,
+   "notes": "A sprig lying on the ground: two dark berries, one red unripe, two leaves; 0.15 m long."
+  },
+  "clover": {
+   "file": "clover.glb",
+   "kind": "find",
+   "height": 0.15,
+   "status": "ready",
+   "triangles": 2856,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#6e9a5a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.051
+   },
+   "signFace": null,
+   "bytes": 72248,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "A small clump of three trefoils and one pink flower head on a stem; 0.15 m tall."
+  },
+  "acorns": {
+   "file": "acorns.glb",
+   "kind": "find",
+   "height": 0.0874,
+   "status": "ready",
+   "triangles": 2976,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#8a7040"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.064
+   },
+   "signFace": null,
+   "bytes": 75220,
+   "castsShadow": true,
+   "clips": [],
+   "show": 1.716,
+   "notes": "Two acorns in cups lying on a lobed oak leaf; 0.15 m across."
+  },
+  "watercress": {
+   "file": "watercress.glb",
+   "kind": "find",
+   "height": 0.0888,
+   "status": "ready",
+   "triangles": 2784,
+   "primitives": 2,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#5a8a4a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.064
+   },
+   "signFace": null,
+   "bytes": 69672,
+   "castsShadow": true,
+   "clips": [],
+   "show": 1.689,
+   "notes": "A low clump of round leaves on pale stems; 0.15 m across. For the stream bank."
+  },
+  "condensed-milk": {
+   "file": "condensed-milk.glb",
+   "kind": "find",
+   "height": 0.12,
+   "status": "ready",
+   "triangles": 2684,
+   "primitives": 3,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "pot",
+    "colour": "#d0c8b0"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.045
+   },
+   "signFace": {
+    "at": [
+     0,
+     0.061,
+     0.051
+    ],
+    "size": [
+     0.05,
+     0.045
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "bytes": 68408,
+   "castsShadow": true,
+   "clips": [],
+   "show": 1.25,
+   "notes": "A tin, 0.12 m tall, tin rims, pale blue bands and a blank cream label band (curved: lay a slightly curved/narrow plane on it)."
+  },
+  "fallen-nest": {
+   "file": "fallen-nest.glb",
+   "kind": "find",
+   "height": 0.1111,
+   "status": "ready",
+   "triangles": 2932,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#8a7050"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.064
+   },
+   "signFace": null,
+   "bytes": 74944,
+   "castsShadow": true,
+   "clips": [],
+   "show": 1.35,
+   "notes": "Woods curiosity: an empty woven nest tipped on its side, opening toward +Z; 0.15 m across."
+  },
+  "squirrel-dray": {
+   "file": "squirrel-dray.glb",
+   "kind": "find",
+   "height": 0.2,
+   "status": "ready",
+   "triangles": 2996,
+   "primitives": 6,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#7a6040"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.062
+   },
+   "signFace": null,
+   "bytes": 79480,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Woods curiosity: a ball of twigs and dry leaves in a forked branch stub standing on moss; 0.20 m tall."
+  },
+  "hazel-catkin": {
+   "file": "hazel-catkin.glb",
+   "kind": "find",
+   "height": 0.18,
+   "status": "ready",
+   "triangles": 2800,
+   "primitives": 4,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#c0b060"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.042
+   },
+   "signFace": null,
+   "bytes": 72096,
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Woods curiosity: a hazel twig rising from the ground with two hanging catkins and a small leaf; 0.18 m tall."
+  },
+  "stone": {
+   "file": "stone.glb",
+   "kind": "undergrowth",
+   "height": 0.0273,
+   "status": "ready",
+   "triangles": 1340,
+   "primitives": 1,
+   "still": true,
+   "castsShadowPhone": false,
+   "standIn": {
+    "shape": "rock",
+    "colour": "#a8a49a"
+   },
+   "collider": {
+    "type": "circle",
+    "r": 0.029
+   },
+   "signFace": null,
+   "bytes": 33868,
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Pebble find; also the base for stepping stones, the launch stone and scatter (scale it up and flatten as needed). 0.065 m across (X)."
+  },
+  "pine-a": {
+   "file": "pine-a.glb",
+   "kind": "tree",
+   "height": 1.3,
+   "standIn": {
+    "shape": "box",
+    "colour": "#9a8a70"
+   },
+   "status": "ready",
+   "triangles": 1804,
+   "primitives": 2,
+   "bytes": 45532,
+   "collider": {
+    "type": "circle",
+    "r": 0.109
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Scots pine, tall and narrow"
+  },
+  "pine-b": {
+   "file": "pine-b.glb",
+   "kind": "tree",
+   "height": 1.2,
+   "standIn": {
+    "shape": "box",
+    "colour": "#9a8a70"
+   },
+   "status": "ready",
+   "triangles": 2508,
+   "primitives": 2,
+   "bytes": 62292,
+   "collider": {
+    "type": "circle",
+    "r": 0.109
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Scots pine, broad and lopsided (leans +X)"
+  },
+  "moss-stone-bear": {
+   "file": "moss-stone-bear.glb",
+   "kind": "set",
+   "height": 0.2,
+   "standIn": {
+    "shape": "box",
+    "colour": "#9a8a70"
+   },
+   "status": "ready",
+   "triangles": 1428,
+   "primitives": 2,
+   "bytes": 37016,
+   "clips": [],
+   "collider": {
+    "type": "circle",
+    "r": 0.14
+   },
+   "castsShadow": true,
+   "notes": "Mossy stone curled like a sleeping bear (head and ears at front-left, -X +Z): a curiosity."
+  }
+ }
+}

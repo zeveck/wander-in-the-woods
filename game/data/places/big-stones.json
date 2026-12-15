@@ -1,0 +1,23 @@
+{
+  "id": "big-stones",
+  "name": "Big Stones and Rocks",
+  "grid": [1, 6],
+  "homeOf": [],
+  "mood": "heath",
+  "backdrop": "forest-top",
+  "ground": "heath",
+  "edges": {
+    "n": {"kind": "blocked", "reason": "rocks"},
+    "s": {"kind": "blocked", "reason": "rocks"},
+    "w": {"kind": "blocked", "reason": "rocks"}
+  },
+  "walls": [{"kind": "rock", "height": 0.3, "poly": [[-0.6, -0.7], [-0.2, -0.75], [-0.25, -0.35], [-0.65, -0.4]]}],
+  "pieces": [
+    {"model": "big-stone", "at": [-0.42, -0.55], "scale": 1.6},
+    {"model": "big-stone", "at": [0.55, -0.6], "scale": 1.2},
+    {"model": "big-stone", "at": [0.7, 0.4], "scale": 0.8},
+    {"model": "heather", "at": [-0.2, 0.3]},
+    {"model": "heather", "at": [0.2, 0.55]}
+  ],
+  "arrival": {"default": ""}
+}

@@ -1,0 +1,19 @@
+{
+  "id": "heffalump-trap",
+  "name": "The Heffalump Trap",
+  "grid": [2, 6],
+  "homeOf": [],
+  "mood": "pine",
+  "backdrop": "pine",
+  "ground": "sand",
+  "edges": {},
+  "stands": {"pit": [0.3, -0.33], "pit-edge": [0.3, 0.05]},
+  "walls": [{"kind": "pit", "height": 0.02, "poly": [[0.05, -0.55], [0.55, -0.55], [0.6, -0.15], [0, -0.1]]}],
+  "pieces": [
+    {"model": "stick-heap", "at": [0.3, -0.33], "scale": 1.1},
+    {"model": "pine", "at": [-0.95, -0.7]},
+    {"model": "pine", "at": [1.15, -0.75]},
+    {"model": "gorse", "at": [-0.7, 0.45]}
+  ],
+  "arrival": {"default": ""}
+}

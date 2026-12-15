@@ -1,0 +1,45 @@
+{
+  "id": "owls-house",
+  "name": "The Chestnuts",
+  "longName": "The Chestnuts (Owl's house)",
+  "grid": [0, 5],
+  "homeOf": ["owl"],
+  "homeEdge": "n",
+  "mood": "beech",
+  "backdrop": "beech",
+  "ground": "moss",
+  "edges": {},
+  "start": [-0.35, -0.15],
+  "stands": {"door": [-0.45, -0.25]},
+  "pieces": [
+    {"model": "owl-house", "at": [-0.65, -0.55], "rot": 15, "role": "house"},
+    {"model": "notice", "at": [-0.3, -0.42], "sign": "PLES RING IF AN RNSER IS REQIRD"},
+    {"model": "beech-tree", "at": [1.1, -0.7]},
+    {"model": "fern", "at": [0.8, 0.5]}
+  ],
+  "spots": [{"id": "owl-branch", "knack": "fly", "at": [0.9, -0.35], "height": 0.18, "find": "owl-letter-first"}],
+  "variants": {
+    "blustery": {"weather": "wind"},
+    "fallen": {
+      "remove": ["house"],
+      "add": [
+        {
+          "model": "owl-house",
+          "at": [-0.75, -0.5],
+          "rot": 90,
+          "tilt": 90,
+          "role": "house-fallen",
+          "collider": false
+        }
+      ],
+      "walls": [
+        {
+          "kind": "log",
+          "height": 0.35,
+          "poly": [[-1.25, -0.7], [-0.25, -0.7], [-0.25, -0.35], [-1.25, -0.35]]
+        }
+      ]
+    }
+  },
+  "arrival": {"default": ""}
+}

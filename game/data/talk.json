@@ -1,0 +1,38 @@
+{
+  "note": "Lines are chosen by: speaker, you (the playing friend), tale state, time of day, what you have just found; most specific first, then the fallback chain.",
+  "lines": [
+    {
+      "speaker": "piglet",
+      "you": "pooh",
+      "when": {"time": "morning"},
+      "line": "Good morning, Pooh! It is a good morning, isn't it?"
+    },
+    {
+      "speaker": "pooh",
+      "you": "piglet",
+      "line": "Hallo, Piglet. I was just wondering if it was time for a little something."
+    },
+    {"speaker": "pooh", "line": "Hallo, {you}. I was just thinking. At least, I think I was."},
+    {"speaker": "piglet", "line": "Oh! Hallo, {you}. You gave me rather a start."},
+    {"speaker": "eeyore", "line": "Good morning, {you}. If it is a good morning. Which I doubt."},
+    {
+      "speaker": "owl",
+      "line": "Ah, {you}. The customary procedure in such cases is to say Good Morning."
+    },
+    {"speaker": "rabbit", "line": "Hallo, {you}. Can't stop. Busy. Things to Organize."},
+    {"speaker": "kanga", "line": "Hallo, {you} dear. Mind you don't get your feet wet."},
+    {"speaker": "tigger", "line": "Hallo, {you}! Tiggers are ever so glad to see you!"},
+    {"speaker": "robin", "line": "Hallo, {you}! What are you doing today?"},
+    {"speaker": "*", "line": "Hallo, {you}."}
+  ],
+  "thoughts": {
+    "evening": "It's getting on for evening. Perhaps home, and bed.",
+    "lostHint": "...and if I'm lost, South three times.",
+    "nothingOpen": "Nothing in particular to do. The nicest sort of day for wandering.",
+    "restForWeather": "Perhaps I'll go home and have a rest, and see what the morning brings.",
+    "rooNoMama": "Not without Mama.",
+    "rooHopIn": "In you get, dear.",
+    "rooWait": "Don't be long, dear.",
+    "cantCross": "Not that way. Not for me."
+  }
+}
