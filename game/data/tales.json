@@ -2602,10 +2602,10 @@
           "who": "robin",
           "model": "robin",
           "at": "stand:branch",
-          "y": 0.4,
+          "y": 0.19,
           "clip": "sit",
           "stay": true,
-          "face": 0.3
+          "face": -0.5
         },
         {"t": 0.6, "who": "robin", "clip": "wave"},
         {"t": 0.4, "who": "@you", "face": "stand:branch"},

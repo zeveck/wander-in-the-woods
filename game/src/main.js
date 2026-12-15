@@ -109,12 +109,19 @@ function logFrame() {
 }
 
 // ---------------------------------------------------------------- light and the day
-const TINT = { morning: '#fff2e0', studio: '#ffffff', golden: '#ffd6a0', evening: '#b8a090' };
+const TINT = { morning: '#fff6e8', studio: '#ffffff', golden: '#ffe0b0', evening: '#c8a890' };
+// The Forest's own light: bright, warm honey and soft cream (the mock pictures), never dim or olive.
+// [key colour, key intensity, key direction, fill sky, fill ground, fill intensity, rim colour, rim intensity, exposure]
+const LIGHT = {
+  morning: [0xfff0d8, 3.2, [-3.6, 3.2, 2.6], 0xfff7ea, 0xead2a8, 1.7, 0xfff2da, 1.0, 1.08],
+  studio: [0xfff5e6, 3.3, [-2.2, 4.2, 3.0], 0xfffaf0, 0xe9d3b0, 1.75, 0xfff4e4, 1.0, 1.08],
+  golden: [0xffcf90, 3.2, [4.2, 2.2, 1.8], 0xfdebd2, 0xdcae7e, 1.45, 0xffd8a2, 1.3, 1.06],
+};
 function lightFor(n) { return n < 8 ? 'morning' : n < 20 ? 'studio' : n < 32 ? 'golden' : 'evening'; }
 function setLight(name) {
   G.lightName = name;
-  set.setLight(name === 'evening' ? 'golden' : name);
-  if (name === 'evening') { set.key.intensity *= 0.55; set.fill.intensity *= 0.6; set.rim.intensity *= 0.7; set.key.color.set('#ffa868'); }
+  set.setLight(LIGHT[name === 'evening' ? 'golden' : name] || name);
+  if (name === 'evening') { set.key.intensity *= 0.62; set.fill.intensity *= 0.68; set.rim.intensity *= 0.75; set.key.color.set('#ffaa6a'); }
   G.lightBase = { key: set.key.intensity, fill: set.fill.intensity };
   renderer.toneMappingExposure = set.exposure;
   G.stage?.setTint?.(TINT[name]);
@@ -245,8 +252,11 @@ async function placeFinds() {
   }
   for (const f of list) {
     const obj = await instance(f.model);
-    obj.position.set(f.at[0], f.y + (f.spot && f.needs !== 'fly' && f.needs !== 'roo' && f.needs !== 'think' ? 0.0 : 0), f.at[1]);
-    const g = makeGlint(0.07); g.position.set(0, (modelInfo(f.model)?.height ?? 0.12) + 0.05, 0); obj.add(g);
+    // on the ground where it lies (a bank's top, too), or at its own height (a branch)
+    obj.position.set(f.at[0], f.y || Math.max(0, G.stage?.field?.h(f.at[0], f.at[1]) || 0), f.at[1]);
+    // the glint is a child of the find, so undo the find's own scale on it
+    const k = 1 / (obj.scale.x || 1);
+    const g = makeGlint(0.07 * k); g.position.set(0, (modelInfo(f.model)?.height ?? 0.12) + 0.05 * k, 0); g.userData.k = k; obj.add(g);
     obj.visible = f.needs !== 'think';
     obj.traverse((o) => { if (o.isMesh) o.castShadow = false; });
     scene.add(obj);
@@ -947,7 +957,7 @@ function update(dt) {
       G.stage?.tick(clock.frame);
       juice.step(clock.t);
       landings();
-      for (const f of G.finds) { const ph = (clock.frame % 36) / 36; f.glint.material.opacity = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) : 0; f.glint.scale.setScalar(0.04 + 0.05 * Math.sin(Math.min(1, ph / 0.25) * Math.PI)); }
+      for (const f of G.finds) { const ph = (clock.frame % 36) / 36; f.glint.material.opacity = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) : 0; f.glint.scale.setScalar((0.04 + 0.05 * Math.sin(Math.min(1, ph / 0.25) * Math.PI)) * (f.glint.userData.k || 1)); }
       renderer.shadowMap.needsUpdate = true;
     }
   } else {

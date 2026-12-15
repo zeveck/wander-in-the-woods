@@ -120,6 +120,8 @@ export function makeStaging(ctx) {
     if (op.shot !== undefined) ctx.cam.taleShot(op.shot !== null, op.shot ?? 0);
     if (op.emit) ctx.emit?.(op.emit);
     if (!op.who) return;
+    // a friend the stage only gestures with (no model, no mark) who isn't on this screen: nothing to do
+    if (!op.model && !op.at && op.who !== '@you' && !S.actors[op.who] && !S.making[op.who] && !ctx.find(op.who)) return;
     const ready = readyActor(S, op);
     if (ready) { apply(S, op, ready); return; }
     S.pending++;

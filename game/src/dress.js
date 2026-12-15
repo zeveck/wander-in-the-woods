@@ -74,34 +74,47 @@ export function coverPlan(L, mood, models, field, { budget = 95000, max = 200, k
   budget -= 9000;   // kept for the stones
   const tallOK = (x, z, model) => z < HD - 0.25 || z > HD + 0.3 || (models[model]?.height ?? 0.1) <= 0.15;
   // a drift: a cluster of one kind, with an accent or a second kind among it
+  // a drift: a loose cluster, mostly of one kind, mixed with grass tufts, a few flowers and a pebble or two
+  const flowers = ['daisies', 'bluebells', 'heather'].filter((k) => models[k]);
+  const spiky = new Set(['fern', 'bracken-frond']);
+  const mix = (kind, second) => {
+    const r = rng();
+    if (r < 0.42) return kind;
+    if (r < 0.58) return second;
+    if (r < 0.76 && models['grass-tuft']) return 'grass-tuft';
+    if (r < 0.92 && flowers.length) return rng.pick(flowers);
+    return models.stone ? 'stone' : kind;
+  };
   const drift = (x, z, n, R) => {
     const cheap = pool.filter((k) => (models[k]?.triangles || 600) <= 700);
     const kind = rng.pick(cheap.length ? cheap : pool), second = accents.length && rng.chance(0.55) ? rng.pick(accents) : rng.pick(pool);
     for (let k = 0; k < n; k++) {
       const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * R;
       const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r * 0.8;
-      const model = k % 4 === 3 ? second : kind;
+      const model = mix(kind, second);
       if (!visible(px, pz) || !ok(px, pz, 0.01) || !tallOK(px, pz, model)) continue;
+      if (model === 'stone') { if (!add(model, px, pz, rng.range(2.2, 3.8))) return false; continue; }
       const h = models[model]?.height ?? 0.1;
-      const want = pz > HD + 0.3 ? 0.21 : pz > HD + 0.1 ? 0.15 : pz > HD - 0.3 ? 0.11 : 0.15;
-      // flowers and heather stay near their own size (scaled up they read as big pink blobs)
-      const base = Math.min(['heather', 'daisies', 'bluebells', 'toadstool'].includes(model) ? 1.35 : 2.0, want / h);
-      if (!add(model, px, pz, base * rng.range(0.7, 1.25))) return false;
+      // low and small, so the front of the frame stays light: about a third of a friend's height at most
+      const want = pz > HD + 0.3 ? 0.13 : pz > HD + 0.1 ? 0.11 : pz > HD - 0.3 ? 0.09 : 0.12;
+      // flowers and heather stay near their own size (scaled up they read as big pink blobs); ferns smaller still
+      const base = Math.min(['heather', 'daisies', 'bluebells', 'toadstool'].includes(model) ? 1.3 : 1.5, want / h) * (spiky.has(model) ? 0.75 : 1);
+      if (!add(model, px, pz, base * rng.range(0.65, 1.15))) return false;
     }
     return true;
   };
-  // the frame first: along the front lip and down both sides, so the edges are always dressed
+  // the frame first: along the front lip and down both sides, so the edges are always dressed (lightly)
   const frame = [];
-  for (let x = -1.75; x <= 1.75; x += 0.3) frame.push([x + rng.range(-0.08, 0.08), HD + rng.range(0.15, 0.45), 5]);
-  for (let x = -1.45; x <= 1.45; x += 0.36) frame.push([x + rng.range(-0.08, 0.08), HD - rng.range(0.0, 0.12), 4]);
-  for (const side of [-1, 1]) for (let z = -0.7; z <= 0.95; z += 0.32) frame.push([side * rng.range(HW - 0.08, HW + 0.18), z + rng.range(-0.08, 0.08), 5]);
-  for (const [x, z, n] of frame) if (ok(x, z, 0.02) && visible(x, z)) drift(x, z, n + rng.int(4), 0.13);
+  for (let x = -1.75; x <= 1.75; x += 0.42) frame.push([x + rng.range(-0.1, 0.1), HD + rng.range(0.15, 0.45), 3]);
+  for (let x = -1.45; x <= 1.45; x += 0.5) frame.push([x + rng.range(-0.1, 0.1), HD - rng.range(0.0, 0.12), 2]);
+  for (const side of [-1, 1]) for (let z = -0.7; z <= 0.95; z += 0.4) frame.push([side * rng.range(HW - 0.08, HW + 0.18), z + rng.range(-0.08, 0.08), 3]);
+  for (const [x, z, n] of frame) if (ok(x, z, 0.02) && visible(x, z)) drift(x, z, n + rng.int(3), 0.13);
   // then drifts wherever the edges and corners want them
-  for (let i = 0, tries = 0; i < 30 && tries < 400; tries++) {
+  for (let i = 0, tries = 0; i < 18 && tries < 300; tries++) {
     const x = rng.range(-2.3, 2.3), z = rng.range(-1.28, HD + 0.65);
     if (!visible(x, z) || rng() > edgeWeight(x, z) || !ok(x, z, 0.02)) continue;
     i++;
-    if (!drift(x, z, 6 + rng.int(8), rng.range(0.1, 0.2))) break;
+    if (!drift(x, z, 4 + rng.int(5), rng.range(0.1, 0.18))) break;
   }
   budget += 9000; max += 10;
   // stones on the lip and at the sides, a few

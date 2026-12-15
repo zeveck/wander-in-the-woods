@@ -84,8 +84,8 @@ function groundMesh(L, field, wd, mood) {
   const geom = new THREE.PlaneGeometry(W, D, sx, sz).rotateX(-Math.PI / 2).translate((EXTENT.x0 + EXTENT.x1) / 2, 0, (EXTENT.z0 + EXTENT.z1) / 2);
   const pos = geom.attributes.position, col = new Float32Array(pos.count * 3);
   const seed = field.seed;
-  const base = C(L.ground), mossDeep = C('#66803f'), mossFresh = C('#a5b45c'), earth = C(mood.groundEdge || '#7a6a48').lerp(base, 0.35);
-  const path = C(wd.pathColour || '#c9a878'), pathDark = path.clone().multiplyScalar(0.82), mud = C('#7a6a48'), bed = C('#4e5a45'), pit = C('#4a3a28');
+  const base = C(L.ground), mossDeep = C('#869248'), mossFresh = C('#b0b268'), earth = C(mood.groundEdge || '#7a6a48').lerp(base, 0.35);
+  const path = C(wd.pathColour || '#c9a878'), pathDark = path.clone().multiplyScalar(0.86), mud = C('#8a7450'), bed = C('#4e5a45'), pit = C('#5a4630');
   // trodden paths run on out past their exits
   const paths = (L.paths || []).map((p) => {
     const [a, b] = p, dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz) || 1;
@@ -125,6 +125,8 @@ function groundMesh(L, field, wd, mood) {
       if (d < 0.17) { c.lerp(mud, smooth(0.17, 0.03, d) * 0.7); c.lerp(bed, smooth(0.02, -0.1, d) * 0.85); }
     }
     for (const w of pits) { const d = sdPoly(x, z, w.poly); if (d < 0.05) c.lerp(pit, smooth(0.05, -0.08, d) * 0.85); }
+    // a bank on the stage is mossy all over
+    if (y > 0.02 && Math.abs(x) < HW && Math.abs(z) < HD) { c.lerp(mossDeep, smooth(0.02, 0.08, y) * 0.55); c.lerp(mossFresh, smooth(0.06, 0.16, y) * 0.35 * smooth(0.45, 0.6, m2)); }
     // the far bank a little darker; hollows darker, mounds lighter
     if (z < -HD) c.multiplyScalar(1 - 0.12 * smooth(-HD, -HD - 0.35, z));
     c.multiplyScalar(Math.max(0.78, Math.min(1.12, 1 + y * 1.6)));
@@ -226,9 +228,9 @@ export async function buildStage(L, opts) {
   field.waters.forEach((w, i) => { const wm = waterMesh(w, field, (x, z) => field.waters.slice(0, i).some((o) => sdPoly(x, z, o.poly) < 0.1)); wm.mesh.position.y += i * 0.0015; root.add(wm.mesh); out.water.push(wm); });
   // visible walls: banks as raised clay
   for (const w of L.walls) {
-    if (w.invisible || ['band', 'water', 'crossing', 'spinney', 'pit'].includes(w.kind)) continue;
+    if (w.invisible || ['band', 'water', 'crossing', 'spinney', 'pit', 'bank'].includes(w.kind)) continue;   // banks are in the ground
     // a mossy rounded bank (corners cut twice, a deep soft bevel), never a box
-    const colour = { bank: '#8f9a58', rock: '#9a9890', log: '#7a5a40' }[w.kind] || '#9a8a6a';
+    const colour = { bank: '#a6a65e', rock: '#9a9890', log: '#7a5a40' }[w.kind] || '#9a8a6a';
     const soft = chaikin(chaikin(w.poly.map(([x, z]) => [x, z]))).map(([x, z]) => [x * 0.94 + cx(w.poly) * 0.06, z * 0.94 + cz(w.poly) * 0.06]);
     const geom = new THREE.ExtrudeGeometry(shapeFrom(soft), { depth: Math.max(0.03, w.height - 0.05), bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 4, curveSegments: 6 }).rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geom, clay(colour, { boil: 0, scale: 6 }));

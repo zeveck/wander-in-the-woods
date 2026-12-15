@@ -58,6 +58,12 @@ export function groundField(L) {
   const seed = hash('field:' + L.id) % 100000;
   const waters = (L.water || []).map((w) => ({ poly: runOn(w.poly), hole: w.hole || null, flow: w.flow || [0.04, 0] }));
   const pits = (L.walls || []).filter((w) => w.kind === 'pit').map((w) => w.poly);
+  // banks are part of the ground: soft, lumpy mossy mounds rising out of it (never a slab)
+  const banks = (L.walls || []).filter((w) => w.kind === 'bank' && !w.invisible).map((w) => {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of w.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    return { poly: w.poly, h: w.height, r: Math.min(0.16, Math.min(x1 - x0, z1 - z0) / 2) };
+  });
   const view = L.edges?.n?.kind === 'blocked' && L.edges.n.reason === 'edge';   // the top of the Forest: no bank, a view
   // signed distance to the nearest water (with a wobble, so banks are never ruler-straight)
   function sdWater(x, z) {
@@ -86,6 +92,11 @@ export function groundField(L) {
     else y += 0.23 * smooth(-HD - 0.04, -HD - 0.36, z) - 0.1 * smooth(-HD - 0.45, -HD - 0.7, z);
     // the soft rounded lip at the front, down to the table the diorama stands on
     y -= 0.025 * smooth(HD, HD + 0.5, z) + 0.12 * smooth(HD + 0.5, HD + 1.0, z);
+    // banks: a rounded mound, its top lumpy
+    for (const b of banks) {
+      const d = sdPoly(x, z, b.poly);
+      if (d < 0.1) { const k = smooth(0.1, -b.r, d); y = Math.max(y, b.h * k * k * (3 - 2 * k) * (0.86 + 0.28 * fbm(x * 7, z * 7, seed + 41))); }
+    }
     // pits: a soft hollow
     for (const p of pits) { const d = sdPoly(x, z, p); if (d < 0.06) y = Math.min(y, -0.05 * smooth(0.06, -0.1, d)); }
     // water: a soft rounded channel with a little raised bank

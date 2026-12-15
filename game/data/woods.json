@@ -128,8 +128,8 @@
     "beech": {
       "backdrop": "beech",
       "name": "beech glade",
-      "ground": "#8f9e5c",
-      "groundEdge": "#7a6a48",
+      "ground": "#a2a35e",
+      "groundEdge": "#9a7c52",
       "trees": [
         "beech-tree",
         "oak"
@@ -174,8 +174,8 @@
     "birch": {
       "backdrop": "birch",
       "name": "birch and bracken",
-      "ground": "#9aa463",
-      "groundEdge": "#806c4a",
+      "ground": "#b2ac6c",
+      "groundEdge": "#9e8054",
       "trees": [
         "birch",
         "beech-tree"
@@ -220,8 +220,8 @@
     "pine": {
       "backdrop": "pine",
       "name": "pine needles",
-      "ground": "#a08a5e",
-      "groundEdge": "#6e5a3e",
+      "ground": "#bb9e6a",
+      "groundEdge": "#8e7048",
       "trees": [
         "pine",
         "larch"
@@ -266,8 +266,8 @@
     "heath": {
       "backdrop": "heath",
       "name": "heather and open sky",
-      "ground": "#9c8a6a",
-      "groundEdge": "#76624a",
+      "ground": "#b39e76",
+      "groundEdge": "#947a56",
       "trees": [
         "pine",
         "birch"
@@ -312,8 +312,8 @@
     "mossy": {
       "backdrop": "mossy",
       "name": "mossy stones and ferns",
-      "ground": "#7f9456",
-      "groundEdge": "#6a5e44",
+      "ground": "#9fa45e",
+      "groundEdge": "#8a7450",
       "trees": [
         "oak",
         "beech-tree"
@@ -358,8 +358,8 @@
     "bluebell": {
       "backdrop": "bluebell",
       "name": "bluebell dell",
-      "ground": "#8a9a5e",
-      "groundEdge": "#6e6248",
+      "ground": "#a4a466",
+      "groundEdge": "#8e7a54",
       "trees": [
         "beech-tree",
         "birch"
@@ -404,8 +404,8 @@
     "misty": {
       "backdrop": "misty",
       "name": "misty hollow",
-      "ground": "#8b9470",
-      "groundEdge": "#6c6450",
+      "ground": "#a6a27e",
+      "groundEdge": "#8a7c5c",
       "trees": [
         "alder",
         "willow"
@@ -451,8 +451,8 @@
     "stream": {
       "backdrop": "stream",
       "name": "stream-side alders",
-      "ground": "#88a05e",
-      "groundEdge": "#6a6046",
+      "ground": "#a4aa66",
+      "groundEdge": "#8a7852",
       "trees": [
         "alder",
         "willow",
@@ -498,11 +498,11 @@
     }
   },
   "grounds": {
-    "moss": "#8f9e5c",
-    "sand": "#c9ad7c",
-    "needles": "#a08a5e",
-    "heath": "#9c8a6a",
-    "bog": "#7f8a5e"
+    "moss": "#a2a35e",
+    "sand": "#d8b882",
+    "needles": "#bb9e6a",
+    "heath": "#b39e76",
+    "bog": "#979c68"
   },
-  "pathColour": "#c9a878"
+  "pathColour": "#dcb680"
 }
