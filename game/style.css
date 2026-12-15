@@ -56,6 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .bubble.thought { border-radius: 40px; border-style: dotted; background: #fffaf0; }
 .bubble.thought::after { width: 12px; height: 12px; border: 2px solid #8a7458; border-radius: 50%; background: #fffaf0; bottom: -20px; margin-left: -6px; }
 .bubble.fixed { transform: translate(-50%, 0); }
+.bubble.held { pointer-events: none; }
 #fade { position: absolute; inset: 0; background: var(--paper) radial-gradient(ellipse at center, rgba(255, 250, 235, 0.6), rgba(200, 180, 140, 0.35)); opacity: 0; pointer-events: none; display: grid; place-items: center; }
 #fade .name { font-size: calc(34px * var(--ts)); }
 .card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 22px 36px; background: var(--paper); border: 2px solid var(--edge); border-radius: 10px; text-align: center; box-shadow: 0 6px 20px rgba(30, 20, 10, 0.4); }
@@ -225,3 +226,5 @@ h1, h2, h3, #turn div, #card .title, #card .sub, .journal ul.cards b, .journal u
 @media (pointer: coarse) {
   .menu button, #settings .menu button, #pause .menu button, .journal .tabs button, #choose .starts button, .journal .mappage .menu button { min-height: 44px; }
 }
+#skipHint .key { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 5px; margin: 0 2px; border-radius: 5px; background: rgba(243, 232, 207, 0.9); color: var(--ink); text-shadow: none; border: 1px solid var(--edge); font-size: 14px; vertical-align: 1px; }
+#skipHint svg { width: 22px; height: 22px; vertical-align: -5px; margin: 0 2px; }

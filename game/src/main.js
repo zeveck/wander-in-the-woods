@@ -106,7 +106,7 @@ const known = (id) => G.friend && fs().visited.includes(id);
 const host = makeTaleHost({
   W, G, FR, fs, saved, variantOf, homeOf, scene, cam, UI, audio, instance, modelInfo, flyToJournal, nearestOpen, toScreen, signPlane,
   makePuppet: (id) => makePuppet(id), makePuppetNow: (id) => makePuppetNow(id), instanceNow, preload: (ids) => preload(ids.map((id) => FR[id]?.model || W.npcs[id]?.model || id)), isLoaded,
-  say: (l) => say(l), me: () => me(),
+  say: (l) => say(l), me: () => me(), bubbleAvoid: (sp) => bubbleAvoid(sp),
   enter: (loc, arrive, o) => enter(loc, arrive, o), startTransition: (...a) => startTransition(...a),
 });
 const tales = host.tales;
@@ -123,7 +123,7 @@ function logFrame() {
   const parts = [G.starting ? 'title' : G.screen === 'play' ? 'play' : G.screen];
   const top = UI.topScreen(); if (top && top !== G.screen) parts.push(top);
   if (G.trans) parts.push('fade');
-  if (UI.bubbleOpen()) parts.push('bubble');
+  if (UI.bubbleShown()) parts.push('bubble');
   const name = parts.join('>');
   const last = G.frameLog[G.frameLog.length - 1];
   if (last && last[0] === name) last[1]++;
@@ -335,8 +335,10 @@ function screenBox(pos, y0, h, wide = 0.55) {
 const pieceBox = new THREE.Box3(), pieceV = new THREE.Vector3();
 function bubbleAvoid(sp) {
   const out = [];
-  for (const w of [G.player, G.roo]) if (w && w.puppet.holder.parent) out.push({ ...screenBox(w.pos, w.puppet.holder.position.y, w.def.height, w.def.height < 0.3 ? 1 : 0.6), weight: 3 });
-  for (const n of G.npcs) out.push({ ...screenBox(n.pos, n.puppet.holder.position.y, n.height, 0.6), weight: 3 });
+  // the speaker's own box a little; every other friend a great deal (a bubble must never cover the friend you visit)
+  const self = (pos) => !!sp && sp.pos === pos;
+  for (const w of [G.player, G.roo]) if (w && w.puppet.holder.parent) out.push({ ...screenBox(w.pos, w.puppet.holder.position.y, w.def.height, w.def.height < 0.3 ? 1 : 0.6), weight: self(w.pos) ? 3 : 40, friend: !self(w.pos) });
+  for (const n of G.npcs) out.push({ ...screenBox(n.pos, n.puppet.holder.position.y, n.height, 0.6), weight: self(n.pos) ? 3 : 40, friend: !self(n.pos) });
   for (const f of G.finds) if (f.obj.visible) out.push(screenBox(f.at, f.y || 0, 0.12, 1.2));
   if (sp && G.stage) {
     for (const o of G.stage.pieces) {
@@ -366,7 +368,7 @@ async function startFriend(id, { carryOn = false } = {}) {
   const f = fs();
   G.save.last = id;
   G.visit = newVisit({ seed: G.seedOverride ?? ((Date.now() ^ hash(id)) >>> 0), friend: id });
-  G.screens = 0; G.lightName = null; G.lines = []; UI.hideBubble();
+  G.screens = 0; G.lightName = null; G.lines = []; UI.hideBubble(true);
   if (G.stage) { scene.remove(G.stage.root); const old = G.stage; G.stage = null; clearCache(); disposeObject(old.root); } else clearCache();
   if (G.player) dropPuppet(G.player.puppet);
   if (G.roo) dropPuppet(G.roo.puppet);
@@ -872,6 +874,7 @@ function overlays() {
   UI.placeBubble();
   const t = !G.trans && !UI.topScreen() ? doTarget() : null;
   UI.setPrompts(input.device(), input.state.padKind, t?.label || '', knackLabel());
+  host.skipText(UI.skipText(input.device(), input.state.padKind));
   const menu = !!UI.topScreen();
   UI.el.prompts.style.visibility = menu ? 'hidden' : '';
   UI.el.touch.style.visibility = menu ? 'hidden' : '';
@@ -1031,7 +1034,7 @@ function toTitle() {
   for (const f of G.finds) { scene.remove(f.obj); disposeObject(f.obj); }
   marks.hide();
   G.stage = null; G.npcs = []; G.finds = []; G.roo = null; G.ctrl = 'player'; G.rooAway = null; G.trans = null;
-  UI.el.hud.hidden = true; UI.el.touch.hidden = true; UI.el.prompts.hidden = true; UI.hideBubble(); UI.showExitLabel(null);
+  UI.el.hud.hidden = true; UI.el.touch.hidden = true; UI.el.prompts.hidden = true; UI.hideBubble(true); UI.showExitLabel(null);
   UI.fadeTo(0);
   showTitleScene();
   UI.openScreen('title');
@@ -1123,6 +1126,7 @@ function update(dt) {
   // clear presses nothing used this update
   for (const k of ['do', 'knackTap', 'knackHold', 'journal', 'pause', 'back', 'up', 'down', 'left', 'right', 'confirm', 'pgup', 'pgdn', 'home', 'end']) if (G.screen !== 'play' || !UI.topScreen()) input.take(k);
   if (G.knackPulse > 0) G.knackPulse -= dt;
+  UI.tickBubble();
   logFrame();
 }
 function render() {
@@ -1130,7 +1134,7 @@ function render() {
     G.player.draw(); G.roo?.draw();
     for (const n of G.npcs) n.puppet.place(n.pos[0], n.pos[1], G.layout.grid.deckAt(n.pos[0], n.pos[1]) + (n.y || 0));
     cam.update(me().pos, 1 / 60, false, me().flying ? 0 : me().y || 0);
-    { const w = me(), h = w.puppet.holder; occluder.update(cam.camera, h.parent ? { pos: w.pos, y: h.position.y, h: w.def.height } : null, G.stage?.pieces, G.npcs, 1 / 60); }
+    { const w = me(), h = w.puppet.holder; occluder.update(cam.camera, h.parent ? { pos: w.pos, y: h.position.y, h: w.def.height } : null, G.stage?.pieces, G.npcs, 1 / 60, host.staging.active); }
     overlays();
   } else if (G.title) for (const p of G.title.cast) p.place(p.holder.position.x, p.holder.position.z);
   lens.render(clock.frame);

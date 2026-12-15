@@ -32,7 +32,8 @@ export function makeTaleHost(X) {
 
   // ---------------------------------------------------------------- staged moments
   const skipEl = document.createElement('div');
-  skipEl.textContent = 'Hold Do to skip';
+  // its words follow the device in hand (skipText, from main.js each frame): Space, the pad's button, or Do
+  skipEl.innerHTML = 'Hold Do to skip';
   skipEl.id = 'skipHint';
   skipEl.hidden = true;
   (document.getElementById('hud') || document.body).appendChild(skipEl);
@@ -47,7 +48,7 @@ export function makeTaleHost(X) {
     makePuppet: X.makePuppet, instance: (m, o) => X.instance(m, o), modelInfo: X.modelInfo,
     makePuppetNow: X.makePuppetNow, instanceNow: X.instanceNow,
     ground: (x, z) => G.layout?.grid.deckAt(x, z) || 0,
-    bubble: (who, text, pos, h) => X.UI.showBubble({ who: nameOf(who), text, more: false, thought: false, at: () => { const p = pos(); return X.toScreen([p[0], h() + 0.03, p[1]]); }, avoid: () => [] }),
+    bubble: (who, text, pos, h) => X.UI.showBubble({ who: nameOf(who), text, more: false, thought: false, at: () => { const p = pos(); return X.toScreen([p[0], h() + 0.03, p[1]]); }, avoid: () => X.bubbleAvoid({ pos: pos() }) }),
     unbubble: () => { if (!G.lines.length) X.UI.hideBubble(); },
     card: (t, sub) => X.UI.showCard(t, sub), uncard: () => X.UI.hideCard(),
     cue: (n) => tales.cue(n), skipHint: (on) => { skipEl.hidden = !on; document.body.classList.toggle('staging', on); },
@@ -403,6 +404,7 @@ export function makeTaleHost(X) {
     get perched() { return perch; },
     get busy() { return busy(); },
     skip: () => staging.skip(),
+    skipText: (html) => { if (skipEl.dataset.html !== html) { skipEl.dataset.html = html; skipEl.innerHTML = html; } },
     queue,
   };
 }

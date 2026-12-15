@@ -50,7 +50,9 @@ export function makeOccluder() {
 
   // camera: the play camera. who: { pos:[x,z], y, h } the player's friend. pieces: the stage's set pieces.
   // npcs: [{ pos, height, puppet }]. dt: seconds since the last call.
-  function update(camera, who, pieces, npcs, dt) {
+  // staged: a staged moment is on (its own shot): then only a tree's crown may fade; a bridge, a house or any other
+  // set piece stays solid, so the moment reads (Eeyore drifting out from under the bridge, not lying on a ghost of it)
+  function update(camera, who, pieces, npcs, dt, staged = false) {
     const want = new Map();
     if (who) {
       const eye = camera.getWorldPosition(new THREE.Vector3());
@@ -78,6 +80,7 @@ export function makeOccluder() {
         // floats in front of (Pooh at the bee tree's hole) stays solid: it's behind him, and hides nothing.
         if (aloft && (pc.kind === 'tree' || pc.kind === 'house') && pc.at[1] >= who.pos[1] - 0.25 && Math.hypot(pc.at[0] - who.pos[0], pc.at[1] - who.pos[1]) < 0.6) { want.set(o, 0.15); continue; }
         if (pc.at[1] < who.pos[1] - 0.25) continue;
+        if (staged && pc.kind !== 'tree') continue;
         if (blocks(o, true)) want.set(o, FADED);
       }
       for (const n of npcs || []) {

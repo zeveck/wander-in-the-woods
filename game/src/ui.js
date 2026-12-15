@@ -123,9 +123,10 @@ export const focusedButton = () => buttons()[focusIdx];
 
 // ---------------------------------------------------------------- bubbles
 // show({ who, text, more, thought, at: () => [sx, sy] | null })
-let bub = null;
+let bub = null, held = 0;
 export function showBubble(b) {
-  bub = b;
+  bub = b; held = 0;
+  el.bubble.classList.remove('held');
   el.bubble.hidden = false;
   el.bubble.classList.toggle('thought', !!b.thought);
   el.bubble.querySelector('.who').textContent = b.who || '';
@@ -134,8 +135,16 @@ export function showBubble(b) {
   el.bubble.querySelector('.more').classList.toggle('none', !b.more);
   placeBubble();
 }
-export function hideBubble() { bub = null; el.bubble.hidden = true; }
+// A closed bubble stays on screen, frozen and not clickable, for up to 3 frames (tickBubble, each fixed step): the
+// next line, if there is one, replaces it at once, so the bubble never blinks off between two lines.
+export function hideBubble(now = false) {
+  bub = null;
+  if (now || el.bubble.hidden) { held = 0; el.bubble.hidden = true; el.bubble.classList.remove('held'); return; }
+  held = 3; el.bubble.classList.add('held');
+}
+export function tickBubble() { if (held > 0 && --held === 0) { el.bubble.hidden = true; el.bubble.classList.remove('held'); } }
 export const bubbleOpen = () => !!bub;
+export const bubbleShown = () => !el.bubble.hidden;
 // Where the bubble goes: above the speaker's head if it can, else beside them, never over the speaker, the other
 // friends or the thing being talked about (bub.avoid() gives their screen boxes). Its tail points at the speaker.
 const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
@@ -145,6 +154,9 @@ export function placeBubble() {
   const w = el.bubble.offsetWidth, h = el.bubble.offsetHeight;
   const top = hudTop(), bottom = innerHeight - (el.touch.hidden ? 44 : 104), left = 8, right = innerWidth - 8;
   const avoid = (bub.avoid?.() || []).filter(Boolean);
+  // the nearest other friend's middle, across the screen
+  let near = null, nd = Infinity;
+  if (p) for (const a of avoid) if (a.friend) { const cx = (a.x0 + a.x1) / 2, d = Math.hypot(cx - p[0], (a.y0 + a.y1) / 2 - p[1]); if (d < nd) { nd = d; near = cx; } }
   const cands = p
     ? [[p[0] - w / 2, p[1] - 14 - h, 'up', 0], [p[0] - w + 34, p[1] - 14 - h, 'up', 8], [p[0] - 34, p[1] - 14 - h, 'up', 8],
       [p[0] + 30, p[1] - h * 0.35, 'side', 30], [p[0] - 30 - w, p[1] - h * 0.35, 'side', 30],
@@ -156,6 +168,8 @@ export function placeBubble() {
     const box = { x0: x, y0: y, x1: x + w, y1: y + h };
     let cost = pref + Math.hypot(x - x0, y - y0) * 0.6;
     for (const a of avoid) cost += overlap(box, a) * (a.weight ?? 1) * 0.05;
+    // beside the speaker: the side away from the nearest other friend
+    if (p && near && kind === 'side' && Math.sign(x + w / 2 - p[0]) === Math.sign(near - p[0])) cost += 80;
     // a tail must reach down to the head: an "up" bubble pushed below the head is no good
     if (p && kind === 'up' && y + h > p[1] - 4) cost += 400;
     if (!best || cost < best.cost) best = { x, y, kind, cost };
@@ -215,6 +229,11 @@ const PS = {
   triangle: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#2e2a26"/><path d="M14 7.5 L20.5 19 L7.5 19 Z" fill="none" stroke="#8fd0b8" stroke-width="2.4" stroke-linejoin="round"/></svg>',
 };
 const keyCap = (t) => `<span class="key">${t}</span>`;
+// "Hold Space to skip" (a staged moment): the Do button as the device in hand shows it
+export function skipText(device, padKind) {
+  const cap = device === 'touch' ? 'Do' : device === 'gamepad' ? (padKind === 'ps' ? PS.cross : keyCap(padKind === 'nintendo' ? 'B' : 'A')) : 'Space';
+  return `Hold ${cap} to skip`;
+}
 export function setPrompts(device, padKind, doLabel, knackLabel) {
   const key = [device, padKind, doLabel, knackLabel].join('|');
   if (el.prompts.dataset.key === key) return;

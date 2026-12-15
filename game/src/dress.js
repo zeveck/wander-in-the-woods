@@ -34,7 +34,8 @@ export function clearance(L, field, { middle = true } = {}) {
     if (field && field.sdWater(x, z) < 0.05 + r) return false;
     for (const p of pieces) if (Math.hypot(x - p.at[0], z - p.at[1]) < p.r + r + 0.01) return false;
     for (const s of stops) if (Math.hypot(x - s[0], z - s[1]) < 0.17 + r) return false;
-    for (const d of L.decks || []) if (x > Math.min(d.from[0], d.to[0]) - 0.12 && x < Math.max(d.from[0], d.to[0]) + 0.12 && z > Math.min(d.from[1], d.to[1]) - 0.12 && z < Math.max(d.from[1], d.to[1]) + 0.12) return false;
+    // (and further on the far side: from the front, anything just behind a bridge reads as standing on it)
+    for (const d of L.decks || []) if (x > Math.min(d.from[0], d.to[0]) - 0.12 && x < Math.max(d.from[0], d.to[0]) + 0.12 && z > Math.min(d.from[1], d.to[1]) - 0.24 && z < Math.max(d.from[1], d.to[1]) + 0.12) return false;
     for (const w of L.walls || []) if (!w.invisible && w.kind !== 'pit' && inPoly(x, z, w.poly)) return false;
     return true;
   };
