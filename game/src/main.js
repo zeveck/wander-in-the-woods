@@ -699,7 +699,7 @@ function openBurrow(list, b) {
     s.innerHTML = '<h2>Down the burrow</h2><p class="sub" style="margin:0">Which way up?</p><div class="menu" role="menu"></div>';
     document.getElementById('pause').after(s);
     const css = document.createElement('style');
-    css.textContent = '#burrow.screen::before { height: min(80vh, 420px); }';
+    css.textContent = '#burrow.screen::before { height: min(80vh, 400px); }';
     document.head.appendChild(css);
   }
   const ring = s.querySelector('.menu'), n = list.length;
@@ -709,10 +709,11 @@ function openBurrow(list, b) {
     : 'position:relative;display:block;width:min(460px,84vw);height:min(260px,50vh);margin:6px auto 0';
   const at = (x, y) => (short ? '' : `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);`);
   const btn = (act, text, x, y) => `<button data-act="${act}" style="${at(x, y)}min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))${short ? ';min-height:34px' : ''}">${text}</button>`;
-  ring.innerHTML = list.map((id, i) => {
-    const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
-    return btn('go:' + id, W.place[id].name, 50 + Math.cos(a) * 34, 50 + Math.sin(a) * (n > 2 ? 40 : 30));
-  }).join('') + btn('stay', 'Stay here', 50, 50);
+  // round the ring, stretched to fill its height (top 10%, bottom 88%), "Stay here" in the middle of it
+  const pos = list.map((id, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [50 + Math.cos(a) * 34, Math.sin(a)]; });
+  const s0 = Math.min(...pos.map((p) => p[1])), s1 = Math.max(...pos.map((p) => p[1]));
+  const yOf = (v) => (s1 - s0 < 0.01 ? 30 : 10 + ((v - s0) / (s1 - s0)) * 78);
+  ring.innerHTML = list.map((id, i) => btn('go:' + id, W.place[id].name, pos[i][0], yOf(pos[i][1]))).join('') + btn('stay', 'Stay here', 50, n > 1 ? 49 : 72);
   UI.openScreen('burrow');
   input.take('confirm'); input.take('back');
 }
