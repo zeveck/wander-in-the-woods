@@ -258,7 +258,7 @@ export async function buildStage(L, opts) {
   const pieceTris = L.pieces.reduce((t, p) => t + (models[p.model]?.triangles || 2000), 0);
   // opts.scatter (0..1): less ground cover when the game has stepped down for a slow device
   const scatter = opts.scatter ?? 1;
-  const coverBudget = (opts.coverBudget ?? Math.max(50000, Math.min(125000, 300000 - 4 * 28000 - 32000 - pieceTris))) * scatter;
+  const coverBudget = (opts.coverBudget ?? Math.max(45000, Math.min(opts.phone ? 70000 : 80000, 300000 - 4 * 28000 - 32000 - pieceTris))) * scatter;
   out.pieceTris = pieceTris;
   const cover = coverPlan(L, mood, models, field, { budget: coverBudget, max: Math.round((L.kind === 'woods' ? 200 : 190) * scatter), kinds: L.coverKinds || null });
   out.cover = cover;
@@ -302,7 +302,7 @@ export async function buildStage(L, opts) {
   if (!field.view) {
     const kinds = { pine: 'far-pine', heath: 'far-pine', birch: 'far-birch', stream: 'far-birch', misty: 'far-birch' }[L.mood] || 'far-beech';
     const fars = [];
-    for (let x = -2.4; x <= 2.4; x += rng.range(0.2, 0.32)) {
+    for (let x = -2.4; x <= 2.4; x += opts.phone ? rng.range(0.26, 0.4) : rng.range(0.2, 0.32)) {
       const z = -HD - 0.4 - rng.range(0, 0.16);
       if (field.sdWater(x, z) < 0.12) continue;
       fars.push({ at: [x, z], y: field.h(x, z) - 0.02, rot: rng.int(360), scale: rng.range(0.55, 0.8) });
@@ -314,7 +314,8 @@ export async function buildStage(L, opts) {
   const flank = [];
   const treeKind = resolveModel((mood.trees || ['beech-tree'])[0], [hash(L.id) % 7, 0]);
   if (!field.view) for (const side of [-1, 1]) {
-    for (let z = -1.25; z <= 0.2; z += rng.range(0.5, 0.75)) {
+    // (a phone's wider frame shows only the back corners out there: the trees in front are left out)
+    for (let z = -1.25; z <= (opts.phone ? -0.6 : 0.2); z += rng.range(0.5, 0.75)) {
       const x = side * rng.range(1.95, 2.35);
       if (field.sdWater(x, z) < 0.2) continue;
       flank.push({ at: [x, z], y: field.h(x, z) - 0.01, rot: rng.int(360), scale: rng.range(0.85, 1.1) });

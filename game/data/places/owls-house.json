@@ -22,7 +22,7 @@
   },
   "pieces": [
     {"model": "owl-house", "at": [-0.65, -0.55], "rot": 15, "role": "house"},
-    {"model": "notice", "at": [-0.3, -0.42], "sign": "PLES RING IF AN RNSER IS REQIRD"},
+    {"model": "notice", "at": [-0.3, -0.42], "scale": 1.6, "sign": "PLES RING\nIF AN RNSER\nIS REQIRD"},
     {"model": "beech-tree", "at": [1.1, -0.7]},
     {"model": "fern", "at": [0.8, 0.5]}
   ],

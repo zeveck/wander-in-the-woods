@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import path from 'node:path';
 
-export async function launch({ width = 1280, height = 720, gpu = false, phone = false } = {}) {
+export async function launch({ width = 1280, height = 720, gpu = false, phone = false, dpr = 2 } = {}) {
   const require = createRequire(import.meta.url);
   let pw;
   const tries = [process.env.PLAYWRIGHT_CORE, 'playwright-core'];
@@ -13,7 +13,7 @@ export async function launch({ width = 1280, height = 720, gpu = false, phone = 
   for (const t of tries.filter(Boolean)) { try { pw = require(t); break; } catch { /* next */ } }
   if (!pw) throw new Error('playwright-core not found: set PLAYWRIGHT_CORE');
   const browser = await pw.chromium.launch({ headless: true, args: gpu ? ['--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const page = await browser.newPage(phone ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width, height } });
+  const page = await browser.newPage(phone ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: dpr } : { viewport: { width, height } });
   page.on('pageerror', (e) => console.error('page error:', e.message));
   return { browser, page };
 }

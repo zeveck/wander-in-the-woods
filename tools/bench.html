@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench: three cast models in a plain room</title>
+<style>html, body { margin: 0; height: 100%; overflow: hidden; background: #cfd9cf; } canvas { display: block; width: 100vw; height: 100vh; }</style>
+<!-- tools/bench.html: the frame-time yardstick for the performance gate (b). Three cast models (Pooh, Piglet, Eeyore,
+     about 82,000 triangles) in claygen's plain room, drawn the way the game draws (the same renderer settings, clay,
+     shadow map and lens), at pixel ratio 1 with prints 0. tools/frametime.mjs serves it beside the game (it loads the
+     game's own vendor/ and assets/ by relative paths) and compares every place's frame time with it, in the same run.
+     window.__bench(frames) -> { ms (median), triangles, calls } -->
+<script type="importmap">
+{ "imports": { "three": "./vendor/claygen/three/three.module.js", "three/addons/": "./vendor/claygen/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { claySet, setupRenderer, applyClay } from './vendor/claygen/kit/clay.js';
+import { clayLens } from './vendor/claygen/kit/lens.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight, false);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#cfd9cf');
+const set = claySet(scene, { light: 'studio', size: 3.4 });
+set.key.shadow.mapSize.set(1024, 1024);
+setupRenderer(renderer, set);
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 50);
+camera.position.set(0, 1.6, 4.2); camera.lookAt(0, 0.2, 0);
+const loader = new GLTFLoader();
+const cast = ['pooh', 'piglet', 'eeyore'];
+const roots = await Promise.all(cast.map((id) => loader.loadAsync(`assets/models/${id}.glb`).then((g) => g.scene)));
+roots.forEach((r, i) => { applyClay(r, { unit: 0.35, prints: 0 }); r.position.set((i - 1) * 0.55, 0, 0); r.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(r); });
+const lens = clayLens(renderer, scene, camera, { focus: 0.45, band: 0.35, blur: 0.8, vignette: 0.25, grain: 0.015 });
+const gl = renderer.getContext(), px = new Uint8Array(4);
+let frame = 0;
+// one frame, waited for: the lens's passes, then a one-pixel read so the software GL has really finished
+function draw() { renderer.shadowMap.needsUpdate = true; lens.render(frame++); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+window.__bench = (frames = 30) => {
+  for (let i = 0; i < 3; i++) draw();
+  const ms = [];
+  renderer.info.autoReset = false; renderer.info.reset();
+  for (let i = 0; i < frames; i++) { const t = performance.now(); draw(); ms.push(performance.now() - t); }
+  const calls = renderer.info.render.calls / frames, triangles = renderer.info.render.triangles / frames;
+  renderer.info.autoReset = true;
+  ms.sort((a, b) => a - b);
+  return { ms: +ms[Math.floor(frames / 2)].toFixed(2), triangles: Math.round(triangles), calls: Math.round(calls) };
+};
+let tris = 0; for (const r of roots) r.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+window.__benchReady = { models: cast, triangles: tris };
+</script>
+</body>
+</html>

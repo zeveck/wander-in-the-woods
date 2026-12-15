@@ -102,14 +102,16 @@
       "model": "notice",
       "place": "rabbits-house",
       "at": [-0.2, -0.38],
-      "sign": "SMALL IS LOST",
+      "sign": "SMALL\nIS LOST",
+      "scale": 1.6,
       "when": {"open": "11", "friend": "rabbit"}
     },
     {
       "model": "notice",
       "place": "rabbits-house",
       "at": [-0.2, -0.38],
-      "sign": "PLAN. TIGER TOO BOUNSY",
+      "sign": "PLAN.\nTIGER TOO\nBOUNSY",
+      "scale": 1.6,
       "when": {"open": "15", "friend": "rabbit"}
     },
     {

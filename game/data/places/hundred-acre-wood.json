@@ -20,7 +20,7 @@
     {"model": "beech-tree", "at": [-0.2, -0.75], "scale": 1.1},
     {"model": "beech-tree", "at": [0.75, -0.55], "scale": 1.1, "role": "empty-beech"},
     {"model": "beech-tree", "at": [1.25, 0.15]},
-    {"model": "notice", "at": [-0.75, -0.45], "sign": "BEWARE OF THE WOOZLE (IF ANY)"},
+    {"model": "notice", "at": [-0.75, -0.45], "scale": 1.6, "sign": "BEWARE OF\nTHE WOOZLE\n(IF ANY)"},
     {"model": "fern", "at": [-0.8, 0.5]}
   ],
   "variants": {

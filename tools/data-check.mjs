@@ -89,7 +89,11 @@ for (const id of places) {
 for (const id of places) for (const d of W.place[id].streamEdges || []) {
   const g = W.place[id].grid, v = GRID_VEC[d];
   const nb = places.find((q) => W.place[q].grid[0] === g[0] + v[0] && W.place[q].grid[1] === g[1] + v[1]);
-  if (nb && !(W.place[nb].streamEdges || []).includes(OPP[d])) warn(`stream: ${id}:${d} has no matching ${nb}:${OPP[d]}`);
+  // a stream edge facing a map neighbour it isn't joined to (the bridge's north water, under the far bank) just runs
+  // off there; where the two places are joined through those edges, both must show the stream
+  const joined = W.edge(id, d).to?.[0] === nb;
+  if (nb && joined && !(W.place[nb].streamEdges || []).includes(OPP[d])) warn(`stream: ${id}:${d} has no matching ${nb}:${OPP[d]}`);
+  else if (nb && !joined && !(W.place[nb].streamEdges || []).includes(OPP[d])) notes.push(`stream runs off: ${id}:${d} (not joined to ${nb})`);
 }
 
 // ---- finds, tales
@@ -184,7 +188,8 @@ for (const p of Object.keys(TK.arrivals || {})) if (!W.place[p]) err(`talk arriv
 notes.push(`tales: ${Object.keys(T.tales).length} tales, ${stepsChecked} friend-steps, ${linesChecked} step endings checked for the next place; ${stageIds.size} staged moments; talk ${(TK.lines || []).length} lines`);
 
 // ---- sign texts fit their faces (Patrick Hand averages about 0.5 em a character)
-for (const id of places) for (const pc of W.place[id].pieces || []) {
+const signed = [...places.flatMap((id) => (W.place[id].pieces || []).map((pc) => [id, pc])), ...(T.props || []).map((pc) => ['tale prop at ' + pc.place, pc])];
+for (const [id, pc] of signed) {
   if (!pc.sign) continue;
   const face = models[pc.model]?.signFace;
   if (!face) { err(`${id}: ${pc.model} carries "${pc.sign}" but has no sign face in models.json`); continue; }

@@ -10,6 +10,7 @@ import { placeLayout, exitPoint, HW, HD } from './layout.js';
 import { woodsLayout } from './woods.js';
 import { newVisit, takeExit } from './wander.js';
 import { walkMask, crossingCode, CELL } from './grid.js';
+import { signPlane } from './signs.js';
 import { initModels, instance, instanceNow, isLoaded, preload, modelInfo } from './models.js';
 import { buildStage, makeGlint } from './stage.js';
 import { makeCamera } from './camera.js';
@@ -83,7 +84,7 @@ const known = (id) => G.friend && fs().visited.includes(id);
 
 // the tales (play-tales.js hosts tales.js and the staged moments)
 const host = makeTaleHost({
-  W, G, FR, fs, saved, variantOf, homeOf, scene, cam, UI, audio, instance, modelInfo, flyToJournal, nearestOpen, toScreen,
+  W, G, FR, fs, saved, variantOf, homeOf, scene, cam, UI, audio, instance, modelInfo, flyToJournal, nearestOpen, toScreen, signPlane,
   makePuppet: (id) => makePuppet(id), makePuppetNow: (id) => makePuppetNow(id), instanceNow, preload: (ids) => preload(ids.map((id) => FR[id]?.model || W.npcs[id]?.model || id)), isLoaded,
   say: (l) => say(l), me: () => me(),
   enter: (loc, arrive, o) => enter(loc, arrive, o), startTransition: (...a) => startTransition(...a),

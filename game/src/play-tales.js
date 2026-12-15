@@ -233,6 +233,8 @@ export function makeTaleHost(X) {
       obj.position.set(at[0], (p.y || 0) + (L.grid.deckAt(at[0], at[1]) || 0), at[1]);
       obj.rotation.y = ((p.rot || 0) * Math.PI) / 180;
       if (p.scale) obj.scale.multiplyScalar(p.scale);
+      const face = p.sign && X.modelInfo(p.model)?.signFace;
+      if (face) obj.add(X.signPlane(p.sign, face, { bg: p.model === 'notice' ? '#ece2c8' : null }));
       obj.userData.bob = p.bob || 0; obj.userData.y0 = obj.position.y;
       X.scene.add(obj);
       props.push(obj);

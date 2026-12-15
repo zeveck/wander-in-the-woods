@@ -75,7 +75,8 @@ export function coverPlan(L, mood, models, field, { budget = 95000, max = 200, k
   const tallOK = (x, z, model) => z < HD - 0.25 || z > HD + 0.3 || (models[model]?.height ?? 0.1) <= 0.15;
   // a drift: a cluster of one kind, with an accent or a second kind among it
   // a drift: a loose cluster, mostly of one kind, mixed with grass tufts, a few flowers and a pebble or two
-  const flowers = ['daisies', 'bluebells', 'heather'].filter((k) => models[k]);
+  // (daisies cost twice the triangles of bluebells or heather, so they come up less often)
+  const flowers = ['daisies', 'bluebells', 'heather', 'bluebells', 'heather'].filter((k) => models[k]);
   const spiky = new Set(['fern', 'bracken-frond']);
   const mix = (kind, second) => {
     const r = rng();
