@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 
 const FADED = 0.3, RATE = 1 / 0.25;   // fade in a quarter of a second
+const DEPTH = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true });
+DEPTH.userData.shared = true;
 const ray = new THREE.Raycaster(), box = new THREE.Box3(), v = new THREE.Vector3(), to = new THREE.Vector3();
 
 function fadeMaterial(m) {
@@ -30,11 +32,17 @@ export function makeOccluder() {
         if (!o.isMesh || o.isSprite || o.userData.glint) return;
         const orig = o.material, mats = Array.isArray(orig) ? orig : [orig];
         if (mats.some((m) => m.transparent)) return;   // signs, glass: leave them be
-        s.meshes.push({ mesh: o, orig, fade: Array.isArray(orig) ? mats.map(fadeMaterial) : fadeMaterial(orig) });
+        // a depth-only twin drawn first, so only the nearest surface of a faded thing shows (a crown of many
+        // blobs fades as one, not as layers of thirty per cent)
+        let twin = null;
+        if (!o.isSkinnedMesh) { twin = new THREE.Mesh(o.geometry, DEPTH); twin.renderOrder = 3; twin.visible = false; twin.userData.shared = true; twin.raycast = () => {}; o.add(twin); }
+        s.meshes.push({ mesh: o, orig, twin, fade: Array.isArray(orig) ? mats.map(fadeMaterial) : fadeMaterial(orig) });
       });
     }
     for (const r of s.meshes) {
-      if (a >= 0.999) { r.mesh.material = r.orig; continue; }
+      if (r.twin) r.twin.visible = a < 0.999;
+      if (a >= 0.999) { r.mesh.material = r.orig; r.mesh.renderOrder = r.order ?? r.mesh.renderOrder; continue; }
+      r.order ??= r.mesh.renderOrder; r.mesh.renderOrder = 4;
       r.mesh.material = r.fade;
       for (const m of Array.isArray(r.fade) ? r.fade : [r.fade]) m.opacity = a;
     }

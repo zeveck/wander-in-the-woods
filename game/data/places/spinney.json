@@ -19,8 +19,8 @@
   },
   "walls": [{"kind": "spinney", "height": 0.5, "poly": [[-0.35, -0.5], [0.35, -0.5], [0.35, -0.08], [-0.35, -0.08]]}],
   "pieces": [
-    {"model": "larch", "at": [-0.24, -0.3], "scale": 0.9},
-    {"model": "larch", "at": [0.26, -0.34], "scale": 0.9},
+    {"model": "larch", "at": [-0.3, -0.27], "scale": 0.8},
+    {"model": "larch", "at": [0.32, -0.3], "scale": 0.8},
     {"model": "stump", "at": [-0.7, -0.3], "role": "stump-1", "collider": false},
     {"model": "stump", "at": [-0.34, -0.7], "role": "stump-2", "collider": false},
     {"model": "stump", "at": [0.7, -0.3], "role": "stump-3", "collider": false},
