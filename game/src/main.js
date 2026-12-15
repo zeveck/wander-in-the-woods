@@ -1094,7 +1094,7 @@ function update(dt) {
     if (!UI.topScreen() && G.player && !G.starting && input.take('pause')) openPause();
     if (UI.topScreen()) UI.menuInput(input);
     else if (G.trans) { updateTransition(dt); input.take('do'); input.take('knackTap'); }
-    else if (G.masks && G.layout) playUpdate(dt);
+    else if (G.masks && G.layout && G.stage) playUpdate(dt);
     if (ticked) {
       for (const w of [G.player, G.roo]) if (w) w.puppet.tick(clock);
       for (const n of G.npcs) n.puppet.tick(clock);

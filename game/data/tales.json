@@ -1718,7 +1718,7 @@
               "say": [
                 {
                   "who": "pooh",
-                  "line": "Hallo, Rabbit. Is that Small? On my back? I wondered what was tickling."
+                  "line": "Hallo, Rabbit. Is that Small? On my shoulder? I wondered what was tickling."
                 },
                 {"who": "@you", "line": "Small! Found! And all because of my Organizing."}
               ]
@@ -3168,11 +3168,11 @@
       ]
     },
     "small-on-back": {
+      "shot": 0.45,
       "ops": [
-        {"t": 0, "who": "pooh", "face": 1.9},
-        {"t": 0, "who": "small", "model": "beetle", "attach": "pooh", "node": "HeadTop", "off": [0.045, -0.075, -0.05], "clip": "wave"},
+        {"t": 0, "who": "pooh", "face": 0.5},
+        {"t": 0, "who": "small", "model": "beetle", "attach": "pooh", "node": "HeadTop", "off": [0.085, -0.075, -0.015], "clip": "wave"},
         {"t": 0.3, "who": "pooh", "clip": "talk"},
-        {"t": 2.6, "who": "pooh", "face": "by:@you,0,0"},
         {"t": 1.4, "who": "@you", "clip": "cheer"},
         {"t": 1.4, "cue": "find-chime"}
       ]
