@@ -18,12 +18,12 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #btnPause { left: calc(10px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); }
 #hudRight { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 8px; align-items: center; }
 #hudRight .hudbtn { position: static; }
-#compass { width: 48px; height: 48px; opacity: 0.92; }
+#compass { width: 52px; height: 52px; padding: 0; border: 0; background: none; box-shadow: 0 2px 6px rgba(40, 30, 20, 0.25); opacity: 0.95; }
 #compass svg { width: 100%; height: 100%; font-family: 'Patrick Hand'; }
 #streakDots circle { fill: #d8c9a8; stroke: #8a7458; stroke-width: 0.8; }
 #streakDots circle.on { fill: #c9902e; }
 .ico-pause { width: 16px; height: 18px; border-left: 5px solid var(--ink); border-right: 5px solid var(--ink); }
-.ico-book { width: 26px; height: 20px; background: linear-gradient(90deg, #8a5a3a 0 46%, #6e4a30 46% 54%, #8a5a3a 54%); border-radius: 3px 3px 2px 2px; box-shadow: inset 0 -3px 0 #f3e8cf; }
+.ico-book { width: 30px; height: 30px; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M7 4h16.5a1.5 1.5 0 0 1 1.5 1.5V23H8.5A2.5 2.5 0 0 0 6 25.5V5a1 1 0 0 1 1-1z' fill='%238a5a3a' stroke='%235a3a22' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M6 25.5A2.5 2.5 0 0 1 8.5 23H25v3.5H8.5A1.5 1.5 0 0 1 6 25.5z' fill='%23f3e8cf' stroke='%235a3a22' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M9 26.5V23' stroke='%235a3a22' stroke-width='0.8'/%3E%3Cpath d='M10 4v19' stroke='%236e4a30' stroke-width='1.4'/%3E%3Crect x='13' y='8' width='9' height='5' rx='1' fill='%23f3e8cf' opacity='0.85'/%3E%3Cpath d='M20 23v6l2-1.6 2 1.6v-6z' fill='%23c2452e'/%3E%3C/svg%3E"); }
 #bag { position: absolute; left: calc(74px + env(safe-area-inset-left)); top: calc(16px + env(safe-area-inset-top)); display: flex; gap: 6px; }
 #bag .item { width: 44px; height: 44px; border-radius: 10px; background: rgba(243, 232, 207, 0.9); border: 2px solid var(--edge); display: grid; place-items: center; font-size: 12px; text-align: center; line-height: 1; padding: 2px; overflow: hidden; }
 #bag .item img { width: 38px; height: 38px; object-fit: contain; display: block; }
@@ -138,8 +138,8 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 /* the journal's Places page */
 .journal .mapbox { width: min(700px, 88vw); height: min(70vh, 540px); display: grid; place-items: center; }
 .journal .mapbox svg { width: 100%; height: 100%; }
-.map text { font-family: "Patrick Hand", sans-serif; font-size: 14px; fill: #3a2e25; }
-.map .rose text { font-size: 11px; }
+.map text { font-family: "Patrick Hand", sans-serif; font-size: var(--mapfs, 14px); fill: #3a2e25; }
+.map .rose text { font-size: calc(var(--mapfs, 14px) * 0.85); }
 .map .here .q { font-size: 16px; fill: #7a2a1a; }
 .map .links .stub { opacity: 0.6; }
 .journal .page[hidden] { display: none; } .journal .mappage { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -175,7 +175,6 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 .journal .body.page-places .mapbox { position: absolute; inset: 0; width: auto; height: auto; display: block; }
 .journal .body.page-places.tall { overflow-y: auto; }
 .journal .body.page-places.tall .mapbox { position: static; width: 100%; }
-@media (max-height: 430px) { .map text { font-size: 15px; } }
 @media (max-height: 430px) { .journal .page { padding: 8px 18px; } .journal h2 { font-size: 22px; } .journal .tabs { margin: 2px 0 4px; gap: 4px; } .journal .tabs button { min-height: 32px; padding: 1px 10px; font-size: 16px; } .journal ul.cards img, .journal ul.cards .noimg { flex-basis: 48px; width: 48px; height: 48px; } .journal ul.cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
 
 /* choose a friend: the clay friends stand in the clearing; their sprites along a paper strip at the bottom */
@@ -228,3 +227,7 @@ h1, h2, h3, #turn div, #card .title, #card .sub, .journal ul.cards b, .journal u
 }
 #skipHint .key { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 5px; margin: 0 2px; border-radius: 5px; background: rgba(243, 232, 207, 0.9); color: var(--ink); text-shadow: none; border: 1px solid var(--edge); font-size: 14px; vertical-align: 1px; }
 #skipHint svg { width: 22px; height: 22px; vertical-align: -5px; margin: 0 2px; }
+.journal ul.cards b.unmet { color: #a8987e; align-self: center; }
+.journal ul.friends li.missing { align-items: center; }
+.map .place text { paint-order: stroke; stroke: #efe3c6; stroke-width: 3px; stroke-linejoin: round; }
+.journal ul.tales { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }

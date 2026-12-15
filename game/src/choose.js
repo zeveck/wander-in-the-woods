@@ -33,7 +33,7 @@ export function makeChoose({ W, G, UI, audio, start, shot = () => {} }) {
     const found = f?.finds.length || 0, tl = f ? Object.values(f.tales).filter((t) => t.state === 'done').length : 0;
     const both = / and /.test(fr.fullName || '');
     detail.innerHTML = `<b>${fr.fullName || fr.name}</b> <span>${both ? 'live' : 'lives'} at ${W.place[fr.home].name}. Knack: ${fr.knack.label}. ${found} of 12 ${fr.collects.name} · ${tl} ${tl === 1 ? 'tale' : 'tales'}</span>`;
-    const carry = f?.started && f.stopped?.place && f.stopped.place !== fr.home ? `<button data-act="carry">Carry on from ${W.place[f.stopped.place].name}</button>` : '';
+    const carry = f?.started && f.stopped?.place && f.stopped.place !== fr.home ? `<button data-act="carry">Carry on from ${W.place[f.stopped.place].name.replace(/^The /, 'the ')}</button>` : '';
     const html = `${carry}<button data-act="start">${f?.started ? 'Start at home in the morning' : 'Step out of the front door'}</button>`;
     if (starts.dataset.key !== id + html) { starts.innerHTML = html; starts.dataset.key = id + html; }
     for (const b of box.querySelectorAll('button')) b.classList.toggle('chosen', b.dataset.id === id);

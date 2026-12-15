@@ -35,7 +35,7 @@ import { DIRS, STAGE_VEC, fill, hash, clamp } from './util.js';
 
 const phone = matchMedia('(pointer: coarse)').matches;
 const bar = document.querySelector('#loading .bar i');
-const setBar = (f) => { bar.style.width = Math.round(f * 100) + '%'; };
+const setBar = (f) => { if (window.__loadBar) window.__loadBar.set(f); else bar.style.width = Math.round(f * 100) + '%'; };
 setBar(0.05);
 await document.fonts.load('20px "Patrick Hand"').catch(() => {});
 await document.fonts.load('20px "IM Fell English"').catch(() => {});
@@ -116,6 +116,8 @@ const input = makeInput({ canvas, doBtn: UI.el.doBtn, knackBtn: UI.el.knackBtn, 
 UI.el.bubble.addEventListener('pointerdown', (e) => { e.stopPropagation(); input.press('do'); });
 document.getElementById('btnPause').addEventListener('click', () => { if (G.screen === 'play' && !UI.topScreen()) openPause(); });
 document.getElementById('btnJournal').addEventListener('click', () => { if (G.screen === 'play' && !UI.topScreen()) openJournal(); });
+// the compass opens the journal at its map
+document.getElementById('compass').addEventListener('click', (e) => { e.stopPropagation(); if (G.screen === 'play' && !UI.topScreen()) { journal.show('places'); openJournal(); } });
 
 // ---------------------------------------------------------------- frame log
 function logFrame() {
@@ -231,6 +233,7 @@ async function enterNow(loc, arrive, { event = null, keepPos = null } = {}) {
   await placeNpcs();
   await placeFinds();
   host.onScreen();
+  showMarkers();
   if (loc.type === 'path') {
     const f = fs();
     if (!f.visited.includes(loc.place)) f.visited.push(loc.place);
@@ -850,9 +853,14 @@ function playUpdate(dt) {
   for (const n of G.npcs) n.puppet.update(dt, 0);
   // glints, crossing glints
   const t = performance.now() / 1000;
+  showMarkers();
+}
+function showMarkers() {
   for (const d of DIRS) {
     const lbl = exitLabel(d);
-    G.stage.markers[d].visible = !!lbl && lbl !== 'Fly over';
+    // (a marker right in front of the friend, as on arriving by the south edge, would stand over them: it waits)
+    const m = G.layout.markers[d], w = me(), over = !!w && m[1] > w.pos[1] && Math.hypot(m[0] - w.pos[0], m[1] - w.pos[1]) < 0.16;
+    G.stage.markers[d].visible = !!lbl && lbl !== 'Fly over' && !over;
     if (G.stage.glints[d]) G.stage.glints[d].visible = G.layout.edges[d].kind === 'crossing' && !!lbl;
   }
 }

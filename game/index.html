@@ -20,7 +20,7 @@
 <meta property="og:image" content="social-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Pooh in clay outside his house in the Forest">
+<meta property="og:image:alt" content="Pooh outside his house in the Forest">
 <meta name="twitter:card" content="summary_large_image">
 <script src="vendor/report.js"></script>
 <script src="pwa.js"></script>
@@ -37,7 +37,7 @@
     <div id="bag" aria-label="Bag"></div>
     <div id="placeName" class="fell"></div>
     <div id="hudRight">
-      <div id="compass" aria-label="Compass"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="#f4ead2" stroke="#8a7458" stroke-width="2"/><path d="M28 9 L32 28 L28 47 L24 28 Z" fill="#c9b48e" stroke="#6e5a40" stroke-width="1"/><text x="28" y="8.5" font-size="8" text-anchor="middle" fill="#3a2e25">N</text><text x="28" y="54.5" font-size="8" text-anchor="middle" fill="#3a2e25">S</text><g id="streakDots"><circle cx="18" cy="44" r="2.6"/><circle cx="28" cy="40.5" r="2.6"/><circle cx="38" cy="44" r="2.6"/></g></svg></div>
+      <button id="compass" class="hudbtn" aria-label="Map" title="Map"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="#f4ead2" stroke="#8a7458" stroke-width="2"/><path d="M28 9 L32 28 L28 47 L24 28 Z" fill="#c9b48e" stroke="#6e5a40" stroke-width="1"/><text x="28" y="8.5" font-size="8" text-anchor="middle" fill="#3a2e25">N</text><text x="28" y="54.5" font-size="8" text-anchor="middle" fill="#3a2e25">S</text><g id="streakDots"><circle cx="18" cy="44" r="2.6"/><circle cx="28" cy="40.5" r="2.6"/><circle cx="38" cy="44" r="2.6"/></g></svg></button>
       <button id="btnMute" class="hudbtn small" aria-label="Mute"><span class="ico-sound"></span></button>
       <button id="btnJournal" class="hudbtn" aria-label="Journal"><span class="ico-book"></span></button>
     </div>
@@ -149,6 +149,26 @@
   <div id="turn" hidden><img src="assets/img/pooh-sideways.png" alt="" class="tipped"><div class="fell">Turn me sideways</div><div>This wander is made for holding your phone the long way.</div></div>
   <div id="loading"><div class="fell">A Wander in the Woods</div><div class="bar"><i></i></div></div>
 </div>
+<script>
+  // The loading bar moves from the first bytes: each file as it comes in (the game's own script is one of them),
+  // and a slow creep between, never far ahead of what has really arrived. main.js reports its steps through set().
+  (function () {
+    var bar = document.querySelector('#loading .bar i'), shown = 0, floor = 0, bytes = 0, EST = 5e6;
+    function draw() { bar.style.width = (shown * 100).toFixed(1) + '%'; }
+    window.__loadBar = { set: function (f) { floor = Math.max(floor, f); if (shown < floor) { shown = floor; draw(); } } };
+    try {
+      new PerformanceObserver(function (l) {
+        l.getEntries().forEach(function (e) { bytes += e.encodedBodySize || e.transferSize || 0; });
+        window.__loadBar.set(Math.min(0.9, 0.02 + bytes / EST));
+      }).observe({ type: 'resource', buffered: true });
+    } catch (e) {}
+    var t = setInterval(function () {
+      if (!document.getElementById('loading') || floor >= 1) { clearInterval(t); return; }
+      if (shown < Math.min(0.95, floor + 0.12)) { shown += 0.003; draw(); }
+    }, 100);
+    window.__loadBar.set(0.02);
+  })();
+</script>
 <div id="pwaNote" hidden></div>
 <script type="module" src="src/main.js"></script>
 <script type="module" src="vendor/gh-feedback.js"></script>

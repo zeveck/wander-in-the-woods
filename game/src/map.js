@@ -3,7 +3,7 @@
 // stamp is missing), dotted lines for the links between visited places, the stream as a wavy line through the
 // places with stream edges, a little flag for "you are here" and a compass. Places not yet visited don't show.
 
-const CX = 112, CY = 116, PAD = 58, STAMP = 80;
+const CX = 112, CY = 116, PAD = 80, STAMP = 80;
 const MOOD_INK = { beech: '#8a9a48', birch: '#a8a860', pine: '#5f7a4a', heath: '#a08a5a', mossy: '#6d8a45', bluebell: '#7a78a8', misty: '#9aa0a0', stream: '#6a9a92' };
 const DIR = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -33,7 +33,7 @@ export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {} }
   let vx0 = 0, vy0 = 0, vx1 = Wd, vy1 = Ht;
   if (pts.length) {
     vx0 = Math.max(0, Math.min(...pts.map((p) => p[0])) - CX * 0.9); vx1 = Math.min(Wd, Math.max(...pts.map((p) => p[0])) + CX * 0.9);
-    vy0 = Math.max(0, Math.min(...pts.map((p) => p[1])) - CY * 0.58); vy1 = Math.min(Ht, Math.max(...pts.map((p) => p[1])) + CY * 0.8);
+    vy0 = Math.max(0, Math.min(...pts.map((p) => p[1])) - CY * 0.58); vy1 = Math.min(Ht, Math.max(...pts.map((p) => p[1])) + CY * 0.95);
     const minW = CX * 3.2, minH = CY * 2.6;
     if (vx1 - vx0 < minW) { const c = (vx0 + vx1) / 2; vx0 = c - minW / 2; vx1 = c + minW / 2; }
     if (vy1 - vy0 < minH) { const c = (vy0 + vy1) / 2; vy0 = c - minH / 2; vy1 = c + minH / 2; }
@@ -71,7 +71,9 @@ export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {} }
     if (stamps[id]) out += `<image href="${stamps[id]}" x="${-STAMP / 2}" y="${-STAMP / 2}" width="${STAMP}" height="${STAMP}" clip-path="url(#deckle)"/>`;
     else out += `<path d="${deckle(STAMP / 2 - 6)}" fill="${MOOD_INK[p.mood] || '#8a9a48'}" opacity="0.55"/>`;
     out += `<path d="${deckle(STAMP / 2)}" fill="none" stroke="#8a6f4e" stroke-width="1.4" opacity="0.6"/>`;
-    out += `<text y="${STAMP / 2 + 13}" text-anchor="middle">${esc(shortName(p.name))}</text></g>`;
+    // its name as the place's own title says it, on two lines when long
+    const ln = twoLines(p.name);
+    out += `<text y="${STAMP / 2 + 4}" text-anchor="middle" dominant-baseline="hanging">${ln.map((t, i) => `<tspan x="0" dy="${i ? '1.05em' : 0}">${esc(t)}</tspan>`).join('')}</text></g>`;
   }
   // you are here
   if (here && seen.has(here)) {
@@ -94,4 +96,10 @@ function deckle(r) {
   }
   return d + 'Z';
 }
-const shortName = (n) => n.replace(/^The /, '').replace('Six Pine Trees', 'Six Pines').replace("Rabbit's Friends-and-Relations", 'Relations').replace("Christopher Robin's House", "Christopher Robin's").replace('Six Pine Trees', 'Six Pines').replace("Eeyore's Gloomy Place", 'Gloomy Place').replace('Big Stones and Rocks', 'Big Stones');
+// A long name split in two at the space (or hyphen) nearest its middle; a short one as it is.
+function twoLines(n) {
+  if (n.length <= 14) return [n];
+  let best = -1;
+  for (let i = 1; i < n.length - 1; i++) if (n[i] === ' ' || n[i - 1] === '-') if (best < 0 || Math.abs(i - n.length / 2) < Math.abs(best - n.length / 2)) best = i;
+  return best < 0 ? [n] : [n.slice(0, best).trim(), n.slice(best).trim()];
+}

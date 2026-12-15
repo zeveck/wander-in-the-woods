@@ -1871,7 +1871,7 @@
           "after": "Speaking of which, Pooh: Christopher Robin's going up to Galleons Lap. He said to come."
         }
       },
-      "notYet": "It feels like a place for later, when all the Things are done. ({left} tales still to do.)",
+      "notYet": "It feels like a place for later, when all the Things are done. There are Things still to do, I think.",
       "cast": {
         "robin": {"at": "enchanted-place", "stand": "sit-robin", "clip": "sit"},
         "pooh": {"at": "enchanted-place", "stand": "sit-pooh", "clip": "sit"}

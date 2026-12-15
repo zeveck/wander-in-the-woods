@@ -13,6 +13,9 @@ const FRIENDS = ['pooh', 'piglet', 'eeyore', 'owl', 'rabbit', 'kanga', 'tigger']
 const NPCS = [...FRIENDS, 'roo', 'robin'];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const REACH = 0.3;
+// a count said in a friend's own words ("Two more Things to Try"), never as a figure
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const inWords = (n) => WORDS[n] || String(n);
 
 // Every find a tale gives: [{ tale, friend (null: whoever plays it), find }] (for mending old saves).
 export function taleFinds(T) {
@@ -372,7 +375,7 @@ export function makeTales(W, G) {
       for (const id of order()) {
         const t = tale(id);
         if (!t || st(id) || !forMe(t) || t.stub || (t.place !== place)) continue;
-        if (t.weather || t.requiresAllDone) { if (t.notYet) beats.push({ say: [{ who: me(), text: fill(t.notYet, vars({ left: String(order().filter((o) => tale(o) && forMe(tale(o)) && o !== id && !isDone(o)).length) })), thought: true }] }); break; }
+        if (t.weather || t.requiresAllDone) { if (t.notYet) beats.push({ say: [{ who: me(), text: fill(t.notYet, vars({})), thought: true }] }); break; }
         const offer = offerOf(id);
         if (offer) { H.offered = { id, place }; beats.push({ say: [{ who: me(), text: fill(offer, vars()), thought: true }] }); offered = true; }
         break;
@@ -526,7 +529,7 @@ export function makeTales(W, G) {
           sv.talked.push(npc); touch(id); G.saved();
           const line = tr.lines?.[npc] || tr.lines?.default;
           if (sv.talked.length >= tr.n) return run(id, s, line ? [{ say: sayLines(id, line, { npc }) }] : []);
-          G.play([{ say: sayLines(id, [...(line || []), ...(s.progress ? [{ who: '@you', line: s.progress, thought: true }] : [])], { npc, left: String(tr.n - sv.talked.length) }) }]);
+          G.play([{ say: sayLines(id, [...(line || []), ...(s.progress ? [{ who: '@you', line: s.progress, thought: true }] : [])], { npc, left: inWords(tr.n - sv.talked.length) }) }]);
           return true;
         }
       }
@@ -549,7 +552,7 @@ export function makeTales(W, G) {
       if (!f || (tr.friend && f.friend !== tr.friend)) continue;
       const n = fs().finds.filter((x) => { const d = W.data.finds.finds.find((y) => y.id === x); return d && d.friend === me() && !(tr.exclude || []).includes(x); }).length;
       if (n >= tr.n) return run(id, s);
-      if (s.progress) G.play([{ say: sayLines(id, [{ who: '@you', line: s.progress, thought: true }], { left: String(tr.n - n) }) }]);
+      if (s.progress) G.play([{ say: sayLines(id, [{ who: '@you', line: s.progress, thought: true }], { left: inWords(tr.n - n) }) }]);
     }
     return false;
   }

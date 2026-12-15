@@ -52,6 +52,9 @@ export function runOn(poly, far = 0.95) {
 
 // ------------------------------------------------------------------ the field
 export const WATER_Y = -0.028;
+// The soft rounded lip at the front, down to the table the diorama stands on (water running off the front goes
+// down it too, so it stays in its channel instead of floating on in pieces over the lowered ground)
+export const lipDrop = (z) => 0.025 * smooth(HD, HD + 0.5, z) + 0.12 * smooth(HD + 0.5, HD + 1.0, z);
 export const EXTENT = { x0: -2.75, x1: 2.75, z0: -1.7, z1: 2.05 };
 
 export function groundField(L) {
@@ -119,7 +122,7 @@ export function groundField(L) {
     if (view) y -= 0.18 * smooth(-HD - 0.05, -HD - 0.6, z);
     else y += 0.23 * smooth(-HD - 0.04, -HD - 0.36, z) - 0.1 * smooth(-HD - 0.45, -HD - 0.7, z);
     // the soft rounded lip at the front, down to the table the diorama stands on
-    y -= 0.025 * smooth(HD, HD + 0.5, z) + 0.12 * smooth(HD + 0.5, HD + 1.0, z);
+    y -= lipDrop(z);
     // banks: a rounded mound, its top lumpy
     for (const b of banks) {
       const d = sdPoly(x, z, b.poly);
@@ -134,8 +137,9 @@ export function groundField(L) {
       const d = sdWater(x, z);
       if (d < 0.17) {
         // a soft bank sloping down to the water's edge (d = 0), then the bed
-        const bank = smooth(0.16, 0.0, d), bed = smooth(0.0, -0.12, d);
-        y = y * (1 - bank) + (WATER_Y + 0.006) * bank * (1 - bed) + (-0.075) * bed;
+        // (down the front lip with the water, so a stream runs off the front of the diorama)
+        const bank = smooth(0.16, 0.0, d), bed = smooth(0.0, -0.12, d), lip = lipDrop(z);
+        y = y * (1 - bank) + (WATER_Y + 0.006 - lip) * bank * (1 - bed) + (-0.075 - lip) * bed;
       }
     }
     return y;

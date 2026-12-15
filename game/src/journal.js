@@ -72,7 +72,7 @@ export function makeJournal({ W, G, fs, tales, mapSVG, stamps, UI }) {
     const met = new Set(f.met || []);
     const items = ids.map((id) => {
       const name = FR[id]?.name || W.npcs[id]?.name || id, seen = met.has(id);
-      return `<li class="${seen ? 'found' : 'missing'}"><img src="${FRIEND_IMG + id}.webp" alt="" class="${seen ? '' : 'sil'}"><div><b>${seen ? esc(name) : '?'}</b>${seen ? `<small>${esc(lines[id] || '')}</small>` : `<small>Not met yet.</small>`}</div></li>`;
+      return `<li class="${seen ? 'found' : 'missing'}"><img src="${FRIEND_IMG + id}.webp" alt="" class="${seen ? '' : 'sil'}"><div>${seen ? `<b>${esc(name)}</b><small>${esc(lines[id] || '')}</small>` : `<b class="unmet">Not met yet</b>`}</div></li>`;
     }).join('');
     return `<p class="count">${ids.filter((id) => met.has(id)).length} of ${ids.length} friends met.</p><ul class="cards friends">${items}</ul>`;
   }
@@ -98,7 +98,10 @@ export function makeJournal({ W, G, fs, tales, mapSVG, stamps, UI }) {
     const k = Math.min(W / vw, H / vh);
     body.classList.toggle('tall', k < MIN_MAP);
     box.style.height = k < MIN_MAP ? Math.round(vh * Math.min(W / vw, MIN_MAP)) + 'px' : '';
+    // the names at least 13 px on the screen, whatever the map's scale
+    const ks = k < MIN_MAP ? Math.min(W / vw, MIN_MAP) : k;
+    svg.style.setProperty('--mapfs', Math.max(14, 13.5 / Math.max(0.1, ks)).toFixed(1) + 'px');
   }
-  function open() { show(page); UI.openScreen('journal'); const tabs = [...j.querySelectorAll('.menu button')]; UI.setFocus(Math.max(0, tabs.findIndex((b) => b.dataset.act === 'page:' + page))); }
+  function open() { UI.openScreen('journal'); show(page); const tabs = [...j.querySelectorAll('.menu button')]; UI.setFocus(Math.max(0, tabs.findIndex((b) => b.dataset.act === 'page:' + page))); }
   return { open, show, page: () => page };
 }

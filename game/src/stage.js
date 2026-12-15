@@ -10,7 +10,7 @@ import { instance, instanced, modelInfo } from './models.js';
 import { signPlane } from './signs.js';
 import { DIRS, STAGE_VEC, makeRng, hash, inPoly } from './util.js';
 import { HW, HD, exitPoint, resolveModel } from './layout.js';
-import { groundField, fbm, noise2, smooth, sdPoly, distToSegs, WATER_Y, EXTENT } from './ground.js';
+import { groundField, fbm, noise2, smooth, sdPoly, distToSegs, WATER_Y, EXTENT, lipDrop } from './ground.js';
 import { coverPlan, reedPlan } from './dress.js';
 
 const texLoader = new THREE.TextureLoader();
@@ -197,7 +197,7 @@ function waterMesh(w, field, skip = () => false) {
     const k = i * 10000 + j; if (vid.has(k)) return vid.get(k);
     const x = x0 + (i / nx) * (x1 - x0), z = z0 + (j / nz) * (z1 - z0);
     const s = Math.min(sd(x, z), field.sdWater(x, z));
-    const y = WATER_Y + (fbm(x * 6, z * 6, field.seed + 31) - 0.5) * 0.004;
+    const y = WATER_Y + (fbm(x * 6, z * 6, field.seed + 31) - 0.5) * 0.004 - lipDrop(z);
     P.push(x, y, z); N.push(0, 1, 0);
     U.push((x * ux + z * uz) / 0.5, (-x * uz + z * ux) / 0.5);
     const c = shallow.clone().lerp(deep, smooth(-0.02, -0.22, s)).lerp(foam, smooth(-0.03, 0.03, s) * 0.5);

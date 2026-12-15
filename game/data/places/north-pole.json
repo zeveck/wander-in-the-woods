@@ -11,7 +11,7 @@
   "pieces": [
     {"model": "alder", "at": [-0.9, -0.7]},
     {"model": "rushes", "at": [0.95, 0.4]},
-    {"model": "pole", "at": [0.6, 0.2], "rot": 80, "role": "long-pole"}
+    {"model": "pole", "at": [0.86, 0.52], "rot": 168, "tilt": -90, "y": 0.03, "role": "long-pole"}
   ],
   "variants": {
     "pole": {
