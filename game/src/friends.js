@@ -41,7 +41,7 @@ export class Puppet {
         if (clip) {
           if (this.action) this.action.stop();
           this.action = this.mixer.clipAction(clip);
-          if (clip.userData?.loop === false || ['jump', 'fall', 'flinch', 'cheer', 'lift', 'give', 'flap', 'squeeze', 'think', 'dig', 'hop-out', 'hop-in', 'bounce', 'plod'].includes(clip.name) && clip.userData?.loop !== true) { this.action.setLoop(THREE.LoopOnce, 1); this.action.clampWhenFinished = true; }
+          if (clip.userData?.loop === false || ['jump', 'fall', 'flinch', 'cheer', 'lift', 'give', 'flap', 'squeeze', 'think', 'dig', 'hop-out', 'hop-in', 'bounce', 'plod', 'dive'].includes(clip.name) && clip.userData?.loop !== true) { this.action.setLoop(THREE.LoopOnce, 1); this.action.clampWhenFinished = true; }
           this.action.reset().play();
           this.cur = this.want; this.clipTime = 0;
         } else this.cur = this.want;

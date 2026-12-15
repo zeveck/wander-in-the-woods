@@ -8,7 +8,7 @@ import { clayLens } from '../vendor/claygen/kit/lens.js';
 import { loadData } from './world.js';
 import { placeLayout, exitPoint, HW, HD } from './layout.js';
 import { woodsLayout } from './woods.js';
-import { newVisit, takeExit } from './wander.js';
+import { newVisit, takeExit, takeBurrow } from './wander.js';
 import { walkMask, crossingCode, CELL } from './grid.js';
 import { signPlane } from './signs.js';
 import { initModels, instance, instanceNow, isLoaded, preload, modelInfo, disposeObject } from './models.js';
@@ -612,6 +612,8 @@ function knack() {
   // a crossing nearby that this friend can take: go over it
   const cd = nearCrossing();
   if (cd && k !== 'fly' && edgeOK(G.friend, cd)) { Sound.knack(k, { crossing: cd, layout: G.layout }); const ep = exitPoint(cd, -0.1); w.setPath(G.masks.walk, exitPoint(cd, 0.1), null, ep); w.puppet.play(k === 'bounce' ? 'bounce' : 'walk', { restart: true }); return; }
+  // Rabbit at a burrow: down it, and up whichever burrow he chooses
+  if (k === 'dig' && FR[G.friend].burrows) { const b = burrowHere(); if (b) { burrowDive(b); return; } }
   const spot = nearestSpot(k);
   const sf = spot && findAtSpot(spot);
   Sound.knack(k, { flying: w.flying, spot });
@@ -657,6 +659,78 @@ function knack() {
     }
   }
 }
+// ---------------------------------------------------------------- Rabbit's burrows
+// The burrow here, if Rabbit is at one: a place's burrow, or a woods burrow spot (once its find is picked up).
+function burrowHere() {
+  const p = me().pos, L = G.layout;
+  if (G.loc.type === 'path') return L.burrow && dist(L.burrow, p) < 0.35 ? { at: L.burrow } : null;
+  const s = (L.spots || []).find((x) => x.kind === 'burrow' && dist(x.at, p) < 0.35);
+  return s && !findAtSpot(s) ? { at: s.at, woods: true } : null;
+}
+const burrowPlaces = () => W.data.places.places.filter((id) => W.place[id].burrow && !(G.loc.type === 'path' && G.loc.place === id) && known(id));
+function burrowDive(b) {
+  const w = me();
+  // nobody following you fits in a burrow
+  const fo = tales.flags().follow;
+  if (fo) {
+    const text = fo === 'tigger' ? "Tiggers don't fit in burrows." : `${FR[fo]?.name || W.npcs[fo]?.name || 'They'} wouldn't fit in a burrow.`;
+    say([G.npcs.some((n) => n.id === fo) ? { who: fo, text } : { who: G.friend, text, thought: true }]);
+    return;
+  }
+  const list = burrowPlaces();
+  if (!list.length) { think("This burrow only comes up at places I don't know yet."); return; }
+  audio.sfx('burrow-dive');
+  w.puppet.faceTarget = Math.atan2(b.at[0] - w.pos[0], b.at[1] - w.pos[1]);
+  w.stage('dive', 0.6, { to: [b.at[0], b.at[1] + 0.04], clip: w.puppet.has('dive') ? 'dive' : 'dig', then: () => { w.puppet.holder.visible = false; openBurrow(list, b); } });
+}
+// The little ring of burrows he knows, with "Stay here" in the middle (keys, stick, mouse and touch, like any menu).
+function openBurrow(list, b) {
+  G.burrowAt = b;
+  let s = document.getElementById('burrow');
+  if (!s) {
+    s = document.createElement('section');
+    s.id = 'burrow'; s.className = 'screen paper small'; s.setAttribute('data-screen', ''); s.hidden = true;
+    s.innerHTML = '<h2>Down the burrow</h2><p class="sub" style="margin:0">Which way up?</p><div class="menu" role="menu" style="position:relative;display:block;width:min(440px,84vw);height:min(250px,50vh);margin:6px auto 0"></div>';
+    document.getElementById('pause').after(s);
+    const css = document.createElement('style');
+    css.textContent = '#burrow.screen::before { height: min(80vh, 420px); }';
+    document.head.appendChild(css);
+  }
+  const ring = s.querySelector('.menu'), n = list.length;
+  const btn = (act, text, x, y) => `<button data-act="${act}" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))">${text}</button>`;
+  ring.innerHTML = list.map((id, i) => {
+    const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+    return btn('go:' + id, W.place[id].name, 50 + Math.cos(a) * 34, 50 + Math.sin(a) * (n > 2 ? 38 : 30));
+  }).join('') + btn('stay', 'Stay here', 50, 50);
+  UI.openScreen('burrow');
+  input.take('confirm'); input.take('back');
+}
+function burrowStay() {
+  UI.closeScreen('burrow');
+  const w = me(), b = G.burrowAt;
+  w.puppet.holder.visible = true;
+  w.pos = nearestOpen(G.masks.walk, [b.at[0], b.at[1] + 0.15]);
+  audio.sfx('burrow-pop');
+  w.stage('pop', 0.35, { hop: 0.08, clip: 'jump' });
+}
+function burrowTo(place) {
+  UI.closeScreen('burrow');
+  const before = G.loc;
+  tales.onLeave();
+  const res = takeBurrow(G.visit, place);
+  const bp = W.place[place].burrow;
+  startTransition(res.loc, null, W.place[place].name, () => {
+    const w = me();
+    w.puppet.holder.visible = true;
+    audio.sfx('burrow-pop');
+    w.stage('pop', 0.35, { hop: 0.08, clip: 'jump' });
+    const said = tales.onEnter(res.loc);
+    const a = !said && host.arrival(place);
+    if (a) think(a);
+  }, { keepPos: [bp[0], bp[1] + 0.15] });
+  G.lastExit = { from: before, dir: 'burrow', event: 'burrow' };
+}
+
 function glance() {
   const w = me();
   const f = G.finds.filter((x) => x.obj.visible).sort((a, b) => dist(a.at, w.pos) - dist(b.at, w.pos))[0];
@@ -665,6 +739,7 @@ function glance() {
 function knackLabel() {
   if (G.ctrl === 'roo') return FR.roo.knack.label;
   const k = FR[G.friend].knack;
+  if (k.id === 'dig' && FR[G.friend].burrows && G.layout && G.loc && burrowHere()) return 'Down the burrow';
   // Kanga with Roo away (or Piglet in the pouch being Roo): the knack peeks in the pouch
   if (k.id === 'roo' && tales.flags().parked) return 'Peek in the pouch';
   if (k.id === 'fly' && G.player?.flying) return k.labelOff;
@@ -815,6 +890,9 @@ UI.onAction(async (screen, act) => {
     else if (act === 'report') window.gameReport?.open();
     else if (act === 'choose') { UI.closeAll(); toTitle(); openChoose(); }
     else if (act === 'title') { UI.closeAll(); toTitle(); }
+  } else if (screen === 'burrow') {
+    if (act?.startsWith('go:')) burrowTo(act.slice(3));
+    else burrowStay();
   } else if (screen === 'journal') {
     if (act?.startsWith('page:')) { journal.show(act.slice(5)); audio.sfx('page-turn'); }
     else { UI.closeScreen('journal'); audio.sfx('journal-close'); }

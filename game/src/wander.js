@@ -57,6 +57,13 @@ export function arrivalCandidates(W, { departure, N, dir, vec, friend, variantOf
   return { list: [], n: N, widened: -1 };
 }
 
+// Rabbit down a burrow and up another (any burrow he knows): not an exit, not a path step. From the woods it
+// counts as coming back to the paths; either way the South streak starts again.
+export function takeBurrow(visit, place) {
+  visit.streak = 0; visit.N = 0; visit.departure = null; visit.vec = [0, 0];
+  return { loc: { type: 'path', place }, arrive: null, event: 'burrow' };
+}
+
 // Take an exit. loc: { type: 'path', place } or { type: 'woods', id }. ctx: { variantOf(placeId), home (place id),
 // canTake(edge) for path edges (the friend's crossings, flying, Roo) }.
 // Returns { loc, arrive, event, ... } or null if the exit can't be taken.
