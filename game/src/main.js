@@ -20,6 +20,8 @@ import * as UI from './ui.js';
 import { audio } from './audio.js';
 import * as Sound from './sound.js';
 import { makeJuice, flyToJournal, rumble } from './juice.js';
+import { makeWhereNext } from './wherenext.js';
+const whereNext = makeWhereNext();
 import { loadSave, writeSave, clearSave, friendSave, freshSave } from './save.js';
 import { DIRS, STAGE_VEC, fill, hash, clamp } from './util.js';
 
@@ -185,6 +187,7 @@ async function enter(loc, arrive, { event = null, keepPos = null } = {}) {
   } else if (!G.rooAway) fs().stopped = { place: G.visit.woods[loc.id].departure };
   saved();
   G.screens++;
+  whereNext.screen();
   const ln = lightFor(G.screens); if (ln !== G.lightName) setLight(ln); else st.setTint(TINT[ln]);
   await Sound.screen(G, L, loc);
   const bee = (L.pieces || []).find((p) => p.role === 'bee-tree');
@@ -645,7 +648,14 @@ function playUpdate(dt) {
   if (input.take('pause')) { openPause(); return; }
   if (input.take('back') && UI.bubbleOpen()) { G.lines = []; nextLine(); }
   if (input.take('do') || G.pendingDo) { G.pendingDo = false; doAction(); }
-  if (input.take('knackHold')) think(tales.whereNext(G.loc));
+  if (input.take('knackHold')) { whereNext.asked(); think(tales.whereNext(G.loc)); }
+  whereNext.progress(`${tales.lastProgress}|${fs().current}|${fs().finds.length}|${Object.keys(fs().tales || {}).length}`);
+  if (whereNext.update(dt, UI.bubbleOpen() || !UI.el.card.hidden || G.lines.length > 0 || !!w.anim || cam.state.taleTarget > 0 || G.ctrl === 'roo' && G.rooAway == null)) {
+    const first = !fs().flags?.['seen-where-next'];
+    if (first) { (fs().flags ||= {})['seen-where-next'] = true; saved(); }
+    think(tales.whereNext(G.loc));
+    if (first) UI.showHoldHint(input.device(), input.state.padKind);
+  }
   if (input.take('knackTap') && !w.anim) knack();
   const mask = G.ctrl === 'roo' ? G.rooMasks.walk : w.flying ? G.masks.fly : G.masks.walk;
   const who = G.ctrl === 'roo' ? 'roo' : G.friend;

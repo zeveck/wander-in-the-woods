@@ -162,6 +162,18 @@ export function setPrompts(device, padKind, doLabel, knackLabel) {
   el.prompts.innerHTML = (doLabel ? `<span class="p">${glyph('do')}${doLabel}</span>` : '') + `<span class="p">${glyph('knack')}${knackLabel}</span>`;
 }
 
+// The first time the where-next thought comes by itself: a small held-button icon, so you know you can ask.
+export function showHoldHint(device, padKind) {
+  let h = document.getElementById('holdHint');
+  if (!h) { h = document.createElement('div'); h.id = 'holdHint'; document.getElementById('hud').appendChild(h); }
+  const cap = device === 'touch' ? keyCap('Knack') : device === 'gamepad'
+    ? (padKind === 'ps' ? PS.square : keyCap(padKind === 'nintendo' ? 'Y' : 'X'))
+    : keyCap('Q');
+  h.innerHTML = `<span class="hold-ring">${cap}</span> Hold to wonder where next`;
+  h.classList.remove('gone'); h.hidden = false;
+  clearTimeout(h._t); h._t = setTimeout(() => { h.classList.add('gone'); setTimeout(() => { h.hidden = true; }, 900); }, 7000);
+}
+
 export function fadeTo(opacity, name = null) {
   el.fade.style.opacity = opacity;
   if (name != null) el.fadeName.textContent = name;
