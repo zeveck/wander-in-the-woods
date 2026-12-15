@@ -21,6 +21,9 @@
     {"model": "piglet-house", "at": [-0.55, -0.6], "role": "house"},
     {"model": "notice-board", "at": [-0.15, -0.5], "sign": "TRESPASSERS W"},
     {"model": "piglet-table", "at": [0.1, -0.35]},
+    {"model": "malt-jar", "at": [0.06, -0.37], "y": 0.1, "scale": 0.7, "collider": false, "role": "haycorn-jar"},
+    {"model": "haycorn", "at": [0.15, -0.31], "y": 0.1, "scale": 0.42, "rot": 30, "collider": false},
+    {"model": "haycorn", "at": [0.16, -0.4], "y": 0.1, "scale": 0.38, "rot": -50, "tilt": 70, "collider": false},
     {"model": "root-arch", "at": [0.85, -0.2], "role": "root-arch"},
     {"model": "fern", "at": [-1, 0.45]}
   ],

@@ -1674,14 +1674,14 @@
               "say": [
                 {
                   "who": "@you",
-                  "line": "That's the Search Organized. Only Pooh hasn't been Told. Pooh's House, probably."
+                  "line": "That's the Search Organized. Only Pooh hasn't been Told. {at_pooh}, probably."
                 }
               ]
             },
             {
               "id": "pooh",
               "trigger": {"type": "talk", "npc": "pooh"},
-              "hint": "Pooh hasn't been Told. Pooh's House, probably.",
+              "hint": "Pooh hasn't been Told. {at_pooh}, probably.",
               "actions": [{"stage": "small-on-back"}, {"find": "relation-small"}, {"done": true}],
               "say": [
                 {
@@ -2264,7 +2264,8 @@
               "label": "Into the bath",
               "cast": {
                 "kanga": {"at": "kangas-house", "stand": "friend-a"},
-                "robin": {"at": "kangas-house", "stand": "robin"}
+                "robin": {"at": "kangas-house", "stand": "robin"},
+                "roo": {"at": "sandy-pit", "stand": "roo-jump", "clip": "jump"}
               },
               "actions": [
                 {"stage": "bath-piglet"},
@@ -3359,21 +3360,17 @@
     "pouch-ride": {
       "shot": 0,
       "ops": [
-        {"t": 0, "who": "@you", "clip": "jump"},
-        {
-          "t": 0.05,
-          "who": "@you",
-          "to": "by:kanga,0.04,0.06",
-          "y2": 0.22,
-          "hop": 0.12,
-          "dur": 0.6,
-          "walk": false
-        },
-        {"t": 0.7, "who": "@you", "hide": true},
-        {"t": 0.7, "cue": "roo-hop-in"},
-        {"t": 1, "who": "kanga", "to": [1.7, 0.2], "dur": 1.6, "hop": 0.08, "walk": false},
-        {"t": 1, "who": "kanga", "clip": "walk"},
-        {"t": 1, "cue": "kanga-land"}
+        {"t": 0, "who": "kanga", "node": "roo", "visible": false},
+        {"t": 0, "who": "roos", "model": "roo", "at": "by:kanga,0.03,0.06", "clip": "jump"},
+        {"t": 0.05, "who": "roos", "to": "stand:roo-jump", "hop": 0.12, "dur": 0.7, "walk": false},
+        {"t": 0.05, "cue": "roo-hop-out"},
+        {"t": 0.9, "who": "@you", "clip": "jump"},
+        {"t": 0.95, "who": "@you", "to": "by:kanga,0.04,0.06", "y2": 0.22, "hop": 0.12, "dur": 0.6, "walk": false},
+        {"t": 1.6, "who": "@you", "hide": true},
+        {"t": 1.6, "cue": "roo-hop-in"},
+        {"t": 1.9, "who": "kanga", "to": [1.7, 0.2], "dur": 1.6, "hop": 0.08, "walk": false},
+        {"t": 1.9, "who": "kanga", "clip": "walk"},
+        {"t": 1.9, "cue": "kanga-land"}
       ]
     },
     "bath-piglet": {

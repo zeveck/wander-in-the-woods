@@ -111,7 +111,7 @@ screen with chance `pOut[n]`, choosing a place by the arrival weights (widening 
 |---|---|
 | `title`, `for` (`"all"` or friend ids), `place` | |
 | `leadIn.<friend>` / `leadIn.default` | `{ by, line }`: who comes to your door on a morning, and what they say; `{you}` is filled in |
-| `offer` | the thought when you arrive before the lead-in |
+| `offer` | the thought when you arrive before the lead-in: a string, or `{ default, <friend>: line or null }` like `leadIn`; a default that names the friend playing is skipped (it would be about themself); it comes after the place's arrival thought |
 | `partner` | `{ rule: "leadInGiver", fallback: [...], alone }`: who plays it with you |
 | `cast` | `{ role: { at: place, stand } }`: where the tale puts people (role `partner` means the partner) |
 | `steps` | `[{ id, trigger, say?, actions?, next? }]`. `trigger`: `{ type: "enter", place }` or `{ type: "do", place, spot (a stand), carry? }`. `say`: `[{ who ("@partner", "@you" or an id), line }]`. `actions`: `{ give }`, `{ take }`, `{ stage }` (a staged moment, by name), `{ count: "poohsticks.played" }`, `{ countIfWon }`, `{ done: true }` |

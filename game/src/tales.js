@@ -40,7 +40,12 @@ export function makeTales(W, G) {
   const nameOf = (id) => FR[id]?.name || W.npcs[id]?.name || id;
   const placeName = (p) => W.place[p]?.name || p;
   const flags = () => fs().flags || (fs().flags = {});
-  const vars = (extra = {}) => ({ you: nameOf(me()), home: placeName(G.home()), owlhome: placeName(npcHome('owl')), ...extra });
+  // {at_pooh} and the like: where that friend really is just now (the placement rule may have moved them)
+  const vars = (extra = {}) => {
+    const v = { you: nameOf(me()), home: placeName(G.home()), owlhome: placeName(npcHome('owl')) };
+    for (const n of NPCS) Object.defineProperty(v, 'at_' + n, { get: () => placeName(whereIs(n) || npcHome(n)), enumerable: false });
+    return Object.assign(v, extra);
+  };
   const H = { visitor: null, offered: null, lastProgress: 0, here: null, linger: null };
 
   // ---------------------------------------------------------------- steps, places
@@ -658,7 +663,12 @@ export function makeTales(W, G) {
       const b = place && blockedFor(id, place);
       if (src) { place = src.place; action = { type: 'source', stand: src.stand, item: src.item }; text = s.hintNeed || (carryList.includes('@gift') ? T.homeSources[me()]?.need : T.items[carry]?.need) || null; if (text) text = fill(text, vars()); }
       else if (b) { waiting = true; text = waitLine(b); place = b.place; action = { type: 'wait' }; }
-      else if (tr.type === 'talk') { place = place || whereIs(tr.npc); if (place === '@woods' || place === H.here && here === null) { place = null; text = text || fill(s.hint || '{who} is here somewhere.', vars({ who: nameOf(tr.npc) })); } }
+      else if (tr.type === 'talk') {
+        place = place || whereIs(tr.npc);
+        if (place === '@woods' || place === H.here && here === null) { place = null; text = text || fill(s.hint || '{who} is here somewhere.', vars({ who: nameOf(tr.npc) })); }
+        // a hint that names their home, when the placement rule has them somewhere else: name where they are
+        else if (s.hint && place && place !== npcHome(tr.npc)) { const hn = placeName(npcHome(tr.npc)); text = fill(s.hint, vars()).split(hn).join(placeName(place)); }
+      }
       else if (tr.type === 'talks') {
         const told = sv.talked || [];
         const { at } = placement();
