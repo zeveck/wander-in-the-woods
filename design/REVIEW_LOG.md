@@ -98,3 +98,23 @@ Checked by the lead; severities set by "The bar".
 | P10 | Small: Poohstick tufts, Tigger greets absent Roo, long lead-in, Kanga knack label, tale-done tick, Report a bug in pause | nice | fix |
 
 All 19 fixed (fix-systems: B1–B9, P9, P10 partly; fix-look: P1–P8, P10 rest). Checks after: data-check 0 warnings, tale-check 562 pass, wander-sim pass, budget pass (desktop and phone), every friend's tales replayed. A must-fix was found, so a second round follows.
+
+## Final review, round 2 (Playtester, Bug hunter)
+
+No must-fix. Every round-1 fix holds. To fix:
+
+| # | Finding | Severity |
+|---|---|---|
+| R1 | Journal can't scroll with controller/keyboard (Rabbit's Relations, Curiosities cut off) | should-fix |
+| R2 | Burrow ring buttons overlap on phones with three burrows known | should-fix |
+| R3 | Phone map cut off, can't scroll; desktop map labels overlap stamps | should-fix |
+| R4 | Eeyore and Rabbit get "Perhaps later" offer lines about themselves at home | should-fix |
+| R5 | Roo still in Kanga's pouch during Piglet's bath (tale 16 as Piglet) | should-fix |
+| R6 | Piglet's haycorn "jar" doesn't exist on the table | should-fix |
+| R7 | Where-next names two places when the NPC has been moved | should-fix |
+| R8 | Burrow dive allowed while tale beats wait | nice |
+| R9 | Back on choose while loading opens Pause | nice |
+| R10 | "Kanga and Roo lives"; pad up on choose switches friend; old waves keep going; Eeyore half off-screen on choose | nice |
+| R11 | Two neighbouring woods screens share a name | nice |
+| R12 | Tale 11: identical replies; Small on Pooh's back unseen | nice |
+| R13 | Bee tree fades away during the balloon float; Heffalump glimpse not shown | nice |
