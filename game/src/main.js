@@ -21,6 +21,7 @@ import { audio } from './audio.js';
 import * as Sound from './sound.js';
 import { makeJuice, flyToJournal, rumble } from './juice.js';
 import { makeWhereNext } from './wherenext.js';
+import { mapSVG } from './map.js';
 const whereNext = makeWhereNext();
 import { loadSave, writeSave, clearSave, friendSave, freshSave } from './save.js';
 import { DIRS, STAGE_VEC, fill, hash, clamp } from './util.js';
@@ -728,7 +729,10 @@ UI.onAction(async (screen, act) => {
     else if (act === 'report') window.gameReport?.open();
     else if (act === 'choose') { UI.closeAll(); toTitle(); openChoose(); }
     else if (act === 'title') { UI.closeAll(); toTitle(); }
-  } else if (screen === 'journal') { UI.closeScreen('journal'); audio.sfx('journal-close'); }
+  } else if (screen === 'journal') {
+    if (act === 'map' || act === 'pages') { journalPage(act === 'map'); audio.sfx('page-turn'); }
+    else { UI.closeScreen('journal'); audio.sfx('journal-close'); }
+  }
   else if (screen === 'settings') {
     const s = G.save.settings;
     const vol = (k, d) => { s[k] = Math.round(Math.max(0, Math.min(1, (s[k] ?? 0.8) + d)) * 10) / 10; };
@@ -795,6 +799,19 @@ function openPause(note = '') {
   let n = document.querySelector('#pause .note'); if (!n) { n = document.createElement('p'); n.className = 'note'; document.querySelector('#pause h2').after(n); }
   n.textContent = note; n.hidden = !note;
   audio.paused(true); UI.openScreen('pause'); G.player?.stop(); input.take('back'); input.take('confirm'); }
+let stampList = null;
+fetch('assets/img/stamps/stamps.json').then((r) => (r.ok ? r.json() : [])).then((l) => { stampList = l; }).catch(() => { stampList = []; });
+function journalPage(map) {
+  const j = document.getElementById('journal');
+  j.querySelector('.page:not(.mappage)').hidden = map;
+  j.querySelector('.mappage').hidden = !map;
+  if (map) {
+    const f = fs(), here = G.loc?.type === 'path' ? G.loc.place : G.visit?.woods?.[G.loc?.id]?.departure || null;
+    const stamps = Object.fromEntries((stampList || []).map((id) => [id, `assets/img/stamps/${id}.webp`]));
+    j.querySelector('.mapbox').innerHTML = mapSVG(W, { visited: f.visited, here, inWoods: G.loc?.type === 'woods', stamps });
+  }
+  UI.refocus?.();
+}
 function openJournal() {
   const f = fs(), fr = FR[G.friend];
   const j = document.getElementById('journal');
@@ -809,6 +826,7 @@ function openJournal() {
     const s = f.tales[id]; const t = W.data.tales.tales[id];
     return `<li class="${s?.state === 'done' ? 'found' : 'missing'}">${s ? t.title : '...'}</li>`;
   }).join('');
+  journalPage(false);
   UI.openScreen('journal'); audio.sfx('journal-open');
   G.player?.stop(); input.take('back'); input.take('confirm');
 }
@@ -1005,7 +1023,7 @@ window.__game = {
     scene.traverse((o) => { if (o.isMesh && o.visible) { meshes++; const g = o.geometry; const n = (g.index ? g.index.count : g.attributes.position.count) / 3; tris += n * (o.isInstancedMesh ? o.count : 1); } });
     return { renderer: { calls: r.calls, triangles: r.triangles }, scene: { meshes, triangles: Math.round(tris) } };
   },
-  three: () => ({ scene, camera: cam.camera, renderer, lens, G, THREE }),
+  three: () => ({ scene, camera: cam.camera, cam, renderer, lens, G, THREE, set, render }),
   stageInfo: () => G.stage && { cover: G.stage.cover?.list.length, coverTris: G.stage.cover?.triangles, pieces: G.stage.pieces.length, water: G.stage.water.length },
   clearSave: () => { clearSave(); G.save = freshSave(); return true; },
   audioState: () => ({ context: audio.state, musicMuted: G.save.settings.mute || !G.save.settings.music, sfxMuted: G.save.settings.mute || !G.save.settings.sounds,

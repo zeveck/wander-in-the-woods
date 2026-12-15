@@ -30,6 +30,7 @@ export function closeScreen(id) {
   const t = topScreen();
   if (t) { $('#' + t).hidden = false; focusIdx = 0; focus(0); }
 }
+export function refocus() { focusIdx = 0; if (topScreen()) focus(0); }
 export function closeAll() { while (stack.length) $('#' + stack.pop()).hidden = true; }
 function buttons() { const t = topScreen(); return t ? $$('#' + t + ' .menu button').filter((b) => !b.hidden && b.offsetParent !== null) : []; }
 function focus(i) {

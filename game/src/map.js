@@ -1,0 +1,87 @@
+// map.js: the journal's Places page, drawn in code from the place data on the journal paper. Each visited place
+// is a small stamp (a picture of that place from the game itself, made by tools/stamps.mjs; a drawn blob if a
+// stamp is missing), dotted lines for the links between visited places, the stream as a wavy line through the
+// places with stream edges, a little flag for "you are here" and a compass. Places not yet visited don't show.
+
+const CX = 112, CY = 96, PAD = 58, STAMP = 80;
+const MOOD_INK = { beech: '#8a9a48', birch: '#a8a860', pine: '#5f7a4a', heath: '#a08a5a', mossy: '#6d8a45', bluebell: '#7a78a8', misty: '#9aa0a0', stream: '#6a9a92' };
+const DIR = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// A wavy line from a to b (in map pixels), the stream's way of going.
+function wavy([x0, y0], [x1, y1], amp = 5, waves = 2) {
+  const n = 16, dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, px = -dy / l, py = dx / l;
+  let d = `M${x0.toFixed(1)},${y0.toFixed(1)}`;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, w = Math.sin(t * Math.PI * 2 * waves) * amp * Math.sin(t * Math.PI);
+    d += ` L${(x0 + dx * t + px * w).toFixed(1)},${(y0 + dy * t + py * w).toFixed(1)}`;
+  }
+  return d;
+}
+
+// world: W; visited: place ids; here: place id or null (in the woods: the departure place, shown with a "?")
+export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {} }) {
+  const ids = W.data.places.places;
+  const seen = new Set(visited);
+  const P = Object.fromEntries(ids.map((id) => [id, W.place[id]]));
+  const xs = ids.map((id) => P[id].grid[0]), ys = ids.map((id) => P[id].grid[1]);
+  const gx0 = Math.min(...xs), gx1 = Math.max(...xs), gy0 = Math.min(...ys), gy1 = Math.max(...ys);
+  const Wd = (gx1 - gx0) * CX + PAD * 2, Ht = (gy1 - gy0) * CY + PAD * 2;
+  const at = (id) => [PAD + (P[id].grid[0] - gx0) * CX, PAD + (gy1 - P[id].grid[1]) * CY];
+  let out = `<svg class="map" viewBox="0 0 ${Wd} ${Ht}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the places you have been">`;
+  out += `<defs><filter id="rough"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`
+    + `<clipPath id="deckle"><path d="${deckle(STAMP / 2)}"/></clipPath></defs>`;
+  // the stream, through visited stream places (and a little way past)
+  let stream = '';
+  for (const id of ids) {
+    if (!seen.has(id) || !P[id].streamEdges) continue;
+    const c = at(id);
+    for (const e of P[id].streamEdges) { const v = DIR[e]; stream += `<path d="${wavy(c, [c[0] + v[0] * CX / 2, c[1] + v[1] * CY / 2], 3, 1)}"/>`; }
+  }
+  out += `<g class="stream" fill="none" stroke="#7fa7b0" stroke-width="7" stroke-linecap="round" opacity="0.75">${stream}</g>`;
+  // links between visited places; a short stub toward places not yet seen
+  let links = '';
+  for (const l of W.data.links.links) {
+    const [a, ea] = l.from, [b] = l.to;
+    if (!seen.has(a) && !seen.has(b)) continue;
+    const pa = at(a), pb = at(b);
+    if (seen.has(a) && seen.has(b)) links += `<line x1="${pa[0]}" y1="${pa[1]}" x2="${pb[0]}" y2="${pb[1]}"/>`;
+    else {
+      const [s, t] = seen.has(a) ? [pa, pb] : [pb, pa];
+      links += `<line class="stub" x1="${s[0]}" y1="${s[1]}" x2="${s[0] + (t[0] - s[0]) * 0.42}" y2="${s[1] + (t[1] - s[1]) * 0.42}"/>`;
+    }
+    void ea;
+  }
+  out += `<g class="links" stroke="#8a6f4e" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round">${links}</g>`;
+  // the stamps
+  for (const id of ids) {
+    if (!seen.has(id)) continue;
+    const [x, y] = at(id), p = P[id];
+    out += `<g class="place" transform="translate(${x},${y})">`;
+    if (stamps[id]) out += `<image href="${stamps[id]}" x="${-STAMP / 2}" y="${-STAMP / 2}" width="${STAMP}" height="${STAMP}" clip-path="url(#deckle)"/>`;
+    else out += `<path d="${deckle(STAMP / 2 - 6)}" fill="${MOOD_INK[p.mood] || '#8a9a48'}" opacity="0.55"/>`;
+    out += `<path d="${deckle(STAMP / 2)}" fill="none" stroke="#8a6f4e" stroke-width="1.4" opacity="0.6"/>`;
+    out += `<text y="${STAMP / 2 + 13}" text-anchor="middle">${esc(shortName(p.name))}</text></g>`;
+  }
+  // you are here
+  if (here && seen.has(here)) {
+    const [x, y] = at(here);
+    out += `<g class="here" transform="translate(${x + STAMP / 2 - 8},${y - STAMP / 2 - 4})"><line x1="0" y1="0" x2="0" y2="26" stroke="#5a3e26" stroke-width="2.4" stroke-linecap="round"/>`
+      + `<path d="M1 1 L19 6 L1 12 Z" fill="#c2452e" stroke="#7a2a1a" stroke-width="1"/>${inWoods ? '<text x="24" y="12" class="q">?</text>' : ''}</g>`;
+  }
+  // compass rose, bottom right (south is home-ish)
+  out += `<g class="rose" transform="translate(${Wd - 34},${Ht - 40})"><circle r="20" fill="none" stroke="#8a6f4e" stroke-width="1.2"/><path d="M0 -18 L5 0 L0 18 L-5 0 Z" fill="#c9b48e" stroke="#6e5a40"/><text y="-23" text-anchor="middle">N</text><text y="33" text-anchor="middle">S</text></g>`;
+  out += '</svg>';
+  return out;
+}
+
+// a deckled (wobbly-edged) round stamp outline
+function deckle(r) {
+  let d = '';
+  for (let i = 0; i <= 36; i++) {
+    const a = (i / 36) * Math.PI * 2, rr = r * (1 + 0.035 * Math.sin(i * 7.3) + 0.025 * Math.sin(i * 3.1 + 1));
+    d += `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(1)},${(Math.sin(a) * rr).toFixed(1)}`;
+  }
+  return d + 'Z';
+}
+const shortName = (n) => n.replace(/^The /, '').replace('Six Pine Trees', 'Six Pines').replace("Rabbit's Friends-and-Relations", 'Relations').replace("Christopher Robin's House", "Christopher Robin's").replace('Six Pine Trees', 'Six Pines').replace("Eeyore's Gloomy Place", 'Gloomy Place').replace('Big Stones and Rocks', 'Big Stones');
