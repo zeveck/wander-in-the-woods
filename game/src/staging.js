@@ -8,6 +8,7 @@
 //        cue(name), skipHint(on), done() }
 
 import * as THREE from 'three';
+const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 
 const MAX = 40;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -92,6 +93,8 @@ export function makeStaging(ctx) {
   }
   // a few footprints round the spinney
   function place(a) {
+    // held (a balloon in a hand): it goes where the hand goes, kept upright and at its own size
+    if (a.attached) { a.attached.updateWorldMatrix(true, false); a.attached.matrixWorld.decompose(_p, _q, _s); a.obj.quaternion.copy(_q).invert(); a.obj.scale.setScalar((a.heldScale || 1) / (_s.x || 1)); return; }
     if (a.walker) { a.walker.pos[0] = a.pos[0]; a.walker.pos[1] = a.pos[1]; if (a.walker.y !== undefined) a.walker.y = a.y; if (a.walker.yTarget !== undefined && a.real) a.walker.yTarget = a.y; }
     if (a.puppet && !a.walker) { a.puppet.place(a.pos[0], a.pos[1], a.y + (ctx.ground?.(a.pos[0], a.pos[1]) || 0)); if (a.tilt) a.obj.rotation.x = a.tilt; if (a.roll) a.obj.rotation.z = a.roll; }
     else if (!a.puppet) { a.obj.position.set(a.pos[0], a.y, a.pos[1]); a.obj.rotation.set(a.rot[0], a.rot[1], a.rot[2]); }
@@ -140,9 +143,10 @@ export function makeStaging(ctx) {
     if (op.tilt !== undefined) a.tilt = op.tilt;
     if (op.roll !== undefined) a.roll = op.roll;
     if (op.attach) {
-      const host = S.actors[op.attach] || (ctx.find(op.attach) && { obj: ctx.find(op.attach).puppet.holder, puppet: ctx.find(op.attach).puppet });
+      // (you may not have been moved yet when the attach comes first: take you as you are)
+      const host = S.actors[op.attach] || (op.attach === '@you' && readyActor(S, { who: '@you' })) || (ctx.find(op.attach) && { obj: ctx.find(op.attach).puppet.holder, puppet: ctx.find(op.attach).puppet });
       const node = host?.puppet?.inner.getObjectByName(op.node || 'HeadTop') || host?.obj;
-      if (node) { node.add(a.obj); a.obj.position.set(0, 0, 0); a.attached = node; }
+      if (node) { a.heldScale = a.obj.scale.x; node.add(a.obj); a.obj.position.set(0, 0, 0); a.attached = node; place(a); }
     }
     if (op.say) ctx.bubble(op.who, op.say, () => a.pos, () => (a.puppet?.info?.height || 0.3) + a.y);
     if (op.to || op.y2 !== undefined || op.spin) {
@@ -197,6 +201,7 @@ export function makeStaging(ctx) {
         if (k >= 1 || skip) { mv.done = true; settle(mv); }
       }
       for (const a of Object.values(S.actors)) if (!a.walker && a.puppet && !S.moves.some((m) => m.a === a && !m.done)) { a.puppet.update(dt, 0); place(a); }
+      for (const a of Object.values(S.actors)) if (a.attached) place(a);
       if ((S.t >= S.dur || skip) && S.pending === 0) this.end();
       return true;
     },

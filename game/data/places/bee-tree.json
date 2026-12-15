@@ -7,7 +7,7 @@
   "backdrop": "beech",
   "ground": "moss",
   "edges": {},
-  "stands": {"hole": [-0.35, -0.4], "foot": [-0.6, -0.2], "robin": [0.2, 0.1], "gorse": [-0.65, -0.05]},
+  "stands": {"hole": [-0.35, -0.4], "float": [-0.33, -0.16], "foot": [-0.6, -0.2], "robin": [0.2, 0.1], "gorse": [-0.65, -0.05]},
   "pieces": [
     {"model": "bee-tree", "at": [-0.35, -0.6], "role": "bee-tree"},
     {"model": "gorse", "at": [-0.85, -0.25], "role": "gorse-bush"},

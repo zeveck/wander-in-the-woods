@@ -9,6 +9,7 @@
   "ground": "bog",
   "edges": {},
   "start": [-0.2, 0.25],
+  "standNames": {"thistles": "The thistle patch."},
   "stands": {
     "puddle": [0, 0.05],
     "door": [-0.2, 0.15],

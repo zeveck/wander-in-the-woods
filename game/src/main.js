@@ -25,6 +25,8 @@ import { makeJuice, flyToJournal, rumble } from './juice.js';
 import { makeWhereNext } from './wherenext.js';
 import { mapSVG } from './map.js';
 import { makeJournal, findIcon, itemIcon, noteMet } from './journal.js';
+import { makeChoose } from './choose.js';
+import { makeMarks } from './marks.js';
 import { makeOccluder } from './occlude.js';
 const occluder = makeOccluder();
 const whereNext = makeWhereNext();
@@ -51,6 +53,7 @@ renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight, false);
 const scene = new THREE.Scene();
 const juice = makeJuice(scene, { phone, reduce: () => G.save?.settings.reduceMotion });
+const marks = makeMarks(scene);
 scene.background = new THREE.Color('#cfd9cf');
 const set = claySet(scene, { light: 'morning', size: 3.4, backdrop: 0xcfe0e8 });
 set.backdrop.visible = false;
@@ -764,6 +767,9 @@ function onTap(x, y) {
       return;
     }
   }
+  // a tale's stand, or the thing at it (the bath, the cupboard, the pile of sticks): walk there and do it
+  const stand = G.loc?.type === 'path' && marks.tapped(x, y, toScreen, G.stage?.pieces);
+  if (stand) { const mask = G.ctrl === 'roo' ? G.rooMasks.walk : w.flying ? G.masks.fly : G.masks.walk; w.setPath(mask, nearestOpen(mask, stand.at), () => { G.pendingDo = true; }); return; }
   ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, cam.camera);
   const hit = new THREE.Vector3();
@@ -877,12 +883,7 @@ UI.onAction(async (screen, act) => {
   } else if (screen === 'choose') {
     if (act === 'back') { UI.closeScreen('choose'); }
     else if (act?.startsWith('pick:')) choosePick(act.slice(5));
-    else if (act === 'start' || act === 'carry') {
-      // the choose screen stays up until the friend's first screen is ready (startFriend closes it)
-      if (G.starting) return;
-      G.starting = true;
-      try { await startFriend(G.chosen, { carryOn: act === 'carry' }); } finally { G.starting = false; G.dirty = true; }
-    }
+    else if (act === 'start' || act === 'carry') await startChosen(act);
   } else if (screen === 'pause') {
     if (act === 'resume' || act === 'back') { UI.closeScreen('pause'); audio.paused(false); window.gameReport?.resumed(); }
     else if (act === 'journal') { UI.closeScreen('pause'); openJournal(); }
@@ -975,27 +976,19 @@ function openJournal() {
   G.player?.stop(); input.take('back'); input.take('confirm');
 }
 
-const FRIEND_DOT = (id) => FR[id].colour;
-function openChoose() {
-  const box = document.querySelector('#choose .friends');
-  box.innerHTML = W.data.friends.playable.map((id) => `<button data-act="pick:${id}" data-id="${id}"><span class="dot" style="background:${FRIEND_DOT(id)}"></span>${FR[id].fullName || FR[id].name}</button>`).join('');
-  box.querySelectorAll('button').forEach((b) => b.addEventListener('menufocus', () => choosePick(b.dataset.id, true)));
-  UI.openScreen('choose');
-  const last = W.data.friends.playable.indexOf(G.save.last);
-  UI.setFocus(Math.max(0, last));
+// choose a friend (choose.js): the clay friends in the clearing, their sprites along a strip
+async function startChosen(act) {
+  // the choose screen stays up until the friend's first screen is ready (startFriend closes it)
+  if (G.starting) return;
+  G.starting = true;
+  try { await startFriend(G.chosen, { carryOn: act === 'carry' }); } finally { G.starting = false; G.dirty = true; }
 }
-function choosePick(id, preview = false) {
-  G.chosen = id;
-  const fr = FR[id], f = G.save.friends[id];
-  const found = f?.finds.length || 0, tl = f ? Object.values(f.tales).filter((t) => t.state === 'done').length : 0;
-  document.querySelector('#choose .detail').innerHTML = `<b>${fr.fullName || fr.name}</b><br>Lives at ${W.place[fr.home].name}. Knack: ${fr.knack.label}.<br>${found} of 12 ${fr.collects.name} · ${tl} tales`;
-  const starts = document.querySelector('#choose .starts');
-  const carry = f?.started && f.stopped?.place && f.stopped.place !== fr.home ? `<button data-act="carry">Carry on from ${W.place[f.stopped.place].name}</button>` : '';
-  const html = `<button data-act="start">${f?.started ? 'Start at home in the morning' : 'Step out of the front door'}</button>${carry}`;
-  if (starts.dataset.key !== id + html) { starts.innerHTML = html; starts.dataset.key = id + html; }
-  if (!preview) { const bs = [...document.querySelectorAll('#choose .menu button')].filter((b) => b.offsetParent); UI.setFocus(bs.indexOf(starts.querySelector('button'))); }
-  if (G.title) for (const p of G.title.cast) p.holder.scale.setScalar(p.id === id ? 1.15 : 1);
-}
+// while choosing, the camera looks a little lower so the friends stand clear above the strip
+const TITLE_SHOT = { target: [0.05, 0.22, -0.05], dir: [0, Math.sin(0.33), Math.cos(0.33)], width: 2.4, height: 1.05, fov: 30, tallFov: 30 };
+const CHOOSE_SHOT = { target: [0.1, 0.0, 0.36], dir: [0, Math.sin(0.3), Math.cos(0.3)], width: 2.3, height: 1.2, fov: 30, tallFov: 30 };
+const chooser = makeChoose({ W, G, UI, audio, start: startChosen, shot: (on) => { if (G.screen === 'title') { cam.stillShot(on ? CHOOSE_SHOT : TITLE_SHOT); G.dirty = true; } } });
+function openChoose() { chooser.open(); }
+function choosePick(id, preview = false) { chooser.pick(id, preview); }
 
 // ---------------------------------------------------------------- the title diorama
 async function buildTitle() {
@@ -1003,7 +996,7 @@ async function buildTitle() {
   const st = await buildStage(L, { world: W, known: () => false, phone });
   for (const d of DIRS) st.markers[d].visible = false;
   for (const s of st.signposts) s.visible = false;
-  const spots = { pooh: [0.15, 0.05], piglet: [0.42, 0.12], eeyore: [-0.85, 0.15], owl: [-0.45, -0.25], rabbit: [-0.25, 0.3], kanga: [0.75, 0.15], tigger: [-0.55, 0.45], robin: [1.05, -0.15] };
+  const spots = { pooh: [0.15, 0.05], piglet: [0.42, 0.12], eeyore: [-1.1, 0.0], owl: [-0.45, -0.25], rabbit: [-0.25, 0.3], kanga: [0.75, 0.15], tigger: [-0.55, 0.45], robin: [1.05, -0.15] };
   const cast = [];
   for (const [id, at] of Object.entries(spots)) {
     const p = await makePuppet(id); p.id = id;
@@ -1017,7 +1010,7 @@ function showTitleScene() {
   audio.music('title'); audio.ambience('birdsong-morning');
   scene.add(G.title.root);
   for (const p of G.title.cast) scene.add(p.holder);
-  cam.stillShot({ target: [0.05, 0.22, -0.05], dir: [0, Math.sin(0.33), Math.cos(0.33)], width: 2.4, height: 1.05, fov: 30, tallFov: 30 });
+  cam.stillShot(TITLE_SHOT);
   lens.set({ blur: cfg.lens.blurStill });
   lens.track(new THREE.Vector3(0.1, 0.18, 0.1));
   setLight('golden'); G.title.stage.setTint(TINT.golden);
@@ -1030,6 +1023,7 @@ function toTitle() {
   if (G.roo) dropPuppet(G.roo.puppet);
   for (const n of G.npcs) dropPuppet(n.puppet);
   for (const f of G.finds) { scene.remove(f.obj); disposeObject(f.obj); }
+  marks.hide();
   G.stage = null; G.npcs = []; G.finds = []; G.roo = null; G.ctrl = 'player'; G.rooAway = null; G.trans = null;
   UI.el.hud.hidden = true; UI.el.touch.hidden = true; UI.el.prompts.hidden = true; UI.hideBubble(); UI.showExitLabel(null);
   UI.fadeTo(0);
@@ -1095,6 +1089,7 @@ function update(dt) {
       for (const n of G.npcs) n.puppet.tick(clock);
       host.tick(clock);
       G.stage?.tick(clock.frame);
+      marks.update(G.loc?.type === 'path' && G.layout && !host.busy ? tales.doSpots(G.loc.place, G.ctrl === 'roo' ? 'roo' : null) : [], clock.frame, G.layout?.grid.deckAt);
       juice.step(clock.t);
       landings();
       for (const f of G.finds) { const ph = (clock.frame % 36) / 36; f.glint.material.opacity = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) : 0; f.glint.scale.setScalar((0.04 + 0.05 * Math.sin(Math.min(1, ph / 0.25) * Math.PI)) * (f.glint.userData.k || 1)); }

@@ -14,7 +14,7 @@ function fadeMaterial(m) {
   f.onBeforeCompile = m.onBeforeCompile;
   f.customProgramCacheKey = m.customProgramCacheKey;
   f.userData = m.userData;
-  f.transparent = true; f.depthWrite = true; f.opacity = 1;
+  f.transparent = true; f.depthWrite = false; f.opacity = 1;
   return f;
 }
 
@@ -46,7 +46,10 @@ export function makeOccluder() {
     const want = new Map();
     if (who) {
       const eye = camera.getWorldPosition(new THREE.Vector3());
-      const pts = [0.2, 0.55, 0.9].map((k) => new THREE.Vector3(who.pos[0], who.y + who.h * k, who.pos[1]));
+      // aloft (floating, perched, flying): whatever he holds above him (a balloon) must be seen too, and a crown
+      // behind him can still hide that
+      const aloft = who.y > 0.15;
+      const pts = (aloft ? [0.2, 0.55, 0.9, 1.5, 1.9] : [0.2, 0.55, 0.9]).map((k) => new THREE.Vector3(who.pos[0], who.y + who.h * k, who.pos[1]));
       const blocks = (obj, precise) => {
         box.setFromObject(obj, false);
         if (box.max.y < who.y + who.h * 0.35) return false;          // low things never hide anyone
@@ -63,6 +66,8 @@ export function makeOccluder() {
         const pc = o.userData.piece;
         if (!o.visible || !pc || pc.dressing) continue;
         // only what stands nearer the camera than the friend (south of them) can come between
+        // up in a tree (floating by the bee tree's hole, perched): the tree he's in fades, so he and what he holds show
+        if (aloft && (pc.kind === 'tree' || pc.kind === 'house') && Math.hypot(pc.at[0] - who.pos[0], pc.at[1] - who.pos[1]) < 0.6) { want.set(o, 0.15); continue; }
         if (pc.at[1] < who.pos[1] - 0.25) continue;
         if (blocks(o, true)) want.set(o, FADED);
       }
@@ -77,7 +82,7 @@ export function makeOccluder() {
     for (const [o, s] of state) {
       const target = want.get(o) ?? 1;
       const gone = !o.parent || (!(pieces || []).includes(o) && !(npcs || []).some((n) => n.puppet?.holder === o));
-      const a = gone ? 1 : target < s.a ? Math.max(target, s.a - RATE * dt * (1 - FADED)) : Math.min(target, s.a + RATE * dt * (1 - FADED));
+      const a = gone ? 1 : target < s.a ? Math.max(target, s.a - RATE * dt) : Math.min(target, s.a + RATE * dt);
       if (a !== s.a || gone) setOpacity(o, s, a);
       if (a >= 0.999) state.delete(o);
     }

@@ -1504,11 +1504,7 @@
           ],
           "say": [
             {"who": "@you", "line": "The bees suspected something. And so did I, rather."},
-            {"who": "robin", "line": "Silly old Bear. I let the air out, and down you came."},
-            {
-              "who": "@you",
-              "line": "Into the gorse-bush. Oh, help! But look, a honey pot at the bottom of it."
-            }
+            {"who": "robin", "line": "Silly old Bear. I let the air out, and down you came."}
           ]
         }
       ]
@@ -2990,9 +2986,9 @@
     "pooh-floats": {
       "shot": -0.35,
       "ops": [
-        {"t": 0, "who": "bal", "model": "balloon", "attach": "@you", "node": "HeadTop"},
+        {"t": 0, "who": "bal", "model": "balloon", "attach": "@you", "node": "RightHand"},
         {"t": 0.3, "who": "@you", "clip": "float"},
-        {"t": 0.4, "who": "@you", "to": "stand:hole", "y2": 0.8, "dur": 3.2, "walk": false, "bob": 0.01},
+        {"t": 0.4, "who": "@you", "to": "stand:float", "y2": 0.5, "dur": 3.2, "walk": false, "bob": 0.01},
         {"t": 3.4, "who": "@you", "say": "How sweet to be a Cloud, floating in the Blue!"},
         {
           "t": 4.4,
@@ -3042,9 +3038,9 @@
     "pooh-floats-again": {
       "shot": -0.35,
       "ops": [
-        {"t": 0, "who": "bal", "model": "balloon", "attach": "@you", "node": "HeadTop"},
+        {"t": 0, "who": "bal", "model": "balloon", "attach": "@you", "node": "RightHand"},
         {"t": 0.2, "who": "@you", "clip": "float"},
-        {"t": 0.3, "who": "@you", "to": "stand:hole", "y2": 0.8, "dur": 2.6, "walk": false, "bob": 0.01},
+        {"t": 0.3, "who": "@you", "to": "stand:float", "y2": 0.5, "dur": 2.6, "walk": false, "bob": 0.01},
         {
           "t": 3,
           "who": "bee0",

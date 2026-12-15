@@ -76,10 +76,6 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .menu.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 .menu button { min-width: 180px; min-height: 44px; padding: 6px 18px; font-size: calc(21px * var(--ts)); background: rgba(250, 243, 226, 0.94); border: 2px solid var(--edge); border-radius: 12px 14px 11px 15px; box-shadow: 0 2px 4px rgba(40, 30, 20, 0.2); }
 .menu button.focus, .menu button:focus-visible { outline: 3px solid #c9902e; outline-offset: 2px; background: #fff7e2; }
-#choose .friends button { min-width: 0; width: 96px; min-height: 64px; padding: 4px; font-size: 18px; line-height: 1.05; }
-#choose .friends button .dot { display: block; width: 26px; height: 26px; margin: 0 auto 3px; border-radius: 50%; border: 2px solid rgba(60, 40, 20, 0.4); }
-#choose .detail { text-align: center; font-size: calc(19px * var(--ts)); min-height: 3.6em; max-width: 560px; line-height: 1.25; }
-#choose .detail b { font-family: 'IM Fell English', serif; font-weight: normal; font-size: 1.25em; }
 .journal { background: rgba(60, 45, 30, 0.45); }
 .journal .page { position: relative; width: min(760px, 94vw); height: min(92vh, 680px); padding: 22px 32px; overflow: auto; background: url('assets/img/journal-paper.jpg') center / 121.2% 138.9% no-repeat, var(--paper); border-radius: 6px; box-shadow: 0 10px 30px rgba(20, 12, 5, 0.5); font-size: calc(18px * var(--ts)); }
 .journal h2 { text-align: center; }
@@ -104,7 +100,6 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #loading .bar i { display: block; height: 100%; width: 0; background: #b08a4a; transition: width 0.2s; }
 #loading.gone { opacity: 0; pointer-events: none; }
 body.big { --ts: 1.2; }
-#choose::before { height: min(92vh, 400px); }
 #pause::before, #howto::before { height: min(92vh, 460px); }
 #settings::before { height: min(94vh, 520px); }
 .bubble.side::after { display: none; }
@@ -156,7 +151,6 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 #fps { position: absolute; left: 8px; bottom: 8px; font: 12px monospace; color: #fff; background: rgba(0,0,0,0.5); padding: 2px 6px; z-index: 50; pointer-events: none; }
 /* on a short screen the journal scrolls; its buttons stay in reach at the bottom */
 @media (max-height: 430px) { #pause h2 { font-size: calc(24px * var(--ts)); margin: 0 0 4px; } #pause .menu { gap: 6px; } #pause .menu button { min-height: 36px; padding: 2px 16px; font-size: calc(17px * var(--ts)); } }
-@media (max-width: 760px) { #choose .friends { gap: 6px; } #choose .friends button { width: min(96px, calc((94vw - 90px) / 7)); font-size: 16px; } }
 
 /* the journal: tabs along the top, pages of clay icons (silhouettes until found) */
 .journal .page { display: flex; flex-direction: column; overflow: hidden; }
@@ -180,3 +174,20 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 .journal .body.page-places { display: grid; place-items: center; overflow: hidden; }
 .journal .body.page-places .mapbox { width: 100%; height: 100%; }
 @media (max-height: 430px) { .journal .page { padding: 8px 18px; } .journal h2 { font-size: 22px; } .journal .tabs { margin: 2px 0 4px; gap: 4px; } .journal .tabs button { min-height: 32px; padding: 1px 10px; font-size: 16px; } .journal ul.cards img, .journal ul.cards .noimg { flex-basis: 48px; width: 48px; height: 48px; } .journal ul.cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
+
+/* choose a friend: the clay friends stand in the clearing; their sprites along a paper strip at the bottom */
+#choose { justify-content: space-between; padding-top: max(14px, env(safe-area-inset-top)); background: linear-gradient(to bottom, rgba(40, 28, 15, 0.25), rgba(40, 28, 15, 0) 22%); }
+#choose h2 { color: #fdf6e4; text-shadow: 0 2px 4px rgba(40, 25, 10, 0.75), 0 0 18px rgba(40, 25, 10, 0.45); }
+#choose .strip { width: min(980px, 100%); padding: 8px 14px 10px; background: url('assets/img/journal-paper.jpg') center / cover no-repeat, var(--paper); border-radius: 10px 12px 9px 13px; box-shadow: 0 6px 20px rgba(20, 12, 5, 0.45); display: flex; flex-direction: column; gap: 6px; }
+#choose .friends { flex-wrap: nowrap; gap: 6px; justify-content: center; }
+#choose .friends button { min-width: 0; flex: 1 1 0; max-width: 118px; min-height: 0; padding: 2px 2px 4px; font-size: calc(17px * var(--ts)); line-height: 1; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(250, 243, 226, 0.6); }
+#choose .friends button img { width: 72px; height: 72px; object-fit: contain; display: block; transition: transform 0.25s steps(3); }
+#choose .friends button.chosen { background: #fff3d6; border-color: #8a6a3a; box-shadow: 0 0 0 2px #c9902e inset, 0 2px 4px rgba(40, 30, 20, 0.2); }
+#choose .friends button.chosen img { transform: translateY(-4px) scale(1.08); }
+#choose .friends button.focus { outline-offset: 1px; }
+#choose .lower { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+#choose .detail { font-size: calc(18px * var(--ts)); line-height: 1.2; max-width: 520px; text-wrap: balance; }
+#choose .detail b { font-family: 'IM Fell English', serif; font-weight: normal; font-size: 1.25em; }
+#choose .starts button { min-height: 40px; }
+@media (max-height: 430px) { #choose h2 { font-size: 22px; } #choose .strip { padding: 5px 8px 6px; gap: 3px; } #choose .friends button img { width: 50px; height: 50px; } #choose .friends button { font-size: 15px; } #choose .detail { font-size: 15px; } #choose .starts button { min-height: 34px; font-size: 17px; padding: 2px 12px; } }
+@media (hover: none) { #choose .friends button.focus:not(.chosen) { outline: none; background: rgba(250, 243, 226, 0.6); } }

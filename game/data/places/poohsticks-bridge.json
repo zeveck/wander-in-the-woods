@@ -11,6 +11,7 @@
     "n": {"kind": "blocked", "reason": "water", "dress": false},
     "s": {"kind": "blocked", "reason": "water", "dress": false}
   },
+  "standNames": {"stick-pile": "The pile of sticks, at the end of the bridge.", "upstream-rail": "The upstream rail, in the middle of the bridge.", "downstream-rail": "The downstream rail of the bridge."},
   "stands": {
     "upstream-rail": [0, -0.14],
     "downstream-rail": [0, 0.14],

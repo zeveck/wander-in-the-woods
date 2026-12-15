@@ -23,5 +23,6 @@
     {"id": "rabbit-hollow-bank", "knack": "dig", "at": [-0.95, 0.45], "find": "rabbit-carrot-hollow"}
   ],
   "arrival": {"default": ""},
+  "standNames": {"small": "Down by the brambles."},
   "stands": {"small": [0.25, -0.3]}
 }

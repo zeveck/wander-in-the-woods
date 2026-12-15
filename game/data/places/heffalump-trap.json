@@ -7,6 +7,7 @@
   "backdrop": "pine",
   "ground": "sand",
   "edges": {},
+  "standNames": {"pit-edge": "The edge of the Very Deep Pit."},
   "stands": {
     "pit": [0.3, -0.33],
     "pit-edge": [0.3, 0.05],

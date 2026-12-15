@@ -8,6 +8,7 @@
   "backdrop": "forest-top",
   "ground": "heath",
   "edges": {"n": {"kind": "blocked", "reason": "edge"}},
+  "standNames": {"sit": "The sitting place, among the trees."},
   "stands": {
     "sit": [0, -0.25],
     "sit-robin": [0.25, -0.15],

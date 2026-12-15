@@ -9,9 +9,10 @@
   "ground": "sand",
   "edges": {},
   "start": [-0.3, -0.1],
+  "standNames": {"bath": "The tin bath, by the washing line.", "cupboard": "Kanga's cupboard, by the bench.", "roo-box": "Roo's box of Interesting Things, by the bank."},
   "stands": {
     "door": [-0.4, -0.25],
-    "cupboard": [-0.05, -0.42],
+    "cupboard": [0.42, -0.38],
     "bath": [0.9, 0.38],
     "roo-box": [-0.8, 0.05],
     "washing": [0.7, -0.35],
@@ -24,8 +25,8 @@
     {"model": "kanga-house", "at": [-0.5, -0.6], "role": "house"},
     {"model": "washing-line", "at": [0.75, -0.55]},
     {"model": "kanga-bench", "at": [0.15, -0.4], "role": "bench"},
-    {"model": "kanga-cupboard", "at": [-0.05, -0.62]},
-    {"model": "bath", "at": [1.05, 0.2]},
+    {"model": "kanga-cupboard", "at": [0.42, -0.6], "rot": -10},
+    {"model": "bath", "at": [0.9, 0.38]},
     {"model": "roo-box", "at": [-1, 0.1]}
   ],
   "spots": [

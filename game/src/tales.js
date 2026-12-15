@@ -390,6 +390,20 @@ export function makeTales(W, G) {
     if (H.offered && H.offered.place === place) return { kind: 'offer', id: H.offered.id, label: 'Find out' };
     return null;
   }
+  // (fix-look) every stand a Do works at here now, for taps and their glints: [{ at, kind, label, spot }]
+  function doSpots(place, as = null) {
+    const out = [];
+    if (!place) return out;
+    for (const id of priority()) {
+      const s = stepOf(id), tr = s?.trigger;
+      if (!tr || tr.type !== 'do' || trigPlace(id, s) !== place || (tr.as || null) !== as) continue;
+      const at = standAt(place, tr.spot); if (at) out.push({ at, kind: 'step', label: s.label || tr.label || 'Do', spot: tr.spot });
+    }
+    if (as) return out;
+    for (const src of sources()) if (src.place === place) { const at = standAt(place, src.stand); if (at) out.push({ at, kind: 'source', label: src.label, spot: src.stand }); }
+    for (const t of toys()) if (!t.knack && t.place === place) { const at = standAt(place, t.stand); if (at) out.push({ at, kind: 'toy', label: t.label, spot: t.stand }); }
+    return out;
+  }
   function need(id, s, item) {
     const it = T.items[item] || {};
     const isGift = [].concat(s.trigger.carry).includes('@gift');
@@ -661,8 +675,10 @@ export function makeTales(W, G) {
       if (s.wait && !text) { text = fill(s.wait, vars()); }
       if (place && !waiting) {
         const name = placeName(place);
-        const way = here === place ? 'This is the place, I think.' : here ? (route(here, place) ? `That's ${DIR_NAME[route(here, place)]} from here, I think.` : 'Somewhere about the Forest.') : '';
-        text = `${text ? text + ' ' : ''}${text?.includes(name) ? '' : name + '. '}${way}`.trim();
+        // (fix-look) at the place: name the thing to do it at (place data standNames), else only when nothing else is said
+        const sn = action?.stand && W.place[place]?.standNames?.[action.stand];
+        const way = here === place ? (sn ? fill(sn, vars()) : text ? '' : 'This is the place, I think.') : here ? (route(here, place) ? `That's ${DIR_NAME[route(here, place)]} from here, I think.` : 'Somewhere about the Forest.') : '';
+        text = here === place && sn ? `${text ? text + ' ' : ''}${way}`.trim() : `${text ? text + ' ' : ''}${text?.includes(name) ? '' : name + '. '}${way}`.trim();
       }
     } else {
       const nc = nextClosed();
@@ -683,7 +699,7 @@ export function makeTales(W, G) {
 
   return {
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); },
-    emit, open, current, nextClosed, leadIn, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget,
+    emit, open, current, nextClosed, leadIn, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
     whereNext, whereNextInfo, npcsAt, placement, whereIs, npcHome, stepOf, openIds, tale, steps, perchFor, sources, toys,
     partner: partnerOf, isDone, flags, resolvePlace, itemOf,
     route,

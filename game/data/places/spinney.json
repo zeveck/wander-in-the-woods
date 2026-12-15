@@ -7,6 +7,7 @@
   "backdrop": "pine",
   "ground": "needles",
   "edges": {},
+  "standNames": {"small": "By the log, near the stumps."},
   "stands": {
     "branch": [0.7, -0.31],
     "stump-1": [-0.7, -0.3],

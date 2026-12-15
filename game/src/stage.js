@@ -21,6 +21,14 @@ function backdropTexture(id) {
     backdropCache[id] = texLoader.loadAsync(`assets/img/backdrop-${id}.jpg`).then((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = THREE.MirroredRepeatWrapping;
+      // the colour along the card's top edge, for the sky above it (a tale shot looks up past the card)
+      try {
+        const cv = document.createElement('canvas'); cv.width = 32; cv.height = 4;
+        cv.getContext('2d').drawImage(t.image, 0, 0, t.image.width, Math.max(2, t.image.height * 0.02), 0, 0, 32, 4);
+        const d = cv.getContext('2d').getImageData(0, 0, 32, 4).data; let r = 0, g = 0, b = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+        const n = d.length / 4; t.userData.top = new THREE.Color().setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace);
+      } catch { t.userData.top = new THREE.Color(0xcfe0e8); }
       return t;
     }, () => new THREE.Texture());
   }
@@ -357,8 +365,13 @@ export async function buildStage(L, opts) {
   card.position.set(0, (field.view ? -0.45 : -0.2) + cardH / 2, -2.3);
   root.add(card);
   out.card = card;
+  // the sky goes on above the card in its top colour, so a tale shot looking up never sees past it
+  const top = ((await backdropTexture(bd)).userData.top || new THREE.Color(0xcfe0e8)).clone();
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(cardW, 2.4), new THREE.MeshBasicMaterial({ color: top.clone(), toneMapped: false, fog: false }));
+  sky.position.set(0, card.position.y + cardH / 2 + 1.2 - 0.01, -2.31);
+  root.add(sky);
   await Promise.all(jobs);
-  out.setTint = (c) => card.material.color.set(c);
+  out.setTint = (c) => { card.material.color.set(c); sky.material.color.copy(top).multiply(new THREE.Color(c)); };
   // Water ripples move on twos (called on each new stop-motion frame), along the flow.
   out.tick = () => { for (const w of out.water) w.tex.offset.x -= (w.speed / 12) / 0.5; };
   return out;

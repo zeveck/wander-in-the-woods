@@ -9,6 +9,7 @@
   "ground": "sand",
   "edges": {},
   "start": [-0.35, -0.1],
+  "standNames": {"patch": "Rabbit's vegetable patch."},
   "stands": {"door": [-0.45, -0.25], "patch": [0.6, -0.22], "friend-a": [0.15, 0.05], "visitor": [0.1, 0.05]},
   "burrow": [1, 0.35],
   "pieces": [

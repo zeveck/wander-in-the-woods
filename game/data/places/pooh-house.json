@@ -9,6 +9,7 @@
   "ground": "moss",
   "edges": {},
   "start": [0.35, -0.1],
+  "standNames": {"larder": "Pooh's honey pots, by his door."},
   "stands": {
     "door": [0.4, -0.25],
     "step": [0.6, -0.3],

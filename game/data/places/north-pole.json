@@ -27,6 +27,7 @@
     }
   },
   "arrival": {"default": ""},
+  "standNames": {"pole": "The pole, lying on the bank.", "bank": "The edge of the stream, where it's steep."},
   "stands": {
     "pole": [0.45, 0.32],
     "bank": [0.95, -0.05],

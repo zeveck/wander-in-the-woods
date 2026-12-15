@@ -10,6 +10,7 @@
   "ground": "moss",
   "edges": {},
   "start": [-0.35, -0.15],
+  "standNames": {"bell": "The bell-pull, by Owl's door.", "notepaper": "Owl's door."},
   "stands": {
     "door": [-0.45, -0.25],
     "bell": [-0.3, -0.27],
