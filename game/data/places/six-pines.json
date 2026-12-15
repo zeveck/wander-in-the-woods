@@ -15,6 +15,9 @@
     {"model": "pine", "at": [-0.16, -0.74], "rot": 257, "scale": 1},
     {"model": "pine", "at": [0.54, -0.57], "rot": 317, "scale": 1}
   ],
+  "spots": [
+    {"id": "pooh-pine-ring", "knack": "think", "at": [-0.45, -0.5], "find": "pooh-honey-pines"}
+  ],
   "arrival": {"default": ""},
   "stands": {"friend-a": [0, 0.1]}
 }

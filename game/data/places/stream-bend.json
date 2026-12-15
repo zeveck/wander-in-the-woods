@@ -20,5 +20,8 @@
     {"model": "willow", "at": [0.3, -0.75]},
     {"model": "rushes", "at": [0.4, 0.55]}
   ],
+  "spots": [
+    {"id": "roo-pool-edge", "knack": "roo", "at": [-0.5, -0.15], "find": "roo-stone"}
+  ],
   "arrival": {"default": ""}
 }

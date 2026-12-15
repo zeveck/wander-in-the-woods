@@ -13,5 +13,8 @@
     {"model": "burrow", "at": [0.9, 0.3], "role": "burrow"},
     {"model": "birch", "at": [-1.2, -0.7]}
   ],
+  "spots": [
+    {"id": "rabbit-relations-bank", "knack": "dig", "at": [-1, -0.25], "find": "rabbit-carrot-bank-dig"}
+  ],
   "arrival": {"default": ""}
 }

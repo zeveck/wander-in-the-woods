@@ -21,5 +21,8 @@
     {"model": "fern", "at": [0.7, 0.5]}
   ],
   "variants": {"eeyore-house": {"add": [{"model": "stick-house", "at": [0.35, -0.45], "role": "eeyore-house"}]}},
+  "spots": [
+    {"id": "pooh-pine-roots", "knack": "think", "at": [-0.7, -0.45], "find": "pooh-honey-corner"}
+  ],
   "arrival": {"default": ""}
 }

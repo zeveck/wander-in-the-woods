@@ -26,5 +26,9 @@
     {"model": "stump", "at": [0.7, -0.3], "role": "stump-3", "collider": false},
     {"model": "stump", "at": [0, 0.2], "role": "stump-4", "collider": false}
   ],
+  "spots": [
+    {"id": "owl-larch", "knack": "fly", "at": [0.5, -0.5], "height": 0.18, "find": "owl-letter-woozle"},
+    {"id": "tigger-brambles", "knack": "bounce", "at": [0.6, 0.55], "find": "tigger-blackberries"}
+  ],
   "arrival": {"default": ""}
 }

@@ -21,5 +21,14 @@
     {"model": "pine", "at": [1.15, -0.75]},
     {"model": "gorse", "at": [-0.7, 0.45]}
   ],
+  "spots": [
+    {
+      "id": "owl-trap-pine",
+      "knack": "fly",
+      "at": [0.95, -0.55],
+      "height": 0.18,
+      "find": "owl-letter-heffalumps"
+    }
+  ],
   "arrival": {"default": ""}
 }

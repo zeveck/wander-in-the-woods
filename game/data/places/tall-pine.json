@@ -21,5 +21,8 @@
     {"model": "birch", "at": [1.2, -0.7]},
     {"model": "fern", "at": [-0.6, 0.5]}
   ],
+  "spots": [
+    {"id": "owl-birch", "knack": "fly", "at": [0.95, -0.5], "height": 0.18, "find": "owl-letter-pole"}
+  ],
   "arrival": {"default": ""}
 }
