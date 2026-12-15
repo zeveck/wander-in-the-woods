@@ -1,0 +1,77 @@
+stage poohsticks-drop
+stage poohsticks-race
+stage eeyore-float-self
+stage tigger-arrives
+stage bell-pull
+stage tail-nailed-owl
+stage bait-in
+stage heffalump-caught
+stage more-tracks
+stage robin-branch
+stage woozle-peek
+stage friends-come
+stage eeyore-pot
+stage eeyore-finds-house
+stage umbrella-open
+stage umbrella-boat
+stage tunic-jump
+stage small-found
+stage small-home
+stage pole-rescue
+stage enchanted
+1:arrive enter poohsticks-bridge
+1:pick do poohsticks-bridge
+1:drop do poohsticks-bridge
+1:watch do poohsticks-bridge
+1:pick2 do poohsticks-bridge
+1:drop2 do poohsticks-bridge
+1:arrive-tigger do poohsticks-bridge
+4E:ask enter pooh-house
+4E:ask enter piglets-house
+4E:bell do owls-house
+4E:bell do owls-house
+2:trap enter heffalump-trap
+2:bait source gloomy-place
+2:bait source gloomy-place
+2:bait do heffalump-trap
+2:bait do heffalump-trap
+2:caught away heffalump-trap
+2:caught away heffalump-trap
+2:caught away heffalump-trap
+2:caught away heffalump-trap
+2:caught away heffalump-trap
+2:caught enter heffalump-trap
+3:tracks enter spinney
+3:round ring spinney
+3:round ring spinney
+5:away away gloomy-place
+5:away away gloomy-place
+5:away away gloomy-place
+5:away enter gloomy-place
+5:pot do gloomy-place
+6:gone enter pine-wood
+6:tell talk christopher-robins
+6:tell talk christopher-robins
+6:found enter pooh-corner
+null:null morning gloomy-place
+7:bottle do floody-place
+7:bottle do floody-place
+7:robin talk christopher-robins
+7:robin talk christopher-robins
+7:sail do floody-place
+7:sail do floody-place
+8:up enter tall-pine
+8:robin talk christopher-robins
+8:robin talk christopher-robins
+8:jump do tall-pine
+8:jump do tall-pine
+11:search enter rabbits-house
+11:find do spinney
+11:find do spinney
+11:home talk rabbits-house
+11:home talk rabbits-house
+12:swim enter north-pole
+12:pole do north-pole
+12:rescue do north-pole
+13:come enter enchanted-place
+13:sit do enchanted-place

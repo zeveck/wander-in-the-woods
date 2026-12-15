@@ -51,7 +51,7 @@
       const st = S();
       if (st.place === place) return true;
       const i = g.whereNext();
-      const dir = i.place === place ? i.dir : null;
+      const dir = i.place === place && i.dir ? i.dir : g.route(place);
       if (dir) { await walkOut(dir); continue; }
       // in the woods: South three times is always home, and the paths go on from there
       if (st.woods && S().exits?.s?.label) { await walkOut('s'); continue; }

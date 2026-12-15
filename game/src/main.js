@@ -1033,6 +1033,7 @@ window.__game = {
   // the tales: where next (text and what to do), the step, who's where, and skipping a staged moment
   whereNext: () => tales.whereNextInfo(G.loc),
   edge: (place, dir) => W.edge(place, dir, variantOf(place)),
+  route: (place) => (G.loc?.type === 'path' ? tales.route(G.loc.place, place) : null),
   tale: (id) => { id = String(id ?? tales.current()); return { id, title: W.data.tales.tales[id]?.title, save: fs().tales[id], step: tales.stepOf(id) }; },
   placement: () => tales.placement(),
   skipStage: () => { host.skip(); return window.__game.step(0.1); },

@@ -667,6 +667,7 @@ export function makeTales(W, G) {
     emit, open, current, nextClosed, leadIn, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget,
     whereNext, whereNextInfo, npcsAt, placement, whereIs, npcHome, stepOf, openIds, tale, steps, perchFor, sources, toys,
     partner: partnerOf, isDone, flags, resolvePlace, itemOf,
+    route,
     get state() { return H; },
     get lastProgress() { return H.lastProgress; },
     setPerched: (v) => { H.perched = v; },
