@@ -375,6 +375,7 @@
         {
           "id": "arrive-tigger",
           "trigger": {"type": "do", "place": "poohsticks-bridge", "spot": "downstream-rail"},
+          "cast": {"eeyore": {"at": "poohsticks-bridge", "stand": "eeyore"}},
           "actions": [{"stage": "tigger-arrives"}, {"count": "poohsticks.played"}, {"done": true}],
           "say": [
             {"who": "eeyore", "line": "Somebody BOUNCED me."},
@@ -2223,7 +2224,7 @@
               "actions": [{"stage": "medicine"}, {"unpark": true}, {"unflag": "pigletInPouch"}, {"done": true}],
               "say": [
                 {"who": "robin", "line": "Hallo, Piglet!"},
-                {"who": "piglet", "line": "I'm Piglet! He said so! I'm going home!"},
+                {"who": "@you", "line": "\"I'm Piglet! He said so! I'm going home!\" And Piglet was out of the door before anybody could stop him.", "thought": true},
                 {"who": "roo", "line": "Mama! Rabbit taught me to jump!"},
                 {"who": "@you", "line": "Did he, dear? How kind of him."}
               ]
@@ -2626,7 +2627,9 @@
         {"t": 0, "who": "@you", "face": "stand:bell"},
         {"t": 0.2, "who": "@you", "clip": "lift"},
         {"t": 0.4, "cue": "bell-pull"},
-        {"t": 0.8, "who": "owl", "clip": "talk"}
+        {"t": 0.5, "who": "owl", "to": "by:@you, 0.3, 0.06", "dur": 0.5},
+        {"t": 1.05, "who": "owl", "face": "you"},
+        {"t": 1.1, "who": "owl", "clip": "talk"}
       ]
     },
     "tail-nailed": {

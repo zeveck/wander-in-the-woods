@@ -173,7 +173,12 @@ function puppetFrom(id, h) {
 }
 
 // Swap in a screen. arrive: the edge arrived by (or null for the start spot).
-async function enter(loc, arrive, { event = null, keepPos = null } = {}) {
+async function enter(loc, arrive, opts = {}) {
+  // (while a screen is being built, nothing is said: whoever says it may not be on it yet)
+  G.building = (G.building || 0) + 1;
+  try { return await enterNow(loc, arrive, opts); } finally { G.building--; }
+}
+async function enterNow(loc, arrive, { event = null, keepPos = null } = {}) {
   const st = await stageFor(loc);
   if (G.stage) scene.remove(G.stage.root);
   scene.add(st.root);
@@ -1089,6 +1094,8 @@ window.__game = {
       scene: { meshes, triangles: Math.round(tris) }, models: { sum, puppets: puppets.length }, pixelRatio, scatter: G.scatter ?? 1, blur: lensOpts.blur, frameMs: +(G.frameMs || 0).toFixed(1) };
   },
   three: () => ({ scene, camera: cam.camera, cam, renderer, lens, G, THREE, set, render }),
+  // where a world point is on the screen, in CSS pixels (for play-tests that tap or click on the ground)
+  screenOf: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam.camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
   stageInfo: () => G.stage && { cover: G.stage.cover?.list.length, coverTris: G.stage.cover?.triangles, pieces: G.stage.pieces.length, water: G.stage.water.length },
   clearSave: () => { clearSave(); G.save = freshSave(); return true; },
   audioState: () => ({ context: audio.state, musicMuted: G.save.settings.mute || !G.save.settings.music, sfxMuted: G.save.settings.mute || !G.save.settings.sounds,

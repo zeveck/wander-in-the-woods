@@ -84,6 +84,7 @@ stage enchanted
 6:build do pooh-corner
 null:null morning pooh-house
 7:step do pooh-house
+7:step do pooh-house
 7:float do pooh-house
 7:robin talk christopher-robins
 7:sail do floody-place

@@ -30,7 +30,7 @@ export function makeTales(W, G) {
   const placeName = (p) => W.place[p]?.name || p;
   const flags = () => fs().flags || (fs().flags = {});
   const vars = (extra = {}) => ({ you: nameOf(me()), home: placeName(G.home()), owlhome: placeName(npcHome('owl')), ...extra });
-  const H = { visitor: null, offered: null, lastProgress: 0, here: null };
+  const H = { visitor: null, offered: null, lastProgress: 0, here: null, linger: null };
 
   // ---------------------------------------------------------------- steps, places
   function steps(id) {
@@ -150,6 +150,10 @@ export function makeTales(W, G) {
         claim(npc, c, `tale ${id}`, id);
       }
     });
+    if (H.linger) for (const [role, c] of Object.entries(H.linger.cast)) {
+      const npc = role === 'partner' ? partnerOf(H.linger.id) : role;
+      if (npc && !at[npc]) claim(npc, c, 'lingering', null);
+    }
     // the gathering at Galleons Lap, once all seven have been there
     const sv = G.save?.();
     if (sv && FRIENDS.every((f) => sv.friends?.[f]?.tales?.['13']?.state === 'done')) {
@@ -226,6 +230,8 @@ export function makeTales(W, G) {
   function runBeats(id, step, beats) {
     const s = st(id);
     const ctx = { won: step.actions?.some((a) => a.countIfWon) ? G.random() < 0.5 : false };
+    // the step's cast stays where it is until you walk off (so they're there for what they say after it)
+    H.linger = { id, cast: castOf(id) };
     touch(id);
     for (const a of step.actions || []) applyAction(id, a, beats, ctx);
     const repeat = step.repeat && (s.n[step.repeat.count] || 0) < step.repeat.n;
@@ -345,7 +351,7 @@ export function makeTales(W, G) {
     return false;
   }
   // When the friend leaves a screen
-  function onLeave() { H.offered = null; if (H.visitor) H.visitor = null; }
+  function onLeave() { H.offered = null; H.linger = null; if (H.visitor) H.visitor = null; }
   const standAt = (place, spot) => W.place[place]?.stands?.[spot];
   // What Do would do here: { kind, label, id?, step?, source? } or null.
   function doTarget(place, pos, as = null) {
@@ -538,7 +544,7 @@ export function makeTales(W, G) {
   // A morning at home: the weather tale, or the next lead-in. Returns { card?, visitor? } and plays the beats.
   function onMorning() {
     const beats = [];
-    H.visitor = null;
+    H.visitor = null; H.linger = null;
     for (const id of priority()) { const s = stepOf(id); if (s?.trigger?.type === 'morning') { run(id, s); return {}; } }
     const nc = nextClosed();
     if (!nc) return {};

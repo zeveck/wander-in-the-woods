@@ -109,8 +109,8 @@ export function makeTaleHost(X) {
     if (loadingStage) return true;
     if (card > 0) { card -= dt; if (card <= 0) X.UI.hideCard(); return true; }
     if (waitTrans) { if (!G.trans) waitTrans = false; else return true; }
-    if (rebuilding) return true;
-    while (queue.length && !X.UI.bubbleOpen() && !G.lines.length && !G.trans && !staging.active && card <= 0 && !waitTrans && !rebuilding && !loadingStage) runNext();
+    if (rebuilding || G.building) return true;
+    while (queue.length && !X.UI.bubbleOpen() && !G.lines.length && !G.trans && !G.building && !staging.active && card <= 0 && !waitTrans && !rebuilding && !loadingStage) runNext();
     // (friends come and go only once everything said has been read, so nobody leaves mid-line)
     const b = busy() || G.lines.length > 0 || (busyWas && X.UI.bubbleOpen());
     if (busyWas && !b) refresh();
@@ -185,7 +185,7 @@ export function makeTaleHost(X) {
       else at = L.stands?.[a.stand] || (a.home ? L.stands?.[W.npcs[a.id]?.stand || 'door'] : null) || L.stands?.met || L.start;
       if (a.home) at = [at[0] + (out.length % 2 ? -0.32 : 0.28), at[1] + 0.12];
       used.add(a.id);
-      out.push({ id: a.id, at: X.nearestOpen(G.masks.walk, at), y: a.y || 0, clip: a.clip || null, tale: a.tale || null, why: a.why, leadIn: a.why === 'lead-in', follow: a.stand === 'follow' });
+      out.push({ id: a.id, at: a.clip === 'swim' ? at : X.nearestOpen(G.masks.walk, at), y: a.y || 0, clip: a.clip || null, tale: a.tale || null, why: a.why, leadIn: a.why === 'lead-in', follow: a.stand === 'follow' });
     }
     // a chance meeting in the woods, if that friend isn't wanted by a tale somewhere else
     const met = loc.type === 'woods' && L.basics?.friendMet;
@@ -246,8 +246,11 @@ export function makeTaleHost(X) {
 
   // ---------------------------------------------------------------- perches and followers
   function applyPerch() {
+    const was = perch;
     perch = G.loc?.type === 'path' ? tales.perchFor(G.loc.place) : null;
     tales.setPerched(!!perch);
+    // down from a perch: back on the ground
+    if (!perch && was && G.player && !G.player.flying) G.player.y = G.player.yTarget = 0;
     if (!perch) return;
     const at = G.layout.stands?.[perch.stand];
     if (!at) { perch = null; tales.setPerched(false); return; }
@@ -256,7 +259,9 @@ export function makeTaleHost(X) {
     if (perch.clip && w.puppet.has(perch.clip)) w.puppet.play(perch.clip);
   }
   function after(dt) {
-    if (perch && G.ctrl === 'player') {
+    // a perch ends the moment its step is done (not when the lines after it are)
+    if (perch && !staging.active && !(G.loc?.type === 'path' && tales.perchFor(G.loc.place))) { perch = null; tales.setPerched(false); if (G.player && !G.player.flying) G.player.y = G.player.yTarget = 0; }
+    if (perch && G.ctrl === 'player' && !staging.active) {
       const w = G.player, at = G.layout.stands[perch.stand];
       w.pos[0] = at[0]; w.pos[1] = at[1]; w.path = null; w.vel = [0, 0];
       if (!w.anim) w.y = w.yTarget = perch.y || 0;
