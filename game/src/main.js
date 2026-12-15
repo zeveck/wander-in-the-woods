@@ -15,7 +15,7 @@ import { buildStage, makeGlint } from './stage.js';
 import { makeCamera } from './camera.js';
 import { makeInput } from './input.js';
 import { Puppet, Walker } from './friends.js';
-import { makeTales } from './tales.js';
+import { makeTaleHost } from './play-tales.js';
 import * as UI from './ui.js';
 import { audio } from './audio.js';
 import * as Sound from './sound.js';
@@ -81,12 +81,14 @@ const variantOf = (id) => (G.friend ? fs().variants[id] || null : null);
 const homeOf = () => fs().home || FR[G.friend].home;
 const known = (id) => G.friend && fs().visited.includes(id);
 
-const tales = makeTales(W, {
-  friend: () => G.friend, fs, saved, variantOf,
-  say: (lines) => say(lines), card: (t) => { UI.showCard(t, 'done'); audio.sfx('tale-stamp'); audio.sting('fanfare'); setTimeout(UI.hideCard, 2500); },
-  give: (it) => { fs().bag.push(it); audio.sfx('bag-in'); saved(); }, take: (it) => { const b = fs().bag, i = b.indexOf(it); if (i >= 0) b.splice(i, 1); saved(); },
-  bagHas: (it) => fs().bag.includes(it),
+// the tales (play-tales.js hosts tales.js and the staged moments)
+const host = makeTaleHost({
+  W, G, FR, fs, saved, variantOf, homeOf, scene, cam, UI, audio, instance, modelInfo, flyToJournal, nearestOpen, toScreen,
+  makePuppet: (id) => makePuppet(id), say: (l) => say(l), me: () => me(),
+  enter: (loc, arrive, o) => enter(loc, arrive, o), startTransition: (...a) => startTransition(...a),
 });
+const tales = host.tales;
+tales.on('done', () => audio.sting('fanfare'));
 
 const input = makeInput({ canvas, doBtn: UI.el.doBtn, knackBtn: UI.el.knackBtn, stickEl: UI.el.stick, onTap: (x, y) => onTap(x, y) });
 UI.el.bubble.addEventListener('pointerdown', (e) => { e.stopPropagation(); input.press('do'); });
@@ -181,6 +183,7 @@ async function enter(loc, arrive, { event = null, keepPos = null } = {}) {
   else scene.add(G.player.puppet.holder);
   await placeNpcs();
   await placeFinds();
+  host.onScreen();
   if (loc.type === 'path') {
     const f = fs();
     if (!f.visited.includes(loc.place)) f.visited.push(loc.place);
@@ -204,26 +207,15 @@ async function placeNpcs() {
   for (const n of G.npcs) scene.remove(n.puppet.holder);
   G.npcs = [];
   if (G.ctrl === 'roo' && G.rooAway) return;
-  const L = G.layout, here = G.loc.type === 'path' ? G.loc.place : null;
-  const want = [];
-  const used = new Set([G.friend, 'roo']);
-  if (G.friend === 'kanga') used.add('kanga');
-  // tale cast first, then a lead-in visitor at your door, then friends at home
-  for (const c of tales.cast()) { if (used.has(c.npc)) continue; used.add(c.npc); if (c.place === here) want.push({ id: c.npc, at: L.stands[c.stand] || [0.3, -0.2], tale: c.tale }); }
-  if (G.leadIn && !used.has(G.leadIn.by)) { used.add(G.leadIn.by); if (here === homeOf()) want.push({ id: G.leadIn.by, at: [(L.stands.door || L.start)[0] + 0.3, (L.stands.door || L.start)[1] + 0.25], leadIn: true }); }
-  const npcIds = [...W.data.friends.playable.filter((f) => f !== 'kanga' || G.friend !== 'kanga'), 'robin'];
-  for (const id of npcIds) {
-    if (used.has(id)) continue;
-    const home = FR[id]?.home || W.npcs[id]?.home;
-    if (home === here) { const base = L.stands[W.npcs[id]?.stand || 'door'] || L.start; want.push({ id, at: [base[0] + (want.length % 2 ? -0.25 : 0.2), base[1] + 0.12] }); used.add(id); }
-  }
-  if (G.loc.type === 'woods' && L.basics.friendMet && !used.has(L.basics.friendMet)) want.push({ id: L.basics.friendMet, at: L.stands.met, met: true });
-  for (const w of want.slice(0, 4)) {
+  const L = G.layout;
+  // who's here by the placement rule (tales.js): the current tale's cast first, a lead-in visitor at your door,
+  // a follower, parked Roo, then friends at home; and a chance meeting in the woods
+  for (const w of host.wanted()) {
     const pup = await makePuppet(w.id);
-    const pos = nearestOpen(G.masks.walk, w.at);
+    const pos = w.at;
     pup.facing = pup.faceTarget = Math.atan2(G.player.pos[0] - pos[0], G.player.pos[1] - pos[1]) * 0.5;
     pup.play('idle');
-    pup.place(pos[0], pos[1], L.grid.deckAt(pos[0], pos[1]));
+    pup.place(pos[0], pos[1], L.grid.deckAt(pos[0], pos[1]) + (w.y || 0));
     scene.add(pup.holder);
     G.npcs.push({ ...w, pos, puppet: pup, height: (FR[w.id] || W.npcs[w.id]).height });
   }
@@ -236,7 +228,7 @@ async function placeFinds() {
   const L = G.layout, list = [];
   const owner = G.friend;
   if (G.loc.type === 'path') {
-    for (const f of W.data.finds.finds) if (f.place === G.loc.place && f.friend === owner && !fs().finds.includes(f.id) && (!f.variant || f.variant === variantOf(f.place))) list.push({ id: f.id, model: f.model, at: f.at, y: f.height || 0, needs: f.needs || null, spot: f.spot, def: f });
+    for (const f of W.data.finds.finds) if (f.place === G.loc.place && f.friend === owner && f.needs !== 'tale' && f.needs !== 'balloon' && !fs().finds.includes(f.id) && (!f.variant || f.variant === variantOf(f.place))) list.push({ id: f.id, model: f.model, at: f.at, y: f.height || 0, needs: f.needs || null, spot: f.spot, def: f });
   } else {
     const b = L.basics, done = G.visit.found || (G.visit.found = {});
     const ownModel = FR[owner].collects?.model || 'feather';
@@ -271,7 +263,9 @@ function nextLine() {
   if (!l.thought) audio.pip(FR[who]?.pip || W.npcs[who]?.pip || 'music-box');
   const speaker = () => {
     if (who === G.friend || who === 'roo') { const w = who === 'roo' && G.roo ? G.roo : G.player; return { pos: w.pos, h: w.def.height, y: w.puppet.holder.position.y }; }
-    const n = G.npcs.find((x) => x.id === who); return n ? { pos: n.pos, h: n.height, y: n.puppet.holder.position.y } : null;
+    const n = G.npcs.find((x) => x.id === who); if (n) return { pos: n.pos, h: n.height, y: n.puppet.holder.position.y };
+    if (who === 'roo' && G.friend === 'kanga') return { pos: G.player.pos, h: G.player.def.height, y: G.player.puppet.holder.position.y };
+    return null;
   };
   G.bubbleFrom = { pos: [...(G.ctrl === 'roo' ? G.roo.pos : G.player.pos)], t: 0, thought: !!l.thought };
   UI.showBubble({ who: l.thought ? '' : name, text: l.text, more: G.lines.length > 0, thought: l.thought,
@@ -333,8 +327,7 @@ async function startFriend(id, { carryOn = false } = {}) {
   let loc = { type: 'path', place: home };
   if (carryOn && f.stopped?.place && W.place[f.stopped.place]) loc = { type: 'path', place: f.stopped.place };
   const morning = !carryOn || loc.place === home;
-  if (morning) { const nc = tales.nextClosed(); const li = nc && tales.leadIn(nc); G.leadIn = li ? { tale: nc, by: li.by, line: li.line } : null; }
-  else G.leadIn = null;
+  G.leadIn = null; G.talkedToday = {}; host.queue.length = 0;
   f.started = true; saved();
   G.screen = 'play';
   UI.closeAll();
@@ -342,9 +335,10 @@ async function startFriend(id, { carryOn = false } = {}) {
   cam.stillShot(null);
   lens.set({ blur: lensOpts.blur });
   lens.track(G.player.puppet.holder);
+  if (first) host.queue.push({ say: FR[id].firstMorning.map((t) => ({ who: id, text: t, thought: true })) });
+  if (morning) tales.onMorning();
   await enter(loc, null);
   if (first) {
-    say(FR[id].firstMorning.map((t) => ({ who: id, text: t, thought: true })));
     UI.el.knackBtn.classList.add('pulse'); setTimeout(() => UI.el.knackBtn.classList.remove('pulse'), 2000);
     G.knackPulse = 1.8;
   }
@@ -353,10 +347,10 @@ function morning() {
   G.visit = newVisit({ seed: (Date.now() ^ 0x5bd1e995) >>> 0, friend: G.friend });
   G.screens = 0; G.lightName = null;
   fs().day = (fs().day || 1) + 1; saved();
-  const nc = tales.nextClosed(); const li = nc && tales.leadIn(nc);
-  G.leadIn = li ? { tale: nc, by: li.by, line: li.line } : null;
+  G.leadIn = null; G.talkedToday = {};
   G.cache.clear();
-  UI.showCard('And so to bed.', ''); setTimeout(UI.hideCard, 1800);
+  host.queue.push({ card: 'And so to bed.', sub: host.homeLine('bed') || '' });
+  tales.onMorning();
   return enter({ type: 'path', place: homeOf() }, null);
 }
 
@@ -364,6 +358,7 @@ function morning() {
 function edgeOK(who, dir) {
   const L = G.layout, e = L.edges[dir];
   if (who === 'roo') return W.canTake('roo', e, { asRoo: true });
+  if (host.holdExits() || host.followerBlocks(e)) return false;
   if (G.loc.type === 'woods') return e.kind !== 'blocked';
   return W.canTake(G.friend, e, { flying: G.player.flying });
 }
@@ -385,13 +380,16 @@ function onExit(dir) {
   if (G.trans) return;
   if (G.ctrl === 'roo') return rooExit(dir);
   const before = G.loc;
+  tales.onLeave();
   const res = takeExit(W, G.visit, G.loc, dir, { variantOf, home: homeOf(), canTake: (e) => W.canTake(G.friend, e, { flying: G.player.flying }) });
   if (!res) return;
   const name = res.loc.type === 'path' ? W.place[res.loc.place].name : G.visit.woods[res.loc.id].basics.name;
   startTransition(res.loc, res.arrive, name, () => {
     if (res.event === 'home') { audio.sfx('home-chime'); juice.sparkle(me().pos, 0.15, true); think(FR[G.friend].homeThought); }
     else if (res.event === 'out') think(`Oh! ${W.place[res.loc.place].name}.`);
-    if (res.loc.type === 'path') tales.onEnter(res.loc.place);
+    const said = tales.onEnter(res.loc);
+    const a = !said && res.loc.type === 'path' && !res.event && host.arrival(res.loc.place);
+    if (a) think(a);
   });
   G.lastExit = { from: before, dir, event: res.event };
 }
@@ -450,7 +448,7 @@ function rooExit(dir) {
     if (!G.rooAway) {
       G.rooAway = { loc: G.loc, kangaPos: [...G.player.pos], gapDir: dir };
       const line = W.data.talk.thoughts.rooWait;
-      startTransition({ type: 'path', place: e.to[0] }, e.to[1], W.place[e.to[0]].name, () => say([{ who: 'kanga', text: line }]));
+      startTransition({ type: 'path', place: e.to[0] }, e.to[1], W.place[e.to[0]].name, () => { if (!tales.onEnter({ type: 'path', place: e.to[0] }, 'roo')) say([{ who: 'kanga', text: line }]); });
     } else {
       const back = G.rooAway; G.rooAway = null;
       startTransition(back.loc, null, W.place[back.loc.place].name, () => rooIn('In you get, dear.'), { keepPos: back.kangaPos });
@@ -469,7 +467,7 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function doTarget() {
   const w = me(), p = w.pos;
   if (UI.bubbleOpen()) return { kind: 'next', label: 'Next' };
-  if (G.loc.type === 'path' && G.ctrl === 'player') { const t = tales.doTarget(G.loc.place, p); if (t) return { kind: 'tale', label: t.step.label || 'Do' }; }
+  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t) return { kind: 'tale', label: t.label || 'Do' }; }
   const npc = G.npcs.filter((n) => dist(n.pos, p) < 0.42).sort((a, b) => dist(a.pos, p) - dist(b.pos, p))[0];
   const f = G.finds.filter((x) => x.obj.visible && dist(x.at, p) < 0.35).sort((a, b) => dist(a.at, p) - dist(b.at, p))[0];
   if (npc && (!f || dist(npc.pos, p) < dist(f.at, p))) return { kind: 'talk', npc, label: 'Talk' };
@@ -492,35 +490,26 @@ function doAction() {
     const n = t.npc;
     me().puppet.faceTarget = Math.atan2(n.pos[0] - me().pos[0], n.pos[1] - me().pos[1]);
     n.puppet.faceTarget = Math.atan2(me().pos[0] - n.pos[0], me().pos[1] - n.pos[1]);
-    if (n.leadIn && G.leadIn) {
-      const li = G.leadIn; G.leadIn = null;
-      tales.open(li.tale, li.by);
-      say([{ who: n.id, text: fill(li.line, { you: FR[G.friend].name }) }]);
-      return;
-    }
-    say([{ who: n.id, text: talkLine(n.id) }]);
+    if (tales.onTalk(n.id, G.loc.type === 'path' ? G.loc.place : null)) return;
+    say(host.talkLine(n.id));
     return;
   }
-  if (t.kind === 'tale') { tales.onDo(G.loc.place, me().pos); return; }
+  if (t.kind === 'tale') { tales.onDo(G.loc.place, me().pos, G.ctrl === 'roo' ? 'roo' : null); return; }
   if (t.kind === 'find') { collect(t.find); return; }
   if (t.kind === 'needknack') { think(G.friend === 'kanga' ? 'Roo could get that, if he hopped out.' : 'I could get that with my knack, I think.'); return; }
-  if (t.kind === 'bed') { audio.sfx('bed-chime'); morning(); }
-}
-function talkLine(speaker) {
-  const lines = W.data.talk.lines, you = G.friend;
-  const time = G.lightName === 'evening' ? 'evening' : G.lightName === 'morning' ? 'morning' : 'day';
-  const match = (l) => (l.speaker === speaker || l.speaker === '*') && (!l.you || l.you === you) && (!l.when?.time || l.when.time === time);
-  const cands = lines.filter(match).sort((a, b) => (b.speaker !== '*') - (a.speaker !== '*') || !!b.you - !!a.you);
-  const best = cands.filter((l) => (l.speaker !== '*') === (cands[0].speaker !== '*') && !!l.you === !!cands[0].you);
-  const i = (G.lastTalk[speaker] = ((G.lastTalk[speaker] ?? -1) + 1) % best.length);
-  return fill(best[i].line, { you: FR[you].name });
+  if (t.kind === 'bed') {
+    audio.sfx('bed-chime');
+    // a rest in the day only moves the day on when something's waiting for the morning
+    if (G.lightName !== 'evening' && !tales.whereNextInfo(G.loc).action?.type?.startsWith('morning')) { think(host.homeLine('rest') || 'A little rest.'); return; }
+    morning();
+  }
 }
 function collect(f) {
   scene.remove(f.obj);
   G.finds = G.finds.filter((x) => x !== f);
   const fr = fs();
   let line;
-  if (f.def) { fr.finds.push(f.id); line = f.def.line; }
+  if (f.def) { fr.finds.push(f.id); line = fill(f.def.line, { you: FR[G.friend].name }); }
   else {
     G.visit.found[f.id] = true;
     if (f.woods.kind === 'own') { fr.woodsFinds = (fr.woodsFinds || 0) + 1; line = `A ${FR[G.friend].collects.one}! One to keep.`; }
@@ -531,9 +520,12 @@ function collect(f) {
   const fp = f.obj?.position;
   if (fp) { juice.crumbs([fp.x, fp.z], fp.y + 0.03); flyToJournal(toScreen([fp.x, fp.y + 0.05, fp.z])); }
   rumble(G.save.settings.vibration, 0.35, 90);
-  me().puppet.play('cheer', { restart: true });
-  me().stage('cheer', 0.8, { clip: 'cheer' });
-  say([{ who: G.ctrl === 'roo' ? 'roo' : G.friend, text: line }]);
+  const clip = f.def?.verdict && me().puppet.has('taste') ? 'taste' : 'cheer';
+  if (clip === 'taste') audio.sfx('tigger-taste');
+  me().puppet.play(clip, { restart: true });
+  me().stage(clip, 0.8, { clip });
+  say([{ who: G.ctrl === 'roo' ? 'roo' : G.friend, text: line }, ...(f.def?.answer ? [{ who: G.friend, text: f.def.answer, thought: true }] : [])]);
+  if (f.def) tales.onFound(f.id);
 }
 
 function nearestSpot(knack, r = 0.55) {
@@ -548,6 +540,8 @@ function nearCrossing() {
 }
 function knack() {
   const w = me(), id = G.ctrl === 'roo' ? 'roo' : G.friend, k = FR[id].knack.id;
+  if (G.loc.type === 'path' && tales.onKnack(G.loc.place, w.pos, G.ctrl === 'roo' ? 'roo' : null)) return;
+  if (host.perched) return;
   glance();
   if (G.ctrl === 'roo') {
     if (G.rooAway) { const back = G.rooAway; G.rooAway = null; startTransition(back.loc, null, W.place[back.loc.place].name, () => rooIn('In you get, dear.'), { keepPos: back.kangaPos }); return; }
@@ -645,6 +639,7 @@ function onTap(x, y) {
 // ---------------------------------------------------------------- the play update
 function playUpdate(dt) {
   const w = me();
+  if (host.update(dt)) { input.take('do'); input.take('knackTap'); input.take('knackHold'); return; }
   if (input.take('journal')) { openJournal(); return; }
   if (input.take('pause')) { openPause(); return; }
   if (input.take('back') && UI.bubbleOpen()) { G.lines = []; nextLine(); }
@@ -674,6 +669,7 @@ function playUpdate(dt) {
     },
   });
   if (G.pendingRooPos && G.roo) { G.roo.pos = G.pendingRooPos; G.pendingRooPos = null; }
+  host.after(dt);
   // other walkers (Roo out: Kanga stands; Roo walking to a spot)
   if (G.ctrl === 'roo' && G.player && !G.rooAway) G.player.update(dt, [0, 0], { open: () => true, exitOK: () => false, onExit() {} });
   // bubbles close when you walk away; thoughts after a while
@@ -708,7 +704,7 @@ function overlays() {
   const menu = !!UI.topScreen();
   UI.el.prompts.style.visibility = menu ? 'hidden' : '';
   UI.el.touch.style.visibility = menu ? 'hidden' : '';
-  UI.setBag(fs().bag);
+  UI.setBag(fs().bag.map((it) => W.data.tales.items?.[it]?.name || it));
   UI.setStreak(G.visit.streak);
 }
 
@@ -819,7 +815,7 @@ function openJournal() {
   j.querySelector('.hint').textContent = tales.whereNext(G.loc);
   const mine = W.data.finds.finds.filter((x) => x.friend === G.friend);
   const total = 12;
-  j.querySelector('.finds').innerHTML = mine.map((x) => `<li class="${f.finds.includes(x.id) ? 'found' : 'missing'}">${f.finds.includes(x.id) ? x.name : '?'}</li>`).join('') +
+  j.querySelector('.finds').innerHTML = mine.map((x) => `<li class="${f.finds.includes(x.id) ? 'found' : 'missing'}"${f.finds.includes(x.id) ? ` title="${(x.verdict || x.text || x.line).replace(/"/g, '&quot;')}"` : ''}>${f.finds.includes(x.id) ? x.name + (x.verdict ? `<br><small>${x.verdict}</small>` : '') : '?'}</li>`).join('') +
     Array.from({ length: Math.max(0, total - mine.length) }, () => '<li class="missing">?</li>').join('');
   j.querySelector('.extra').textContent = `${f.finds.length} of ${total} ${fr.collects.name}` + (f.woodsFinds ? `, and ${f.woodsFinds} more found wandering` : '') + (f.curiosities.length ? `. Curiosities seen: ${f.curiosities.length} of 20.` : '.');
   j.querySelector('.tales').innerHTML = (W.data.tales.orders[G.friend] || []).filter((id) => W.data.tales.tales[id]).map((id) => {
@@ -932,6 +928,7 @@ function update(dt) {
     if (ticked) {
       for (const w of [G.player, G.roo]) if (w) w.puppet.tick(clock);
       for (const n of G.npcs) n.puppet.tick(clock);
+      host.tick(clock);
       G.stage?.tick(clock.frame);
       juice.step(clock.t);
       landings();
@@ -957,7 +954,7 @@ function update(dt) {
 function render() {
   if (G.screen === 'play' && G.player) {
     G.player.draw(); G.roo?.draw();
-    for (const n of G.npcs) n.puppet.place(n.pos[0], n.pos[1], G.layout.grid.deckAt(n.pos[0], n.pos[1]));
+    for (const n of G.npcs) n.puppet.place(n.pos[0], n.pos[1], G.layout.grid.deckAt(n.pos[0], n.pos[1]) + (n.y || 0));
     cam.update(me().pos, 1 / 60);
     overlays();
   } else if (G.title) for (const p of G.title.cast) p.place(p.holder.position.x, p.holder.position.z);
@@ -1002,7 +999,8 @@ window.__game = {
     woodsName: G.loc?.type === 'woods' ? G.layout?.name : null, variant: G.loc?.type === 'path' ? variantOf(G.loc.place) : null,
     friend: G.friend, control: G.ctrl, rooAway: !!G.rooAway, position: me() ? me().pos.map((v) => +v.toFixed(3)) : null, flying: !!G.player?.flying,
     N: G.visit?.N ?? 0, departure: G.visit?.departure ?? null, southStreak: G.visit?.streak ?? 0, bag: G.friend ? [...fs().bag] : [],
-    tales: G.friend ? JSON.parse(JSON.stringify(fs().tales)) : {}, currentTale: G.friend ? tales.current() : null, leadIn: G.leadIn,
+    tales: G.friend ? JSON.parse(JSON.stringify(fs().tales)) : {}, currentTale: G.friend ? tales.current() : null, leadIn: tales.state.visitor,
+    stage: host.staging.name, taleBusy: host.busy, perched: !!host.perched, card: !UI.el.card.hidden ? UI.el.card.querySelector('.title').textContent : null,
     finds: G.friend ? [...fs().finds] : [], findsHere: G.finds.map((f) => ({ id: f.id, at: f.at, visible: f.obj.visible, needs: f.needs })),
     npcsHere: G.npcs.map((n) => n.id), bubble: UI.bubbleOpen() ? document.querySelector('#bubble .text').textContent : null,
     exits: G.layout ? Object.fromEntries(DIRS.map((d) => [d, { kind: G.layout.edges[d].kind, label: exitLabel(d) }])) : null,
@@ -1015,7 +1013,7 @@ window.__game = {
   quiet: (on = true) => { G.quiet = on; },
   // wait (by stepping) until a screen change has finished
   settle: async (max = 400) => { G.frozen = true; for (let i = 0; i < max && (G.trans || !G.stage); i++) { update(1 / 60); if (G.trans?.phase === 'wait') await new Promise((r) => setTimeout(r, 20)); } if (!G.quiet) render(); return window.__game.state(); },
-  goTo: async (placeId, edge = null) => { if (G.ctrl === 'roo') rooIn(); G.visit.streak = 0; G.visit.N = 0; G.visit.departure = null; await enter({ type: 'path', place: placeId }, edge); tales.onEnter(placeId); if (!G.quiet) render(); return window.__game.state(); },
+  goTo: async (placeId, edge = null) => { if (G.ctrl === 'roo') rooIn(); tales.onLeave(); G.visit.streak = 0; G.visit.N = 0; G.visit.departure = null; await enter({ type: 'path', place: placeId }, edge); tales.onEnter({ type: 'path', place: placeId }); if (!G.quiet) render(); return window.__game.state(); },
   setFriend: async (id, carryOn = false) => { UI.closeAll(); await startFriend(id, { carryOn }); if (!G.quiet) render(); return window.__game.state(); },
   seed: (n) => { G.seedOverride = n; if (G.friend) G.visit = newVisit({ seed: n, friend: G.friend }); return n; },
   exit: async (dir) => { onExit(dir); return window.__game.settle(); },
@@ -1025,7 +1023,15 @@ window.__game = {
   give: (item) => { fs().bag.push(item); saved(); return fs().bag; },
   flags: () => ({ ...fs().flags }),
   npcs: () => G.npcs.map((n) => ({ id: n.id, at: n.pos, why: n.tale ? `tale ${n.tale}` : n.leadIn ? 'lead-in' : n.met ? 'met in the woods' : 'at home' })),
-  openTale: (id, step = 0) => { tales.open(String(id)); fs().tales[id].step = step; saved(); return fs().tales[id]; },
+  openTale: (id, step = 0, by = null) => { tales.open(String(id), by, { silent: true }); fs().tales[id].step = step; fs().current = String(id); saved(); return fs().tales[id]; },
+  // the tales: where next (text and what to do), the step, who's where, and skipping a staged moment
+  whereNext: () => tales.whereNextInfo(G.loc),
+  tale: (id) => { id = String(id ?? tales.current()); return { id, title: W.data.tales.tales[id]?.title, save: fs().tales[id], step: tales.stepOf(id) }; },
+  placement: () => tales.placement(),
+  skipStage: () => { host.skip(); return window.__game.step(0.1); },
+  // step until the tale's beats (lines, staged moments, cards, moves) are all over, pressing Do for each line
+  beats: async (max = 60, pauseAt = 0) => { G.frozen = true; for (let i = 0; i < max * 60; i++) { if (pauseAt && host.staging.active && host.staging.t >= Math.min(pauseAt, host.staging.dur * 0.6) && G.pausedStage !== host.staging.name + host.staging.dur) { G.pausedStage = host.staging.name + host.staging.dur; render(); return { ...window.__game.state(), paused: host.staging.name }; } if (UI.bubbleOpen() && i % 20 === 0) input.press('do'); update(1 / 60); if (G.trans?.phase === 'wait') await new Promise((r) => setTimeout(r, 20)); if (!host.busy && !UI.bubbleOpen() && !G.trans && !G.lines.length) break; } if (!G.quiet) render(); return window.__game.state(); },
+  doAt: (stand) => { const s = G.layout.stands[stand]; if (!s) return null; window.__game.walkTo(s[0], s[1] + 0.12); return window.__game.do(); },
   morning: async () => { await morning(); return window.__game.state(); },
   // renderer.info for this screen: counted across the whole frame (the lens's passes included), once without the
   // shadow pass and once with it, beside the models.json sum for what's on the stage

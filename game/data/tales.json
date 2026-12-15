@@ -138,7 +138,13 @@
     {"model": "log", "place": "spinney", "at": [-0.78, 0.52], "rot": 80, "when": {"step": "11:find"}},
     {"model": "beetle", "place": "spinney", "at": [-0.76, 0.5], "y": 0.08, "when": {"step": "11:find"}},
     {"model": "beetle", "place": "bramble-hollow", "at": [0.25, -0.42], "when": {"step": "11:find"}},
-    {"model": "balloon-burst", "place": "gloomy-place", "at": [0.12, 0.12], "when": {"done": "5"}},
+    {
+      "model": "balloon-burst",
+      "place": "gloomy-place",
+      "at": [0.12, 0.12],
+      "scale": 0.5,
+      "when": {"done": "5"}
+    },
     {"model": "honey-pot", "place": "gloomy-place", "at": [0, 0.14], "when": {"done": "5"}},
     {"model": "tunic", "place": "tall-pine", "at": [0.15, -0.12], "when": {"step": "8:jump"}},
     {"model": "rope", "place": "owls-house", "at": [-0.2, -0.2], "when": {"step": "14:rope"}},
@@ -155,7 +161,7 @@
       "at": [0.25, -0.22],
       "y": 0.01,
       "rot": 0,
-      "scale": 5,
+      "scale": 0.35,
       "when": {"step": "6:build", "count": {"sticks": 1}}
     },
     {
@@ -164,7 +170,7 @@
       "at": [0.42, -0.24],
       "y": 0.025,
       "rot": 47,
-      "scale": 5,
+      "scale": 0.35,
       "when": {"step": "6:build", "count": {"sticks": 2}}
     },
     {
@@ -173,7 +179,7 @@
       "at": [0.33, -0.3],
       "y": 0.04,
       "rot": 94,
-      "scale": 5,
+      "scale": 0.35,
       "when": {"step": "6:build", "count": {"sticks": 3}}
     },
     {
@@ -182,7 +188,7 @@
       "at": [0.2, -0.3],
       "y": 0.055,
       "rot": 141,
-      "scale": 5,
+      "scale": 0.35,
       "when": {"step": "6:build", "count": {"sticks": 4}}
     },
     {
@@ -191,7 +197,7 @@
       "at": [0.47, -0.32],
       "y": 0.06999999999999999,
       "rot": 188,
-      "scale": 5,
+      "scale": 0.35,
       "when": {"step": "6:build", "count": {"sticks": 5}}
     },
     {
@@ -200,7 +206,7 @@
       "at": [0.34, -0.38],
       "y": 0.08499999999999999,
       "rot": 235,
-      "scale": 5,
+      "scale": 0.35,
       "when": {"step": "6:build", "count": {"sticks": 6}}
     }
   ],
@@ -2349,7 +2355,7 @@
           "t": 0.2,
           "who": "stick-a",
           "model": "stick",
-          "scale": 5,
+          "scale": 0.16,
           "at": [-0.05, -0.24],
           "y": 0.14,
           "y2": 0.015,
@@ -2359,7 +2365,7 @@
           "t": 0.3,
           "who": "stick-b",
           "model": "stick",
-          "scale": 5,
+          "scale": 0.16,
           "at": [0.07, -0.24],
           "y": 0.14,
           "y2": 0.015,
@@ -2381,7 +2387,7 @@
           "if": "won",
           "who": "stick-a",
           "model": "stick",
-          "scale": 5,
+          "scale": 0.16,
           "at": [-0.05, 0.26],
           "y": 0.015,
           "to": [-0.05, 0.85],
@@ -2392,7 +2398,7 @@
           "if": "won",
           "who": "stick-b",
           "model": "stick",
-          "scale": 5,
+          "scale": 0.16,
           "at": [0.07, 0.26],
           "y": 0.015,
           "to": [0.07, 0.8],
@@ -2403,7 +2409,7 @@
           "if": "!won",
           "who": "stick-b",
           "model": "stick",
-          "scale": 5,
+          "scale": 0.16,
           "at": [0.07, 0.26],
           "y": 0.015,
           "to": [0.07, 0.85],
@@ -2414,7 +2420,7 @@
           "if": "!won",
           "who": "stick-a",
           "model": "stick",
-          "scale": 5,
+          "scale": 0.16,
           "at": [-0.05, 0.26],
           "y": 0.015,
           "to": [-0.05, 0.8],
@@ -2655,6 +2661,7 @@
           "t": 2.2,
           "who": "bal",
           "model": "balloon-burst",
+          "scale": 0.5,
           "at": "by:eeyore,0.16,0.1",
           "y": 0.22,
           "y2": 0.06,
@@ -2693,6 +2700,7 @@
           "t": 0.2,
           "who": "bal",
           "model": "balloon-burst",
+          "scale": 0.5,
           "at": "by:@you,0.16,0.1",
           "y": 0.22,
           "y2": 0.06,
@@ -3006,7 +3014,14 @@
       "ops": [
         {"t": 0, "who": "@you", "face": "stand:cupboard"},
         {"t": 0.2, "cue": "cupboard-creak"},
-        {"t": 0.5, "who": "spoon", "model": "malt-spoon", "scale": 3, "at": "by:@you, 0.05, 0.12", "y": 0.26},
+        {
+          "t": 0.5,
+          "who": "spoon",
+          "model": "malt-spoon",
+          "scale": 0.45,
+          "at": "by:@you,0.05,0.12",
+          "y": 0.26
+        },
         {"t": 0.8, "who": "@you", "clip": "taste"},
         {"t": 0.9, "cue": "tigger-taste"},
         {"t": 2.3, "who": "spoon", "hide": true},
@@ -3129,7 +3144,7 @@
         {"t": 0, "who": "robin", "to": [-0.35, -0.05], "dur": 1, "clip": "walk"},
         {"t": 1.1, "who": "robin", "clip": "give"},
         {"t": 1.2, "cue": "rope-creak"},
-        {"t": 1.4, "who": "ropep", "model": "rope", "scale": 3, "at": [-0.45, -0.25], "y": 0.25},
+        {"t": 1.4, "who": "ropep", "model": "rope", "scale": 1, "at": [-0.45, -0.25], "y": 0.25},
         {"t": 2, "who": "pooh", "clip": "jump"},
         {"t": 2.2, "who": "owl", "clip": "flap"},
         {"t": 3, "who": "pooh", "clip": "cheer"},

@@ -61,9 +61,14 @@ export function makeStaging(ctx) {
     return fallback;
   }
   // An actor: a puppet or a prop that the stage moves. { obj (Object3D), puppet?, pos [x,z], y, rot, own (spawned by us) }
-  async function actor(S, op) {
+  function actor(S, op) {
     const id = op.who;
-    if (S.actors[id]) return S.actors[id];
+    if (S.actors[id]) return Promise.resolve(S.actors[id]);
+    // one actor per name, even when two ops for it start at once (a skip starts them all)
+    return (S.making[id] ||= makeActor(S, op));
+  }
+  async function makeActor(S, op) {
+    const id = op.who;
     if (id === '@you') { const w = ctx.you(); return (S.actors[id] = { pos: w.pos, walker: w, puppet: w.puppet, obj: w.puppet.holder, y: w.y || 0, real: true }); }
     const found = !op.model && ctx.find(id);
     if (found) return (S.actors[id] = { pos: found.pos, walker: found, puppet: found.puppet, obj: found.puppet.holder, y: found.y || 0, real: true });
@@ -131,13 +136,15 @@ export function makeStaging(ctx) {
   return {
     get active() { return !!cur; },
     get name() { return cur?.name || null; },
+    get t() { return cur ? cur.t : 0; },
+    get dur() { return cur ? cur.dur : 0; },
     // Play a stage by its data. Returns a promise that resolves when it ends (or is skipped).
     play(name, def, vars = {}) {
       if (!def) { console.warn('no stage', name); return Promise.resolve(); }
       return new Promise((resolve) => {
         const ops = (def.ops || []).filter((o) => !o.if || (o.if.startsWith('!') ? !vars[o.if.slice(1)] : vars[o.if]));
         const dur = Math.min(MAX, def.dur || Math.max(0.5, ...ops.map((o) => (o.t || 0) + (o.dur || 0) + 0.3)));
-        cur = { name, def, ops: ops.map((o) => ({ ...o, started: false })), t: 0, dur, actors: {}, moves: [], resolve, pending: 0 };
+        cur = { name, def, ops: ops.map((o) => ({ ...o, started: false })), t: 0, dur, actors: {}, making: {}, moves: [], resolve, pending: 0 };
         held = 0;
         ctx.skipHint(true);
         if (def.shot !== undefined) ctx.cam.taleShot(def.shot !== null, def.shot ?? 0);

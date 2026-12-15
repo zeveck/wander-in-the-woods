@@ -140,8 +140,9 @@ export function makeTales(W, G) {
     const fo = flags().follow;
     if (fo) claim(fo, { at: '@here', stand: 'follow' }, 'following', current());
     const pri = priority();
-    pri.forEach((id, i) => {
-      if (i === 1 && H.visitor) claim(H.visitor.by, { at: G.home(), stand: 'visitor' }, 'lead-in', H.visitor.tale);
+    // a lead-in visitor stays at your door until you set off
+    if (H.visitor) claim(H.visitor.by, { at: G.home(), stand: 'visitor' }, 'lead-in', H.visitor.tale);
+    pri.forEach((id) => {
       const cast = castOf(id);
       for (const [role, c] of Object.entries(cast)) {
         const npc = role === 'partner' ? partnerOf(id) : role;
@@ -149,15 +150,6 @@ export function makeTales(W, G) {
         claim(npc, c, `tale ${id}`, id);
       }
     });
-    if (pri.length < 2 && H.visitor) claim(H.visitor.by, { at: G.home(), stand: 'visitor' }, 'lead-in', H.visitor.tale);
-    for (const id of []) {
-      const cast = castOf(id);
-      for (const [role, c] of Object.entries(cast)) {
-        const npc = role === 'partner' ? partnerOf(id) : role;
-        if (role === 'partner' && !npc) continue;
-        claim(npc, c, `tale ${id}`, id);
-      }
-    }
     // the gathering at Galleons Lap, once all seven have been there
     const sv = G.save?.();
     if (sv && FRIENDS.every((f) => sv.friends?.[f]?.tales?.['13']?.state === 'done')) {
@@ -285,7 +277,7 @@ export function makeTales(W, G) {
       if (!npc || !isNpc(npc) || (npc === 'roo' && me() === 'kanga' && !flags().parked)) continue;
       if (resolvePlace(c.at) !== place) continue;
       const a = at[npc];
-      if (a && a.tale && a.tale !== id && a.place !== place) return { npc, place: a.place };
+      if (a && a.tale && a.tale !== id && a.place !== place && a.why !== 'lead-in') return { npc, place: a.place };
     }
     return null;
   }
@@ -656,7 +648,8 @@ export function makeTales(W, G) {
       }
     }
     if (loc?.type === 'woods') text += ' ' + W.data.talk.thoughts.lostHint;
-    return { tale: id, step: id ? stepOf(id)?.id : null, place, action, text, waiting };
+    const dir = here && place && place !== here && !place.startsWith('@') ? route(here, place) || null : null;
+    return { tale: id, step: id ? stepOf(id)?.id : null, place, action, text, waiting, dir };
   }
   const whereNext = (loc) => whereNextInfo(loc).text;
 
