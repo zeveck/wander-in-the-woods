@@ -169,13 +169,18 @@ function masksFor(L, who) {
   if (f.flySpeed) m.fly = walkMask(L.grid, { radius: f.radius, canCross: (c) => codes.includes(c), flying: true });
   return m;
 }
-function nearestOpen(mask, p) {
+// The nearest open point to p within reach (rings a cell apart, points about a cell apart round each), else p
+// (or null with orNull).
+function nearestOpen(mask, p, { reach = 0.8, orNull = false } = {}) {
   if (mask.open(p[0], p[1])) return p;
-  for (let r = CELL; r < 0.8; r += CELL) for (let a = 0; a < 16; a++) {
-    const q = [p[0] + Math.cos((a / 16) * Math.PI * 2) * r, p[1] + Math.sin((a / 16) * Math.PI * 2) * r];
-    if (Math.abs(q[0]) < HW - 0.05 && Math.abs(q[1]) < HD - 0.05 && mask.open(q[0], q[1])) return q;
+  for (let r = CELL; r < reach; r += CELL) {
+    const n = Math.max(16, Math.ceil((Math.PI * 2 * r) / CELL));
+    for (let a = 0; a < n; a++) {
+      const q = [p[0] + Math.cos((a / n) * Math.PI * 2) * r, p[1] + Math.sin((a / n) * Math.PI * 2) * r];
+      if (Math.abs(q[0]) < HW - 0.05 && Math.abs(q[1]) < HD - 0.05 && mask.open(q[0], q[1])) return q;
+    }
   }
-  return p;
+  return orNull ? null : p;
 }
 
 async function makePuppet(id) {
@@ -350,6 +355,7 @@ function toScreen([x, y, z]) {
 
 // ---------------------------------------------------------------- starting and stopping
 async function startFriend(id, { carryOn = false } = {}) {
+  host.reset();
   G.friend = id; G.ctrl = 'player'; G.roo = null; G.rooAway = null;
   const f = fs();
   G.save.last = id;
@@ -618,8 +624,11 @@ function knack() {
     case 'fly': {
       if (!w.flying) { w.flying = true; w.yTarget = FR.owl.flyHeight; w.puppet.play(w.puppet.has('flap') ? 'flap' : 'jump', { restart: true }); }
       else {
+        // land on the nearest dry ground anywhere on the stage (never in the water)
+        const at = nearestOpen(G.masks.walk, w.pos, { reach: 4, orNull: true });
+        if (!at) { think(W.data.talk.thoughts.noLanding || 'Nowhere to land here. I shall stay up a little longer.'); return; }
         w.flying = false; w.yTarget = 0;
-        w.pos = nearestOpen(G.masks.walk, w.pos);
+        if (at !== w.pos) w.stage('land', 0.4, { to: at, clip: w.puppet.has('glide') ? 'glide' : null }); else w.pos = at;
       }
       return;
     }
@@ -651,6 +660,8 @@ function glance() {
 function knackLabel() {
   if (G.ctrl === 'roo') return FR.roo.knack.label;
   const k = FR[G.friend].knack;
+  // Kanga with Roo away (or Piglet in the pouch being Roo): the knack peeks in the pouch
+  if (k.id === 'roo' && tales.flags().parked) return 'Peek in the pouch';
   if (k.id === 'fly' && G.player?.flying) return k.labelOff;
   return k.label;
 }
@@ -814,7 +825,10 @@ UI.onAction(async (screen, act) => {
     else if (act === 'text') { s.textSize = s.textSize === 'large' ? 'normal' : 'large'; document.body.classList.toggle('big', s.textSize === 'large'); }
     else if (act === 'erase') { if (G.eraseAsk) { clearSave(); G.save = freshSave(); G.eraseAsk = false; } else G.eraseAsk = true; }
     else if (act === 'back') { UI.closeScreen('settings'); return; }
-    writeSave(G.save); settingsLabels(); audio.setSettings(s); muteIcon();
+    // (after Erase, G.save and its settings are new: use those, not the old ones)
+    const ns = G.save.settings;
+    writeSave(G.save); settingsLabels(); audio.setSettings(ns); muteIcon();
+    cam.state.reduce = !!ns.reduceMotion; document.body.classList.toggle('big', ns.textSize === 'large');
   } else if (act === 'back') UI.closeScreen(screen);
 });
 function settingsLabels() {
@@ -944,6 +958,7 @@ function showTitleScene() {
   setLight('golden'); G.title.stage.setTint(TINT.golden);
 }
 function toTitle() {
+  host.reset();
   G.screen = 'title';
   if (G.stage) { scene.remove(G.stage.root); dropStage(G.stage); }
   if (G.player) scene.remove(G.player.puppet.holder);
@@ -981,8 +996,22 @@ function pwaNote() {
   if (show && el.textContent !== text) el.textContent = text;
 }
 document.getElementById('pwaNote').addEventListener('click', () => { if (window.gamePwa?.ready) window.gamePwa.restart(() => writeSave(G.save)); });
+// A controller can't start the sound (browsers wait for a key, click or tap): say so, small, on the title.
+let soundNoteEl = null;
+function soundNote() {
+  const show = G.screen === 'title' && input.device() === 'gamepad' && audio.state !== 'running' && !G.save.settings.mute;
+  if (show && !soundNoteEl) {
+    soundNoteEl = document.createElement('p');
+    soundNoteEl.id = 'soundNote';
+    soundNoteEl.textContent = 'Press any key or tap to start the sound';
+    Object.assign(soundNoteEl.style, { position: 'fixed', left: '0', right: '0', top: '10px', margin: '0', textAlign: 'center', fontSize: '15px', color: '#fff8e8', textShadow: '0 1px 3px rgba(40,30,20,0.7)', opacity: '0.85', pointerEvents: 'none', zIndex: '30' });
+    document.body.appendChild(soundNoteEl);
+  }
+  if (soundNoteEl) soundNoteEl.hidden = !show;
+}
 function update(dt) {
   input.poll(dt);
+  soundNote();
   if (input.take('mute')) { G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); audio.setSettings(G.save.settings); muteIcon(); }
   if (input.peek('any')) audio.unlock();
   // a controller unplugged mid-game pauses, and says so
@@ -991,6 +1020,8 @@ function update(dt) {
   const ticked = clock.tick(dt);
   if (ticked && G.screen === 'play' && G.player && !G.trans) Sound.tick(G, me(), clock.frame);
   if (G.screen === 'play') {
+    // pause comes first: during a staged moment, a card or a screen change too (they wait behind the menu)
+    if (!UI.topScreen() && G.player && !G.starting && input.take('pause')) openPause();
     if (UI.topScreen()) UI.menuInput(input);
     else if (G.trans) { updateTransition(dt); input.take('do'); input.take('knackTap'); }
     else if (G.masks && G.layout) playUpdate(dt);
@@ -1059,7 +1090,11 @@ addEventListener('resize', resize);
 // sound may start only from a real press
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => audio.unlock(), { capture: true });
 addEventListener('orientationchange', resize);
-document.addEventListener('visibilitychange', () => { if (document.hidden && G.screen === 'play' && !UI.topScreen()) openPause(); });
+document.addEventListener('visibilitychange', () => {
+  // no sound from a hidden tab: the context sleeps, and wakes where it was
+  audio.hidden(document.hidden);
+  if (document.hidden && G.screen === 'play' && !UI.topScreen()) openPause();
+});
 
 // ---------------------------------------------------------------- the debug hook
 function frictionless(fn) { return (...a) => fn(...a); }

@@ -17,7 +17,7 @@ export function makeTaleHost(X) {
   const T = W.data.tales, TK = W.data.talk;
   const fs = X.fs;
   const queue = [];
-  let card = 0, waitTrans = false, busyWas = false, rebuilding = false, staged = null, loadingStage = false;
+  let card = 0, waitTrans = false, busyWas = false, rebuilding = false, staged = null, loadingStage = false, resetGen = 0;
   let props = [], stays = [], screenVariant = null, perch = null;
   const last = {};
 
@@ -81,7 +81,8 @@ export function makeTaleHost(X) {
       const models = def ? [...new Set(def.ops.filter((o) => o.who && o.who !== '@you' && o.model !== '@prints' && (o.model || !X.isLoaded(o.who))).map((o) => o.model || o.who))] : [];
       if (def && models.some((m) => !X.isLoaded(FR[m]?.model || W.npcs[m]?.model || m))) {
         loadingStage = true;
-        X.preload(models).catch(() => {}).finally(() => { loadingStage = false; staging.play(b.stage, def, vars); });
+        const gen = resetGen;
+        X.preload(models).catch(() => {}).finally(() => { if (gen !== resetGen) return; loadingStage = false; staging.play(b.stage, def, vars); });
       } else if (def) staging.play(b.stage, def, vars);
     }
     if (b.find) giveFind(b.find, b.given);
@@ -326,9 +327,19 @@ export function makeTaleHost(X) {
     if (w.first) { if ((G.talkedToday ||= {})[npc]) return -1; score++; }
     return score;
   }
+  // Is Roo here to be spoken to: out hopping, in your pouch (playing Kanga), on the screen, or in Kanga's pouch
+  // when you talk to her?
+  function rooHere(npc) {
+    if (G.roo || G.npcs.some((n) => n.id === 'roo')) return true;
+    if (G.friend === 'kanga') return !tales.flags().parked && !tales.flags().pigletInPouch && !G.rooAway;
+    return npc === 'kanga' && !rooElsewhere();
+  }
+  // a line that greets or speaks to Roo (or has him answer), which can't be said while he's away
+  const TO_ROO = /\bRoo[,?]|Roo dear|(Hallo|[Mm]orning|[Nn]ight|Evening|day|And|Ask|Lucky),? Roo\b|Roo looks/;
   function talkLine(npc) {
     const you = G.friend;
     const out = [];
+    const roo = rooHere(npc);
     // met in the woods: what they're doing
     if (G.loc?.type === 'woods' && TK.woods?.[npc]) {
       const ws = TK.woods[npc].filter((x) => !x.you || x.you === you);
@@ -340,6 +351,7 @@ export function makeTaleHost(X) {
     for (const l of TK.lines) {
       if (l.speaker !== npc && l.speaker !== '*') continue;
       if (l.you && l.you !== you) continue;
+      if (!roo && (TO_ROO.test(l.line) || (l.then || []).some((t) => t.who === 'roo'))) continue;
       const m = whenMatch(l, npc); if (m < 0) continue;
       const score = (l.speaker !== '*' ? 100 : 0) + (l.you ? 10 : 0) + m;
       if (score > bestScore) { bestScore = score; best = [l]; } else if (score === bestScore) best.push(l);
@@ -367,8 +379,26 @@ export function makeTaleHost(X) {
   const pick = (list) => (list?.length ? list[Math.floor(Math.random() * list.length)] : null);
   const homeLine = (kind) => pick(TK.home?.[G.friend]?.[kind]);
 
+  // Leaving play (to the title, or another friend): nothing of a staged moment, a card or a perch carries over.
+  function reset() {
+    resetGen++;
+    queue.length = 0;
+    if (staging.active) staging.end();
+    for (const a of staged || []) { X.scene.remove(a.obj); disposeObject(a.obj); }
+    staged = null;
+    for (const o of stays) { X.scene.remove(o); disposeObject(o); }
+    stays = [];
+    for (const o of [...X.scene.children]) if (o.userData.taleProp) { X.scene.remove(o); disposeObject(o); }
+    props = [];
+    card = 0; X.UI.hideCard();
+    waitTrans = false; loadingStage = false; busyWas = false;
+    perch = null; tales.setPerched(false);
+    X.cam.taleShot(false);
+    skipEl.hidden = true; document.body.classList.remove('staging');
+  }
+
   return {
-    tales, staging, update, tick, after, wanted, dress, talkLine, arrival, homeLine, onScreen, followerBlocks, refresh,
+    tales, staging, update, reset, tick, after, wanted, dress, talkLine, arrival, homeLine, onScreen, followerBlocks, refresh,
     holdExits: () => busy() || !!perch,
     get perched() { return perch; },
     get busy() { return busy(); },

@@ -44,6 +44,13 @@ class GameAudio {
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   }
   get state() { return this.ctx ? this.ctx.state : 'none'; }
+  // The tab hidden: the context sleeps (music, ambience and all, holding their places); shown again: it wakes,
+  // unless it was never started (that still waits for a real press).
+  hidden(on) {
+    if (!this.ctx) return;
+    if (on) { this._wasRunning = this.ctx.state === 'running'; this.ctx.suspend().catch(() => {}); }
+    else if (this._wasRunning !== false) this.ctx.resume().catch(() => {});
+  }
   applyVolumes() {
     if (!this.ctx) return;
     const s = this.settings, t = this.ctx.currentTime;
