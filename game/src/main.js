@@ -447,7 +447,7 @@ function onExit(dir) {
     else if (res.event === 'out') think(`Oh! ${W.place[res.loc.place].name}.`);
     const said = tales.onEnter(res.loc);
     // (an offer alone waits for the arrival thought: the tale's offer comes second)
-    const a = (!said || said === 'offer') && res.loc.type === 'path' && !res.event && host.arrival(res.loc.place);
+    const a = (!said || said === 'offer') && res.loc.type === 'path' && !['home', 'out'].includes(res.event) && host.arrival(res.loc.place);
     if (a) think(a);
   });
   G.lastExit = { from: before, dir, event: res.event };
