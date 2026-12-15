@@ -19,6 +19,7 @@ import { makeTales } from './tales.js';
 import * as UI from './ui.js';
 import { audio } from './audio.js';
 import * as Sound from './sound.js';
+import { makeJuice, flyToJournal, rumble } from './juice.js';
 import { loadSave, writeSave, clearSave, friendSave, freshSave } from './save.js';
 import { DIRS, STAGE_VEC, fill, hash, clamp } from './util.js';
 
@@ -41,6 +42,7 @@ let pixelRatio = Math.min(devicePixelRatio || 1, 1.5);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight, false);
 const scene = new THREE.Scene();
+const juice = makeJuice(scene, { phone, reduce: () => G.save?.settings.reduceMotion });
 scene.background = new THREE.Color('#cfd9cf');
 const set = claySet(scene, { light: 'morning', size: 3.4, backdrop: 0xcfe0e8 });
 set.backdrop.visible = false;
@@ -185,6 +187,8 @@ async function enter(loc, arrive, { event = null, keepPos = null } = {}) {
   G.screens++;
   const ln = lightFor(G.screens); if (ln !== G.lightName) setLight(ln); else st.setTint(TINT[ln]);
   await Sound.screen(G, L, loc);
+  const bee = (L.pieces || []).find((p) => p.role === 'bee-tree');
+  await juice.setScreen(L, { evening: G.lightName === 'evening', rain: L.weather === 'rain', beeTree: bee ? bee.at : null, field: st.field });
   cam.update(who.pos, 0, true);
   UI.showPlaceName(L.name);
   UI.setStreak(G.visit.streak);
@@ -381,7 +385,7 @@ function onExit(dir) {
   if (!res) return;
   const name = res.loc.type === 'path' ? W.place[res.loc.place].name : G.visit.woods[res.loc.id].basics.name;
   startTransition(res.loc, res.arrive, name, () => {
-    if (res.event === 'home') { audio.sfx('home-chime'); think(FR[G.friend].homeThought); }
+    if (res.event === 'home') { audio.sfx('home-chime'); juice.sparkle(me().pos, 0.15, true); think(FR[G.friend].homeThought); }
     else if (res.event === 'out') think(`Oh! ${W.place[res.loc.place].name}.`);
     if (res.loc.type === 'path') tales.onEnter(res.loc.place);
   });
@@ -520,6 +524,9 @@ function collect(f) {
   }
   saved();
   audio.chime(G.ctrl === 'roo' ? 'roo' : G.friend); audio.sfx('pop-crumbs', { vol: 0.8 });
+  const fp = f.obj?.position;
+  if (fp) { juice.crumbs([fp.x, fp.z], fp.y + 0.03); flyToJournal(toScreen([fp.x, fp.y + 0.05, fp.z])); }
+  rumble(G.save.settings.vibration, 0.35, 90);
   me().puppet.play('cheer', { restart: true });
   me().stage('cheer', 0.8, { clip: 'cheer' });
   say([{ who: G.ctrl === 'roo' ? 'roo' : G.friend, text: line }]);
@@ -823,6 +830,16 @@ function toTitle() {
 
 // ---------------------------------------------------------------- update and render
 let lastLightFrame = -1;
+// dust when a friend lands from a hop or bounce, feathers when Owl flaps
+function landings() {
+  for (const w of [G.player, G.roo]) {
+    if (!w) continue;
+    const up = w.y - (w.yTarget || 0) > 0.025 || w.flying;
+    if (w._wasUp && !up) { juice.dust(w.pos, w === G.player && ['tigger', 'kanga'].includes(G.friend)); rumble(G.save.settings.vibration, 0.25, 70); }
+    if (w.flying && clock.frame % 9 === 0 && Math.random() < 0.4) juice.feathers(w.pos, w.y + 0.15);
+    w._wasUp = up;
+  }
+}
 function update(dt) {
   input.poll(dt);
   if (input.take('mute')) { G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); audio.setSettings(G.save.settings); UI.setMuteIcon?.(G.save.settings.mute); }
@@ -832,11 +849,13 @@ function update(dt) {
   if (G.screen === 'play') {
     if (UI.topScreen()) UI.menuInput(input);
     else if (G.trans) { updateTransition(dt); input.take('do'); input.take('knackTap'); }
-    else playUpdate(dt);
+    else if (G.masks && G.layout) playUpdate(dt);
     if (ticked) {
       for (const w of [G.player, G.roo]) if (w) w.puppet.tick(clock);
       for (const n of G.npcs) n.puppet.tick(clock);
       G.stage?.tick(clock.frame);
+      juice.step(clock.t);
+      landings();
       for (const f of G.finds) { const ph = (clock.frame % 36) / 36; f.glint.material.opacity = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) : 0; f.glint.scale.setScalar(0.04 + 0.05 * Math.sin(Math.min(1, ph / 0.25) * Math.PI)); }
       renderer.shadowMap.needsUpdate = true;
     }

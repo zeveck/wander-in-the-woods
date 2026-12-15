@@ -105,3 +105,7 @@ body.big { --ts: 1.2; }
 #pause::before, #settings::before, #howto::before { height: min(92vh, 460px); }
 .bubble.side::after { display: none; }
 #btnDo.idle { opacity: 0.55; }
+/* juice: a find flying to the journal, the journal giving a wobble */
+.flyer { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: 0 0 10px 3px rgba(255, 230, 150, 0.8); pointer-events: none; z-index: 30; }
+@keyframes wobble { 0% { transform: rotate(0) scale(1); } 25% { transform: rotate(-9deg) scale(1.12); } 50% { transform: rotate(7deg) scale(1.08); } 75% { transform: rotate(-4deg) scale(1.03); } 100% { transform: rotate(0) scale(1); } }
+.hudbtn.wobble { animation: wobble 0.5s steps(6); }
