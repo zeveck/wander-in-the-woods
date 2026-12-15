@@ -70,3 +70,31 @@ Must-fix found: P2/B1 (Tigger and friends with no finds had no bait or present: 
 | B9 | gorse-bush–bridge link dropped (33 links); per-home `homeEdge` for going home |
 | B10 | shadow map updates when a puppet moves |
 | B-nice | clip count 45; tale 15 mist an overlay; finale pans the map stamps; follower crossing rule |
+
+## Final review, round 1 (Playtester, Bug hunter)
+
+Checked by the lead; severities set by "The bar".
+
+| # | Finding | Severity | Outcome |
+|---|---|---|---|
+| B1 | Tale find lost if the page closes during its staged moment (tale applied and saved before the find beat) | must-fix | fix: record the find with the step |
+| B2 | GPU memory grows every screen (sign textures, cache cleared without dispose) | should-fix | fix |
+| B3 | Rabbit's burrow travel not built | should-fix | build it |
+| B4 | Staged moment carries over after Choose a different friend | nice | fix (small) |
+| B5 | Esc/P/Options can't pause during moments | nice | fix |
+| B6 | Music keeps playing in a hidden tab | nice | fix |
+| B7 | Owl can land stuck in water at the Little Island | nice | fix |
+| B8 | Erase progress while muted leaves audio muted | nice | fix |
+| B9 | Controller-only players may get no sound | nice | fix (prompt) |
+| P1 | Exit label over the friend's head; phone pile-up on arrival; bubbles over HUD | should-fix | fix |
+| P2 | Friend hidden behind set pieces/NPCs (no occluder fade) | should-fix | fix |
+| P3 | Journal thin: no clay icons, no Curiosities or Friends pages | should-fix | build |
+| P4 | Tale 9: Pooh hidden in the canopy, balloon left on the ground; doubled gorse line | should-fix | fix |
+| P5 | First honey pot invisible inside the stump | should-fix | fix |
+| P6 | Front halves of dioramas sparse; Sandy Pit flat; Owl's door not visible | should-fix | fix |
+| P7 | Tale objects not tappable / no marker; where-next vague at the place | should-fix | fix |
+| P8 | Choose-a-friend shows dots, not the friends | should-fix | fix |
+| P9 | Keyboard walking catches on round props | should-fix | fix |
+| P10 | Small: Poohstick tufts, Tigger greets absent Roo, long lead-in, Kanga knack label, tale-done tick, Report a bug in pause | nice | fix |
+
+All 19 fixed (fix-systems: B1–B9, P9, P10 partly; fix-look: P1–P8, P10 rest). Checks after: data-check 0 warnings, tale-check 562 pass, wander-sim pass, budget pass (desktop and phone), every friend's tales replayed. A must-fix was found, so a second round follows.
