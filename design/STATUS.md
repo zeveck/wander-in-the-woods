@@ -58,8 +58,8 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - [x] 5 Build: milestones 1–5 done and committed (core; look, audio, map, juice, gamepad, settings, offline; all tales, talk, finds; fixes).
 - [x] 6 Play-test: every place/variant/woods at 1440, 1280, 844, 667; keyboard, mouse, touch, PS5 and Xbox pads; every friend's tales replayed at 1280 and 844; full Pooh run New Game → finale after last change; offline/install/update; first-load filmstrips; all checks pass (data-check 0 warnings, tale-check 562, wander-sim, budget, frame time worst ×1.50). Real-phone fps unknown (ask the person to try ?fps).
 - [x] 7 Final review: two rounds (round 1: 1 must-fix + 18 others; round 2: no must-fix, 13 others), all fixed; checks pass; every friend's tales replayed at 1280 and 844.
-- [ ] 8 Polish (+ walkthrough, trailer): polish review done, all findings fixed (bubbles on phones, title framing, bubble blink, skip prompt, Eeyore floats, 44 px buttons, HUD over menus, map names, compass, journal icon, loading bar). Next: walkthrough, trailer.
-- [ ] 9 Wrap up (+ publish)
+- [x] 8 Polish (+ walkthrough, trailer): polish review done, all findings fixed (bubbles on phones, title framing, bubble blink, skip prompt, Eeyore floats, 44 px buttons, HUD over menus, map names, compass, journal icon, loading bar). Walkthrough (one full Pooh run, 65 pictures) and a 62 s trailer made; the walkthrough's run found a doubled finale line and the promise after the closing cards: both fixed.
+- [x] 9 Wrap up (+ publish): README with making-of, 10 screenshots, social card and GitHub preview, Pages workflow, design screenshots slimmed to 38 MB. Published at https://wanderinthewoods.synapticnoise.com/ (HTTPS on), repo zeveck/wander-in-the-woods, top of synapticnoise.com; plans card Published, walkthrough and trailer pages have Play now, art sheet links the game's files.
 
 - GitHub preview image: to upload (none set)
 - Published: https://wanderinthewoods.synapticnoise.com/ (repo zeveck/wander-in-the-woods)
