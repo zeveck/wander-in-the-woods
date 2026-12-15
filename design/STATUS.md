@@ -44,6 +44,7 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - Game folder: wander-in-the-woods/ (a new folder, next to other projects)
 - Plans page: yes
 - Design shared: https://synapticnoise.com/plans/wander-in-the-woods/
+- Walkthrough: https://synapticnoise.com/plans/wander-in-the-woods/walkthrough/ (committed in the gallery clone, not yet pushed; no Play now button until the game is published)
 - Carry-over from expotition: credit only Milne's two books and Shepard's drawings as the source, and name no film studio anywhere (README, credits, pages, alt text).
 
 ## Phases
@@ -56,5 +57,5 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - [x] 5 Build: milestones 1–5 done and committed (core; look, audio, map, juice, gamepad, settings, offline; all tales, talk, finds; fixes).
 - [x] 6 Play-test: every place/variant/woods at 1440, 1280, 844, 667; keyboard, mouse, touch, PS5 and Xbox pads; every friend's tales replayed at 1280 and 844; full Pooh run New Game → finale after last change; offline/install/update; first-load filmstrips; all checks pass (data-check 0 warnings, tale-check 562, wander-sim, budget, frame time worst ×1.50). Real-phone fps unknown (ask the person to try ?fps).
 - [x] 7 Final review: two rounds (round 1: 1 must-fix + 18 others; round 2: no must-fix, 13 others), all fixed; checks pass; every friend's tales replayed at 1280 and 844.
-- [ ] 8 Polish (+ walkthrough, trailer)
+- [ ] 8 Polish (+ walkthrough, trailer): polish review done, all findings fixed (bubbles on phones, title framing, bubble blink, skip prompt, Eeyore floats, 44 px buttons, HUD over menus, map names, compass, journal icon, loading bar). Next: walkthrough, trailer.
 - [ ] 9 Wrap up (+ publish)

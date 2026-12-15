@@ -1891,8 +1891,8 @@
           "id": "sit",
           "trigger": {"type": "do", "place": "enchanted-place", "spot": "sit"},
           "label": "Sit down",
-          "actions": [{"stage": "enchanted"}, {"done": true}],
-          "say": [
+          "actions": [
+            {"say": [
             {
               "who": "robin",
               "line": "Pooh, promise you won't forget about me, ever.",
@@ -1911,12 +1911,10 @@
                 "kanga": null,
                 "tigger": null
               }
-            },
-            {
-              "who": "@you",
-              "line": "...in that enchanted place on the top of the Forest, a little boy and his Bear will always be playing.",
-              "thought": true
             }
+          ]},
+            {"stage": "enchanted"},
+            {"done": true}
           ]
         }
       ]

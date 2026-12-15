@@ -210,7 +210,7 @@ export function makeTales(W, G) {
   // ---------------------------------------------------------------- running steps
   const sayLines = (id, lines, extra = {}) => (lines || []).map((l) => {
     let who = l.who;
-    let text = l.for?.[me()] ?? l.line;
+    let text = l.for && me() in l.for ? l.for[me()] : l.line;
     if (text == null) return null;
     if (who === '@npc') who = extra.npc;
     if (who === '@partner') { who = partnerOf(id); if (!who) { who = me(); if (l.alone) text = l.alone; } }
