@@ -55,6 +55,6 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - [x] 4 Art and audio: 113 clay models (8 friends, Christopher Robin, Heffalump, Woozle, 9 creatures, 18 trees/tree-houses, 34 places/props/undergrowth, 41 finds and props), 10 backdrops + journal paper, 11 music, 10 ambience, 11 pips/chime, 76 effects. $21.58 of $50. Walk speeds re-set from measured clip speeds. Art sheet: https://synapticnoise.com/plans/wander-in-the-woods/art/. Pooh's larder: in code.
 - [x] 5 Build: milestones 1–5 done and committed (core; look, audio, map, juice, gamepad, settings, offline; all tales, talk, finds; fixes).
 - [x] 6 Play-test: every place/variant/woods at 1440, 1280, 844, 667; keyboard, mouse, touch, PS5 and Xbox pads; every friend's tales replayed at 1280 and 844; full Pooh run New Game → finale after last change; offline/install/update; first-load filmstrips; all checks pass (data-check 0 warnings, tale-check 562, wander-sim, budget, frame time worst ×1.50). Real-phone fps unknown (ask the person to try ?fps).
-- [ ] 7 Final review
+- [x] 7 Final review: two rounds (round 1: 1 must-fix + 18 others; round 2: no must-fix, 13 others), all fixed; checks pass; every friend's tales replayed at 1280 and 844.
 - [ ] 8 Polish (+ walkthrough, trailer)
 - [ ] 9 Wrap up (+ publish)
