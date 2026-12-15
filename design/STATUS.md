@@ -43,6 +43,7 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - Available: imagegen2, nanogen, audiogen, anim8gen, claygen, playwright-cli, ffmpeg, Pillow; 32 cores, 47 GB
 - Game folder: wander-in-the-woods/ (a new folder, next to other projects)
 - Plans page: yes
+- Trailer: media/trailer.mp4 (62 s); page: https://synapticnoise.com/plans/wander-in-the-woods/trailer/
 - Design shared: https://synapticnoise.com/plans/wander-in-the-woods/
 - Walkthrough: https://synapticnoise.com/plans/wander-in-the-woods/walkthrough/ (committed in the gallery clone, not yet pushed; no Play now button until the game is published)
 - Carry-over from expotition: credit only Milne's two books and Shepard's drawings as the source, and name no film studio anywhere (README, credits, pages, alt text).
@@ -59,3 +60,6 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - [x] 7 Final review: two rounds (round 1: 1 must-fix + 18 others; round 2: no must-fix, 13 others), all fixed; checks pass; every friend's tales replayed at 1280 and 844.
 - [ ] 8 Polish (+ walkthrough, trailer): polish review done, all findings fixed (bubbles on phones, title framing, bubble blink, skip prompt, Eeyore floats, 44 px buttons, HUD over menus, map names, compass, journal icon, loading bar). Next: walkthrough, trailer.
 - [ ] 9 Wrap up (+ publish)
+
+- GitHub preview image: to upload (none set)
+- Published: https://wanderinthewoods.synapticnoise.com/ (repo zeveck/wander-in-the-woods)

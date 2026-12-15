@@ -4,8 +4,7 @@
 
 Choose one of the friends from A. A. Milne's two Pooh books (Pooh, Piglet, Eeyore, Owl, Rabbit, Kanga and Roo, or Tigger) and wander the Forest as them, one little clay diorama at a time. Play Poohsticks, track the Woozles, help build a house for Eeyore, get gloriously lost in the woods, and always find your way home: three steps South and you're back at your own front door. Nobody is ever hurt and nothing can be failed. There is only finding.
 
-<!-- PLAY-LINK -->
-**Play it locally** in your browser: see [Playing locally](#playing-locally). No install, and it works on desktop and on phones.
+**[▶ Play A Wander in the Woods](https://wanderinthewoods.synapticnoise.com/)** in your browser. No install, works on desktop and on phones (and with a controller).
 
 ![The title screen: the friends outside Pooh's house](media/screenshots/title.jpg)
 
@@ -67,8 +66,8 @@ A Wander in the Woods was made by [Claude Code](https://claude.com/claude-code) 
 > The explicit paths, the places and the things to find are all data, so more paths, places and finds can be added later without changing the code. Make the first set enough to fill out a satisfying first game.
 >
 > Each friend has their own home, things they love to find and collect (Pooh's honey pots, Piglet's haycorns, Eeyore's thistles, Owl's letters, Rabbit's carrots and his Relations, Kanga and Roo's things, Tigger's search for what Tiggers like), and a way of moving that suits them. Some places are only reachable, or only make sense, for certain friends. Along the paths are little puzzles and gentle challenges from the books (Poohsticks, catching a Heffalump, tracking the Woozles, finding Eeyore's tail, a house for Eeyore, Piglet entirely surrounded by water, getting Tigger down from the tree) and small moments where friends meet and talk in Milne's voice. A journal keeps what you've found, and progress is saved.
-
-with gamegen's options to share the design, make an art sheet, a walkthrough and a trailer, add controller support and a Report a bug button, and publish it when done.
+>
+> --share-design --art-sheet --walkthrough --trailer --gamepad --feedback --publish --budget 50 --no-confirm
 
 Then, to rename it:
 

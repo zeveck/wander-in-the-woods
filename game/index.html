@@ -17,11 +17,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="A Wander in the Woods">
 <meta property="og:description" content="Choose a friend and wander the Forest of Milne's Pooh books, one little clay diorama at a time.">
-<meta property="og:image" content="social-card.jpg">
+<link rel="canonical" href="https://wanderinthewoods.synapticnoise.com/">
+<meta property="og:url" content="https://wanderinthewoods.synapticnoise.com/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://wanderinthewoods.synapticnoise.com/social-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Pooh, Piglet, Eeyore, Owl, Rabbit, Kanga and Roo, Tigger and Christopher Robin outside Pooh's house in the Forest">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wanderinthewoods.synapticnoise.com/social-card.jpg">
 <script src="vendor/report.js"></script>
 <script src="pwa.js"></script>
 <script type="importmap">
@@ -63,6 +67,8 @@
       <button data-act="settings">Settings</button>
       <button data-act="credits">Credits</button>
     </div>
+    <a class="corner-link left" href="https://synapticnoise.com/" target="_blank" rel="noopener" title="More games at synapticnoise.com">synapticnoise.com</a>
+    <a class="corner-link right" href="https://github.com/zeveck/wander-in-the-woods" target="_blank" rel="noopener" title="A Wander in the Woods on GitHub: how it was made">GitHub</a>
   </section>
 
   <section id="choose" class="screen" data-screen hidden>
@@ -171,7 +177,7 @@
 <div id="pwaNote" hidden></div>
 <script type="module" src="src/main.js"></script>
 <script type="module" src="vendor/gh-feedback.js"></script>
-<gh-feedback id="report" trigger="none" repo="" template="bug.yml"
+<gh-feedback id="report" trigger="none" repo="zeveck/wander-in-the-woods" template="bug.yml"
   heading="Report a bug" types="bug,feature" theme="light" color="#b8862f"></gh-feedback>
 </body>
 </html>

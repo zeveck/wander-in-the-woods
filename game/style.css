@@ -72,6 +72,11 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #title { justify-content: flex-start; padding-top: 6vh; }
 #title h1 { margin: 0; font-size: clamp(40px, 9vh, 76px); line-height: 0.95; text-align: center; font-weight: normal; color: #fdf6e4; text-shadow: 0 2px 4px rgba(40, 25, 10, 0.75), 0 0 24px rgba(40, 25, 10, 0.45); }
 #title .press { margin: 4px 0; font-size: 20px; color: #fdf6e4; text-shadow: 0 1px 3px rgba(30, 20, 10, 0.9); }
+#title .corner-link { position: absolute; bottom: calc(8px + env(safe-area-inset-bottom)); font-size: 15px; color: rgba(253, 246, 228, 0.78); text-decoration: none; text-shadow: 0 1px 3px rgba(30, 20, 10, 0.9); z-index: 2; }
+#title .corner-link:hover, #title .corner-link:focus-visible { color: #fdf6e4; text-decoration: underline; }
+#title .corner-link.left { left: calc(12px + env(safe-area-inset-left)); }
+#title .corner-link.right { right: calc(12px + env(safe-area-inset-right)); }
+@media (max-height: 500px) { #title .corner-link { font-size: 12px; bottom: calc(4px + env(safe-area-inset-bottom)); } }
 #title .menu { margin-top: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; }
 .menu { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .menu.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
