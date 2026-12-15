@@ -27,6 +27,9 @@ const findings = [];
 async function shot(name) {
   await page.evaluate(() => { const g = window.__game; g.quiet(false); g.step(0, true); g.quiet(true); });
   await page.screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 80 });
+  // a tale's card on a plain arrival is a stray (each screen here is just walked into)
+  const card = await page.evaluate(() => window.__game.state().card);
+  if (card && !name.startsWith('morning-')) findings.push({ name, found: [`card: "${card}"`] });
   if (scan) {
     await page.evaluate(() => { const g = window.__game; g.quiet(false); });
     await page.addScriptTag({ path: scan });

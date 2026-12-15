@@ -174,7 +174,7 @@ export function makeStaging(ctx) {
         cur = { name, def, ops: ops.map((o) => ({ ...o, started: false })), t: 0, dur, actors: {}, making: {}, moves: [], resolve, pending: 0 };
         held = 0;
         ctx.skipHint(true);
-        if (def.shot !== undefined) ctx.cam.taleShot(def.shot !== null, def.shot ?? 0);
+        if (def.shot !== undefined) ctx.cam.taleShot(def.shot !== null, def.shot ?? 0, def.lift || 0);
         const you = ctx.you(); you.stop?.(); you.anim = null;
       });
     },

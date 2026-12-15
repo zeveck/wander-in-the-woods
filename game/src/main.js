@@ -214,7 +214,7 @@ async function enterNow(loc, arrive, { event = null, keepPos = null } = {}) {
   await Sound.screen(G, L, loc);
   const bee = (L.pieces || []).find((p) => p.role === 'bee-tree');
   await juice.setScreen(L, { evening: G.lightName === 'evening', rain: L.weather === 'rain', beeTree: bee ? bee.at : null, field: st.field });
-  cam.update(who.pos, 0, true);
+  cam.update(who.pos, 0, true, who.flying ? 0 : who.y || 0);
   UI.showPlaceName(L.name);
   UI.setStreak(G.visit.streak);
   renderer.shadowMap.needsUpdate = true;
@@ -990,7 +990,7 @@ function render() {
   if (G.screen === 'play' && G.player) {
     G.player.draw(); G.roo?.draw();
     for (const n of G.npcs) n.puppet.place(n.pos[0], n.pos[1], G.layout.grid.deckAt(n.pos[0], n.pos[1]) + (n.y || 0));
-    cam.update(me().pos, 1 / 60);
+    cam.update(me().pos, 1 / 60, false, me().flying ? 0 : me().y || 0);
     overlays();
   } else if (G.title) for (const p of G.title.cast) p.place(p.holder.position.x, p.holder.position.z);
   lens.render(clock.frame);

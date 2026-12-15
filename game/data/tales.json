@@ -2224,7 +2224,11 @@
               "actions": [{"stage": "medicine"}, {"unpark": true}, {"unflag": "pigletInPouch"}, {"done": true}],
               "say": [
                 {"who": "robin", "line": "Hallo, Piglet!"},
-                {"who": "@you", "line": "\"I'm Piglet! He said so! I'm going home!\" And Piglet was out of the door before anybody could stop him.", "thought": true},
+                {
+                  "who": "@you",
+                  "line": "\"I'm Piglet! He said so! I'm going home!\" And Piglet was out of the door before anybody could stop him.",
+                  "thought": true
+                },
                 {"who": "roo", "line": "Mama! Rabbit taught me to jump!"},
                 {"who": "@you", "line": "Did he, dear? How kind of him."}
               ]
@@ -2612,7 +2616,8 @@
         },
         {"t": 0.6, "who": "robin", "clip": "wave"},
         {"t": 0.4, "who": "@you", "face": "stand:branch"},
-        {"t": 0.4, "who": "@partner", "face": "stand:branch"}
+        {"t": 0.4, "who": "@partner", "face": "stand:branch"},
+        {"t": 2.4, "who": "robin", "clip": "sit"}
       ]
     },
     "woozle-peek": {
@@ -2945,6 +2950,7 @@
     },
     "roo-climbs": {
       "shot": 0.15,
+      "lift": 0.4,
       "ops": [
         {"t": 0, "who": "@you", "node": "roo", "visible": false},
         {

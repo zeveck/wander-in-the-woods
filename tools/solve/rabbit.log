@@ -27,6 +27,9 @@ stage enchanted
 1:pick2 do poohsticks-bridge
 1:drop2 do poohsticks-bridge
 1:arrive-tigger do poohsticks-bridge
+11:tell talk kangas-house
+11:tell talk kangas-house
+11:tell talk kangas-house
 11:tell talk gloomy-place
 11:tell talk gloomy-place
 4:bell do owls-house
@@ -82,12 +85,8 @@ stage enchanted
 6:build source pine-wood
 6:build do pooh-corner
 6:build do pooh-corner
-11:tell talk piglets-house
-11:tell talk piglets-house
 11:tell talk owls-house
 11:tell talk owls-house
-11:tell talk christopher-robins
-11:tell talk christopher-robins
 11:pooh talk pooh-house
 11:pooh talk pooh-house
 null:null morning rabbits-house
