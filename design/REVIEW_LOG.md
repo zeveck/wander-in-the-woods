@@ -118,3 +118,21 @@ No must-fix. Every round-1 fix holds. To fix:
 | R11 | Two neighbouring woods screens share a name | nice |
 | R12 | Tale 11: identical replies; Small on Pooh's back unseen | nice |
 | R13 | Bee tree fades away during the balloon float; Heffalump glimpse not shown | nice |
+
+### Round 2 fixes
+
+| # | Fix |
+|---|---|
+| R1 | Journal page scrolls by right stick, up/down when no button is that way, Page Up/Down, Home, End (ui.js, input.js) |
+| R2 | Burrow: a plain list ("Stay here" last) on short screens; the desktop ring fills its height |
+| R3 | Map fits its page both ways; on a short screen a well-visited map keeps a readable size and scrolls; rows 116 apart |
+| R4 | Offers per friend (`{ default, <friend> }`), none about the friend themself; the arrival thought comes first (arrival thoughts were also skipped after every path exit: fixed) |
+| R5 | Tale 16 as Piglet: Roo hops out to Rabbit first and stays at the Sandy Pit for the bath (step cast) |
+| R6 | A jar of haycorns on Piglet's table; Owl's notebook by his door |
+| R7 | `{at_<npc>}` in tale lines; talk hints that name a moved friend's home name where they really are |
+| R8 | No burrow while tale beats hold the exits |
+| R9 | Back and Pause ignored while a friend loads |
+| R10 | "Kanga and Roo live"; up from Start returns to the chosen friend; the last wave stops; choose shot frames all seven |
+| R11 | A woods screen never shares a name with the one you came from (or the one before) |
+| R12 | Tale 11: each friend Told answers in their own voice; Small on Pooh's shoulder in a closer shot |
+| R13 | Trees behind a floating friend stay solid; Piglet glimpses the real Heffalump between the back trees |
