@@ -805,7 +805,7 @@
       "kind": "own",
       "model": "feather",
       "place": "kangas-house",
-      "at": [0.15, -0.32],
+      "at": [0.2, -0.24],
       "spot": "roo-bench",
       "needs": "roo",
       "name": "A feather",

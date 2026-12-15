@@ -214,6 +214,7 @@ export function fadeTo(opacity, name = null) {
   el.fade.style.opacity = opacity;
   if (name != null) el.fadeName.textContent = name;
 }
-export function showCard(title, sub = '') { el.card.hidden = false; el.card.querySelector('.title').textContent = title; el.card.querySelector('.sub').textContent = sub; }
+// a tale's card ("In Which ...") is stamped with a tick
+export function showCard(title, sub = '') { el.card.hidden = false; el.card.classList.toggle('done', /^In Which/.test(title)); el.card.classList.remove('stamp'); void el.card.offsetWidth; el.card.classList.add('stamp'); el.card.querySelector('.title').textContent = title; el.card.querySelector('.sub').textContent = sub; }
 export function hideCard() { el.card.hidden = true; }
 export { $, $$ };

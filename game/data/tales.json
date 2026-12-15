@@ -255,11 +255,11 @@
         "eeyore": {"by": "piglet", "line": "Poohsticks, Eeyore? At the bridge. It's just West of here."},
         "owl": {
           "by": "pooh",
-          "line": "Poohsticks, Owl? At the bridge. It's South, East, South, East, then South and East."
+          "line": "Poohsticks, Owl? At the bridge, down at the bottom of the Forest. South and East, mostly. You could fly it."
         },
         "rabbit": {
           "by": "pooh",
-          "line": "Poohsticks, Rabbit? At the bridge. It's West, South and East to Kanga's, then South, South, and West."
+          "line": "Poohsticks, Rabbit? At the bridge. By way of Kanga's, then South, and South again."
         },
         "kanga": {
           "by": "piglet",
@@ -2357,6 +2357,7 @@
         {
           "t": 0.2,
           "who": "stick-a",
+          "tuft": "#c8453a",
           "model": "stick",
           "scale": 1,
           "at": [-0.05, -0.24],
@@ -2367,6 +2368,7 @@
         {
           "t": 0.3,
           "who": "stick-b",
+          "tuft": "#4a78b0",
           "model": "stick",
           "scale": 1,
           "at": [0.07, -0.24],
@@ -2377,7 +2379,9 @@
         {"t": 0.7, "cue": "plop"},
         {"t": 0.9, "who": "stick-a", "to": [-0.05, 0], "dur": 2.4},
         {"t": 0.9, "who": "stick-b", "to": [0.07, 0], "dur": 2.6},
-        {"t": 0.9, "who": "@you", "face": [0, 1]}
+        {"t": 0.9, "who": "@you", "face": [0, 1]},
+        {"t": 1.3, "who": "@partner", "to": [0.2, 0.15], "dur": 1.1},
+        {"t": 2.5, "who": "@partner", "face": [0, 1]}
       ]
     },
     "poohsticks-race": {
@@ -2389,6 +2393,7 @@
           "t": 0.4,
           "if": "won",
           "who": "stick-a",
+          "tuft": "#c8453a",
           "model": "stick",
           "scale": 1,
           "at": [-0.05, 0.26],
@@ -2400,6 +2405,7 @@
           "t": 1.1,
           "if": "won",
           "who": "stick-b",
+          "tuft": "#4a78b0",
           "model": "stick",
           "scale": 1,
           "at": [0.07, 0.26],
@@ -2411,6 +2417,7 @@
           "t": 0.4,
           "if": "!won",
           "who": "stick-b",
+          "tuft": "#4a78b0",
           "model": "stick",
           "scale": 1,
           "at": [0.07, 0.26],
@@ -2422,6 +2429,7 @@
           "t": 1.1,
           "if": "!won",
           "who": "stick-a",
+          "tuft": "#c8453a",
           "model": "stick",
           "scale": 1,
           "at": [-0.05, 0.26],

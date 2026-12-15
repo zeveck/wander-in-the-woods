@@ -8,7 +8,9 @@
 //        cue(name), skipHint(on), done() }
 
 import * as THREE from 'three';
+import { clay } from '../vendor/claygen/kit/clay.js';
 const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+const TUFT = new THREE.IcosahedronGeometry(0.009, 1); TUFT.userData.shared = true;
 
 const MAX = 40;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -134,6 +136,16 @@ export function makeStaging(ctx) {
     if (op.hide) a.obj.visible = false;
     if (op.show) a.obj.visible = true;
     if (op.node) a.puppet?.setNodeVisible(op.node, op.visible !== false);
+    // a coloured wool tuft at one end (Poohsticks: yours and theirs)
+    if (op.tuft && !a.tuft) {
+      a.obj.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(a.obj), end = new THREE.Vector3(b.max.x - 0.006, b.max.y, (b.min.z + b.max.z) / 2);
+      const t = new THREE.Group(), m = clay(op.tuft, { boil: 0, prints: 0.3 });
+      for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(TUFT, m); p.position.set(Math.cos(i * 2.1) * 0.005, 0.004 + i * 0.002, Math.sin(i * 2.1) * 0.005); t.add(p); }
+      a.obj.worldToLocal(end); t.position.copy(end);
+      const k = 1 / (a.obj.getWorldScale(_s).x || 1); t.scale.setScalar(k);
+      a.obj.add(t); a.tuft = t;
+    }
     if (op.clip && a.puppet) a.puppet.play(op.clip, { restart: true });
     if (op.face !== undefined && a.puppet && !op.model) {
       const f = op.face;
