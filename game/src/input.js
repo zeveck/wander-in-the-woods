@@ -15,7 +15,9 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
   const DO_KEYS = ['Space', 'Enter', 'KeyE'], KNACK_KEYS = ['KeyQ', 'KeyK', 'KeyX'];
   const now = () => performance.now();
 
+  const reportOpen = () => !!window.gameReport?.isOpen?.();
   addEventListener('keydown', (e) => {
+    if (reportOpen()) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (window.otherDevices?.isOpen?.()) return;
     st.device = 'keyboard';
@@ -35,7 +37,7 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
   });
   addEventListener('blur', () => keys.clear());
 
-  addEventListener('pointerdown', (e) => { st.device = e.pointerType === 'touch' ? 'touch' : e.pointerType === 'pen' ? 'touch' : 'mouse'; }, true);
+  addEventListener('pointerdown', (e) => { if (reportOpen()) return; st.device = e.pointerType === 'touch' ? 'touch' : e.pointerType === 'pen' ? 'touch' : 'mouse'; }, true);
   function knackPress() { st.knackDown = now(); st.knackT = 0; st.knackHoldFired = false; }
   function knackRelease() {
     if (st.knackDown == null) return;
@@ -46,6 +48,7 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
   // ---- touch and mouse on the canvas: taps walk; a drag in the left half is a floating stick
   const pointers = new Map();
   canvas.addEventListener('pointerdown', (e) => {
+    if (reportOpen()) return;
     st.device = e.pointerType === 'touch' ? 'touch' : 'mouse';
     latch.any = true;
     pointers.set(e.pointerId, { x0: e.clientX, y0: e.clientY, t0: now(), x: e.clientX, y: e.clientY, stick: false });
@@ -88,7 +91,7 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
 
   // ---- gamepad
   addEventListener('gamepadconnected', () => { st.padSeen = true; });
-  addEventListener('gamepaddisconnected', () => { st.padGone = true; });
+  addEventListener('gamepaddisconnected', () => { st.padGone = true; st.padId = null; });
   function pollPad() {
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
     const pad = pads[0];
@@ -99,7 +102,10 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
     st.padId = pad.id;
     st.padKind = PAD_XBOX.test(pad.id) ? 'xbox' : PAD_PS.test(pad.id) ? 'ps' : PAD_NIN.test(pad.id) ? 'nintendo' : 'xbox';
     const pressed = (i) => b[i] && !prev[i];
+    st.padStandard = pad.mapping === 'standard';
     if (first) { st.padPrev = b; return pad; }   // the waking press presses nothing
+    // while the bug report is open, only the right face button does anything: it closes the form
+    if (reportOpen()) { if (b[1] && !prev[1]) window.gameReport.close?.(); st.padPrev = b; return null; }
     if (b.some((x, i) => x && !prev[i])) { st.device = 'gamepad'; latch.any = true; }
     if (pressed(0)) { set('do'); set('confirm'); }
     if (pressed(2)) knackPress();
@@ -145,6 +151,9 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
     take(k) { const v = latch[k]; latch[k] = false; return v; },
     peek(k) { return latch[k]; },
     clear() { for (const k in latch) latch[k] = false; },
+    // let go of everything (the bug report opening, the window losing focus)
+    releaseAll() { keys.clear(); for (const k in latch) latch[k] = false; st.knackDown = null; st.stick = null; st.move = [0, 0]; this.move = [0, 0]; pointers.clear(); hideStick(); },
+    padGone() { const g = st.padGone; st.padGone = false; return g; },
     knackHeld: () => st.knackDown != null,
     device: () => st.device,
     // simulated presses for the debug hook

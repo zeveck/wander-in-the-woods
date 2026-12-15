@@ -722,25 +722,49 @@ UI.onAction(async (screen, act) => {
     else if (act?.startsWith('pick:')) choosePick(act.slice(5));
     else if (act === 'start' || act === 'carry') { const id = G.chosen; UI.closeAll(); await startFriend(id, { carryOn: act === 'carry' }); }
   } else if (screen === 'pause') {
-    if (act === 'resume' || act === 'back') { UI.closeScreen('pause'); audio.paused(false); }
+    if (act === 'resume' || act === 'back') { UI.closeScreen('pause'); audio.paused(false); window.gameReport?.resumed(); }
     else if (act === 'journal') { UI.closeScreen('pause'); openJournal(); }
     else if (act === 'howto' || act === 'settings') openSub(act);
+    else if (act === 'report') window.gameReport?.open();
     else if (act === 'choose') { UI.closeAll(); toTitle(); openChoose(); }
     else if (act === 'title') { UI.closeAll(); toTitle(); }
   } else if (screen === 'journal') { UI.closeScreen('journal'); audio.sfx('journal-close'); }
   else if (screen === 'settings') {
     const s = G.save.settings;
-    if (act === 'mute') s.mute = !s.mute;
+    const vol = (k, d) => { s[k] = Math.round(Math.max(0, Math.min(1, (s[k] ?? 0.8) + d)) * 10) / 10; };
+    if (act === 'music' || act === 'sounds') { vol(act, (s[act] ?? 0.8) >= 1 ? -1 : 0.2); }
+    else if (act === 'music:-' || act === 'sounds:-') vol(act.slice(0, -2), -0.1);
+    else if (act === 'music:+' || act === 'sounds:+') vol(act.slice(0, -2), 0.1);
+    else if (act === 'mute') s.mute = !s.mute;
+    else if (act === 'vibration') { s.vibration = !s.vibration; rumble(s.vibration, 0.4, 120); }
+    else if (act === 'controls') { openSub('howto'); return; }
+    else if (act === 'install') { await window.gamePwa?.install(); }
+    else if (act === 'update') { window.gamePwa?.check(true); setTimeout(settingsLabels, 1500); }
+    else if (act === 'report') { window.gameReport?.open(); return; }
     else if (act === 'reduce') { s.reduceMotion = !s.reduceMotion; cam.state.reduce = s.reduceMotion; }
     else if (act === 'text') { s.textSize = s.textSize === 'large' ? 'normal' : 'large'; document.body.classList.toggle('big', s.textSize === 'large'); }
     else if (act === 'erase') { if (G.eraseAsk) { clearSave(); G.save = freshSave(); G.eraseAsk = false; } else G.eraseAsk = true; }
     else if (act === 'back') { UI.closeScreen('settings'); return; }
-    writeSave(G.save); settingsLabels();
+    writeSave(G.save); settingsLabels(); audio.setSettings(s); muteIcon();
   } else if (act === 'back') UI.closeScreen(screen);
 });
 function settingsLabels() {
   const s = G.save.settings, q = (a) => document.querySelector(`#settings [data-act="${a}"]`);
-  q('mute').textContent = s.mute ? 'Sound: off' : 'Sound: on';
+  const dots = (v) => '<span class="dots">' + '●'.repeat(Math.round((v ?? 0.8) * 5)) + '○'.repeat(5 - Math.round((v ?? 0.8) * 5)) + '</span>';
+  q('music').innerHTML = 'Music ' + dots(s.music);
+  q('sounds').innerHTML = 'Sounds ' + dots(s.sounds);
+  q('mute').textContent = s.mute ? 'Mute all: on' : 'Mute all: off';
+  q('vibration').textContent = s.vibration === false ? 'Vibration (controller): off' : 'Vibration (controller): on';
+  const P = window.gamePwa, app = document.querySelector('#settings .app-sec');
+  app.hidden = !P?.showApp();
+  if (P) {
+    q('install').hidden = !P.canInstall();
+    app.querySelector('.ios').hidden = !P.iosHint();
+    q('update').hidden = P.state === 'dev' || P.state === 'none';
+    app.querySelector('.status').textContent = P.statusLine?.() || '';
+    app.querySelector('.version').textContent = P.versionLine?.() || '';
+  }
+  q('report').hidden = !window.gameReport?.shown();
   q('reduce').textContent = s.reduceMotion ? 'Reduce motion: on' : 'Reduce motion: off';
   q('text').textContent = s.textSize === 'large' ? 'Text size: large' : 'Text size: normal';
   q('erase').textContent = G.eraseAsk ? 'Really erase everything?' : 'Erase all progress';
@@ -752,12 +776,25 @@ function openSub(id) {
     document.querySelector('#howto .howto-body').innerHTML = d === 'touch'
       ? '<p>Tap the ground to walk there, or drag on the left for a stick.</p><p>Tap a friend or a find to walk over to it.</p><p><b>Do</b> talks, picks up and uses. <b>Knack</b> is your special thing; hold it to wonder where next.</p>'
       : d === 'gamepad'
-        ? '<p>Left stick or d-pad to walk.</p><p>Bottom button: Do. Left button: Knack (hold it to wonder where next).</p><p>Top button: Journal. Options: Pause. Right button: Back.</p>'
+        ? (() => {
+          const k = input.state.padKind, n = k === 'ps' ? ['✕', '○', '□', '△', 'Options'] : k === 'nintendo' ? ['B', 'A', 'Y', 'X', '+'] : ['A', 'B', 'X', 'Y', 'Menu'];
+          return `<p>Left stick or d-pad to walk.</p><p>${n[0]}: Do. ${n[2]}: Knack (hold it to wonder where next).</p><p>${n[3]}: Journal. ${n[4]}: Pause. ${n[1]}: Back.</p>`
+            + (input.state.padStandard === false ? '<p>Controllers work best in Chrome or Edge.</p>' : '');
+        })()
         : '<p>WASD or the arrow keys to walk; or click the ground.</p><p>Space, E or Enter: Do. Q, K or X: Knack (hold it to wonder where next).</p><p>J: Journal. Esc or P: Pause. M: Mute.</p>';
+    if (window.gameReport?.shown()) document.querySelector('#howto .howto-body').innerHTML += '<p>Found a bug? Pause and pick Report a bug, or press Ctrl+Shift+F.</p>';
   }
   UI.openScreen(id);
 }
-function openPause() { audio.paused(true); UI.openScreen('pause'); G.player?.stop(); input.take('back'); input.take('confirm'); }
+function muteIcon() { document.getElementById('btnMute').classList.toggle('muted', !!G.save.settings.mute); }
+document.getElementById('btnMute').addEventListener('click', (e) => { e.stopPropagation(); G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); audio.setSettings(G.save.settings); muteIcon(); });
+function openPause(note = '') {
+  if (UI.topScreen() === 'pause') return;
+  render(); window.gameReport?.snapshot();
+  document.querySelector('#pause [data-act="report"]').hidden = !window.gameReport?.shown();
+  let n = document.querySelector('#pause .note'); if (!n) { n = document.createElement('p'); n.className = 'note'; document.querySelector('#pause h2').after(n); }
+  n.textContent = note; n.hidden = !note;
+  audio.paused(true); UI.openScreen('pause'); G.player?.stop(); input.take('back'); input.take('confirm'); }
 function openJournal() {
   const f = fs(), fr = FR[G.friend];
   const j = document.getElementById('journal');
@@ -850,10 +887,24 @@ function landings() {
     w._wasUp = up;
   }
 }
+// "Update ready: Restart" (and "Installed!") on calm screens only, never in play
+function pwaNote() {
+  const P = window.gamePwa, el = document.getElementById('pwaNote');
+  if (!P || !el) return;
+  const calm = G.screen !== 'play' || !!UI.topScreen();
+  const text = P.currentNotice?.() || (P.ready ? 'Update ready: Restart' : null);
+  const show = calm && !!text;
+  if (el.hidden !== !show) el.hidden = !show;
+  if (show && el.textContent !== text) el.textContent = text;
+}
+document.getElementById('pwaNote').addEventListener('click', () => { if (window.gamePwa?.ready) window.gamePwa.restart(() => writeSave(G.save)); });
 function update(dt) {
   input.poll(dt);
-  if (input.take('mute')) { G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); audio.setSettings(G.save.settings); UI.setMuteIcon?.(G.save.settings.mute); }
+  if (input.take('mute')) { G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); audio.setSettings(G.save.settings); muteIcon(); }
   if (input.peek('any')) audio.unlock();
+  // a controller unplugged mid-game pauses, and says so
+  if (input.padGone() && G.screen === 'play' && !UI.topScreen()) openPause('Controller disconnected');
+  pwaNote();
   const ticked = clock.tick(dt);
   if (ticked && G.screen === 'play' && G.player && !G.trans) Sound.tick(G, me(), clock.frame);
   if (G.screen === 'play') {
@@ -924,7 +975,7 @@ window.__game = {
     finds: G.friend ? [...fs().finds] : [], findsHere: G.finds.map((f) => ({ id: f.id, at: f.at, visible: f.obj.visible, needs: f.needs })),
     npcsHere: G.npcs.map((n) => n.id), bubble: UI.bubbleOpen() ? document.querySelector('#bubble .text').textContent : null,
     exits: G.layout ? Object.fromEntries(DIRS.map((d) => [d, { kind: G.layout.edges[d].kind, label: exitLabel(d) }])) : null,
-    light: G.lightName, screens: G.screens, input: input.device(), pad: input.state.padId, transition: G.trans?.phase || null, ready: !G.trans && !!G.stage,
+    light: G.lightName, screens: G.screens, input: input.device(), pad: input.state.padId, settings: { ...G.save.settings }, transition: G.trans?.phase || null, ready: !G.trans && !!G.stage,
     lastExit: G.lastExit || null,
   }),
   frames: () => G.frameLog,
@@ -991,5 +1042,12 @@ requestAnimationFrame(loop);
 render();
 UI.el.loading.classList.add('gone');
 setTimeout(() => UI.el.loading.remove(), 500);
+muteIcon();
+window.gameReport?.setup({ game: 'A Wander in the Woods', key: 'waw', visibility: 'on', state: () => window.__game.state(),
+  pause: () => { if (G.screen === 'play' && !UI.topScreen()) openPause(); },
+  grab: () => { render(); return new Promise((r) => renderer.domElement.toBlob(r, 'image/png')); },
+  releaseAll: () => input.releaseAll() });
+// offline copy and updates: registered once the first screen and its sounds are in
+setTimeout(() => window.gamePwa?.registerWorker(), 3000);
 // load the rest of the models in the background
 preload(Object.entries(W.data.models.models).filter(([, m]) => m.status === 'ready').map(([id]) => id));

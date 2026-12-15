@@ -12,6 +12,18 @@
 <title>A Wander in the Woods: a claymation-style wander through the Forest</title>
 <meta name="description" content="Choose a friend, step out of your front door, and wander the Forest of Milne's Pooh books one little clay diorama at a time: play Poohsticks, track Woozles, get gloriously lost and always find your way home.">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="A Wander in the Woods">
+<meta property="og:description" content="Choose a friend and wander the Forest of Milne's Pooh books, one little clay diorama at a time.">
+<meta property="og:image" content="social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pooh in clay outside his house in the Forest">
+<meta name="twitter:card" content="summary_large_image">
+<script src="vendor/report.js"></script>
+<script src="pwa.js"></script>
 <script type="importmap">
 { "imports": { "three": "./vendor/claygen/three/three.module.js", "three/addons/": "./vendor/claygen/three/addons/" } }
 </script>
@@ -26,6 +38,7 @@
     <div id="placeName" class="fell"></div>
     <div id="hudRight">
       <div id="compass" aria-label="Compass"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="#f4ead2" stroke="#8a7458" stroke-width="2"/><path d="M28 9 L32 28 L28 47 L24 28 Z" fill="#c9b48e" stroke="#6e5a40" stroke-width="1"/><text x="28" y="8.5" font-size="8" text-anchor="middle" fill="#3a2e25">N</text><text x="28" y="54.5" font-size="8" text-anchor="middle" fill="#3a2e25">S</text><g id="streakDots"><circle cx="18" cy="44" r="2.6"/><circle cx="28" cy="40.5" r="2.6"/><circle cx="38" cy="44" r="2.6"/></g></svg></div>
+      <button id="btnMute" class="hudbtn small" aria-label="Mute"><span class="ico-sound"></span></button>
       <button id="btnJournal" class="hudbtn" aria-label="Journal"><span class="ico-book"></span></button>
     </div>
   </div>
@@ -66,6 +79,7 @@
       <button data-act="journal">Journal</button>
       <button data-act="howto">How to Play</button>
       <button data-act="settings">Settings</button>
+      <button data-act="report" hidden>Report a bug</button>
       <button data-act="choose">Choose a different friend</button>
       <button data-act="title">Back to the title</button>
     </div>
@@ -95,12 +109,25 @@
     <div class="menu" role="menu"><button data-act="back">Back</button></div>
   </section>
 
-  <section id="settings" class="screen paper small" data-screen hidden>
+  <section id="settings" class="screen paper" data-screen hidden>
     <h2 class="fell">Settings</h2>
     <div class="menu" role="menu">
+      <button data-act="music" data-adjust></button>
+      <button data-act="sounds" data-adjust></button>
       <button data-act="mute"></button>
-      <button data-act="reduce"></button>
+      <button data-act="vibration"></button>
       <button data-act="text"></button>
+      <button data-act="reduce"></button>
+      <button data-act="controls">Controls</button>
+      <div class="app-sec" hidden>
+        <h3 class="fell">App</h3>
+        <button data-act="install">Install as an app</button>
+        <p class="ios" hidden>To install, tap Share, then Add to Home Screen.</p>
+        <button data-act="update">Check for updates</button>
+        <p class="status"></p>
+        <p class="version"></p>
+      </div>
+      <button data-act="report" hidden>Report a bug</button>
       <button data-act="erase">Erase all progress</button>
       <button data-act="back">Back</button>
     </div>
@@ -110,13 +137,18 @@
     <h2 class="fell">Credits</h2>
     <p>Made by Rich Conlan (idea), after <i>Winnie-the-Pooh</i> (1926) and <i>The House at Pooh Corner</i> (1928) by A.&nbsp;A.&nbsp;Milne, with drawings by E.&nbsp;H.&nbsp;Shepard.</p>
     <p>Made with <a href="https://github.com/zeveck/gamegen" target="_blank" rel="noopener">gamegen</a> and <a href="https://github.com/zeveck/claygen" target="_blank" rel="noopener">claygen</a>, whose clay look began with <a href="https://github.com/fournarin/claymation" target="_blank" rel="noopener">claymation by Narinthon Yangngam</a>.</p>
+    <p>Music and sound made with ElevenLabs.</p>
     <p>Fonts: IM Fell English and Patrick Hand (SIL Open Font License).</p>
     <div class="menu" role="menu"><button data-act="back">Back</button></div>
   </section>
 
-  <div id="turn" hidden><div class="fell">Turn me sideways</div><div>This wander is made for holding your phone the long way.</div></div>
+  <div id="turn" hidden><img src="assets/img/pooh-sideways.png" alt="" class="tipped"><div class="fell">Turn me sideways</div><div>This wander is made for holding your phone the long way.</div></div>
   <div id="loading"><div class="fell">A Wander in the Woods</div><div class="bar"><i></i></div></div>
 </div>
+<div id="pwaNote" hidden></div>
 <script type="module" src="src/main.js"></script>
+<script type="module" src="vendor/gh-feedback.js"></script>
+<gh-feedback id="report" trigger="none" repo="" template="bug.yml"
+  heading="Report a bug" types="bug,feature" theme="light" color="#b8862f"></gh-feedback>
 </body>
 </html>
