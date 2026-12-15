@@ -10,6 +10,7 @@
 import { makeTales } from './tales.js';
 import { makeStaging } from './staging.js';
 import { fill } from './util.js';
+import { disposeObject } from './models.js';
 
 export function makeTaleHost(X) {
   const { W, G, FR } = X;
@@ -52,6 +53,7 @@ export function makeTaleHost(X) {
     cue: (n) => tales.cue(n), skipHint: (on) => { skipEl.hidden = !on; document.body.classList.toggle('staging', on); },
     doBtn: X.UI.el.doBtn, emit: (ev) => tales.emit(ev),
     stayed: (list) => { staged = list; },
+    dispose: (o) => disposeObject(o),
   });
   // A stage's data with its stand-ins filled: @partner (or the ops dropped if alone), @gift's model.
   function resolveStage(name, vars) {
@@ -126,7 +128,8 @@ export function makeTaleHost(X) {
     for (const a of staged || []) {
       if (a.puppet && (FR[a.id] || W.npcs[a.id])) {
         const old = G.npcs.find((n) => n.id === a.id);
-        if (old) { X.scene.remove(old.puppet.holder); G.npcs.splice(G.npcs.indexOf(old), 1); }
+        if (old && old.puppet !== a.puppet) { X.scene.remove(old.puppet.holder); disposeObject(old.puppet.holder); }
+        if (old) G.npcs.splice(G.npcs.indexOf(old), 1);
         G.npcs.push({ id: a.id, pos: a.pos, puppet: a.puppet, height: (FR[a.id] || W.npcs[a.id]).height, y: a.y, tale: tales.current() });
       } else { a.obj.userData.taleProp = true; stays.push(a.obj); }
     }
@@ -148,7 +151,7 @@ export function makeTaleHost(X) {
   async function refreshNpcs() {
     const want = wanted();
     const ids = new Set(want.map((w) => w.id));
-    for (const n of [...G.npcs]) if (!ids.has(n.id) && !n.met) { X.scene.remove(n.puppet.holder); G.npcs.splice(G.npcs.indexOf(n), 1); }
+    for (const n of [...G.npcs]) if (!ids.has(n.id) && !n.met) { X.scene.remove(n.puppet.holder); disposeObject(n.puppet.holder); G.npcs.splice(G.npcs.indexOf(n), 1); }
     for (const w of want) {
       const n = G.npcs.find((x) => x.id === w.id);
       if (n) { dress(n, w); continue; }
@@ -222,7 +225,7 @@ export function makeTaleHost(X) {
   let propGen = 0;
   async function placeProps() {
     const gen = ++propGen;
-    for (const o of [...X.scene.children]) if (o.userData.taleProp) X.scene.remove(o);
+    for (const o of [...X.scene.children]) if (o.userData.taleProp) { X.scene.remove(o); disposeObject(o); }
     props = [];
     if (G.loc?.type !== 'path') return;
     const here = G.loc.place, L = G.layout;
@@ -294,7 +297,7 @@ export function makeTaleHost(X) {
   // ---------------------------------------------------------------- a new screen
   function onScreen() {
     screenVariant = G.loc?.type === 'path' ? X.variantOf(G.loc.place) || null : null;
-    for (const o of stays) X.scene.remove(o);
+    for (const o of stays) { X.scene.remove(o); disposeObject(o); }
     stays = [];
     for (const n of G.npcs) dress(n);
     if (G.friend === 'eeyore' && G.player) G.player.puppet.setNodeVisible('tail', !!tales.flags().tail);

@@ -50,7 +50,8 @@ export function loadModel(id) {
     return { root, clips: [], standIn: true };
   })();
   cache.set(id, p);
-  p.then((t) => ready.set(id, t));
+  // a template's geometry and materials are shared by every copy of it: copies are never freed by disposeObject
+  p.then((t) => { markShared(t.root); ready.set(id, t); });
   return p;
 }
 const ready = new Map();   // id -> template, once loaded (for placing a copy at once)
@@ -73,6 +74,27 @@ function copyOf(id, t, { scale = 1 } = {}) {
   holder.scale.setScalar(scale * (m.show ?? 1));
   holder.userData = { model: id, standIn: t.standIn, clips: t.clips, inner: object };
   return holder;
+}
+
+function markShared(root) {
+  root.traverse((o) => { o.userData.shared = true; if (o.material) for (const m of [].concat(o.material)) m.userData.shared = true; });
+}
+// Free what a dropped object holds on the GPU: its own geometry, materials and their textures (never a model
+// template's, which its copies share, nor a texture marked keep), instance buffers, and puppets' bone textures.
+export function disposeObject(root) {
+  if (!root) return;
+  root.traverse((o) => {
+    if (o.skeleton) o.skeleton.dispose();
+    if (o.isInstancedMesh) o.dispose();
+    if (o.userData.shared) return;
+    if ((o.isMesh || o.isLine || o.isPoints) && o.geometry && !o.geometry.userData?.shared) o.geometry.dispose();
+    for (const m of [].concat(o.material || [])) {
+      if (m.userData?.shared) continue;
+      for (const k of ['map', 'alphaMap', 'normalMap', 'roughnessMap', 'emissiveMap', 'aoMap', 'bumpMap']) { const t = m[k]; if (t && !t.userData?.keep) t.dispose(); }
+      m.dispose();
+    }
+    if (o.customDepthMaterial && !o.customDepthMaterial.userData?.shared) o.customDepthMaterial.dispose();
+  });
 }
 
 // Many copies of a small model as InstancedMeshes, one per primitive; transforms: [{ at:[x,z], rot, scale, y }].
