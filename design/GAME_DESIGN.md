@@ -439,7 +439,7 @@ Soft, small, acoustic: woodwinds, a little string band, glockenspiel, harp, a hi
 
 ## Asset list
 
-Heights in meters, as placed in the game. "Exp" means from An Expotition to the North Pole (`/workspaces/pooh/expotition/.gamegen/clay/*.model.js`), re-made from its source; only non-snowy Exp models are used.
+Heights in meters, as placed in the game. "Exp" means from An Expotition to the North Pole (the sibling project `expotition/.gamegen/clay/*.model.js`), re-made from its source; only non-snowy Exp models are used.
 
 **Triangle targets** (claygen `--detail`; record each model's triangles and GLB primitives in models.json; data-check fails a model over its kind's target):
 

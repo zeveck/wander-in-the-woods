@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+/* The GitHub preview image, 1280x640: the title screen's cast, with the name and tagline kept inside the middle
+   1000x500 (GitHub and link previews crop the edges). Screenshot at 1280x640 to media/github-social.png. */
+@font-face { font-family: 'Fell'; src: url('../game/fonts/IMFellEnglish-Regular.woff2'); }
+@font-face { font-family: 'Hand'; src: url('../game/fonts/PatrickHand-Regular.woff2'); }
+html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+body { position: relative; background: #6f8a3a; }
+.fill { position: absolute; inset: -30px; background: url('social-bg-wide.jpg') center / cover; filter: blur(14px) brightness(0.9); }
+.bg { position: absolute; left: 60px; top: 40px; width: 1160px; height: 600px;
+  background: url('social-bg-wide.jpg') center / cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 60px, #000 calc(100% - 60px), transparent 100%), linear-gradient(180deg, transparent 0, #000 50px, #000 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,28,15,0.55) 0%, rgba(40,28,15,0.08) 38%, rgba(40,28,15,0.0) 65%, rgba(40,28,15,0.5) 100%); }
+h1 { position: absolute; top: 74px; width: 100%; text-align: center; margin: 0; font: 88px 'Fell', serif; color: #fdf6e4; text-shadow: 0 3px 12px rgba(30,18,8,0.85); }
+p { position: absolute; bottom: 82px; width: 100%; text-align: center; margin: 0; font: 34px 'Hand', sans-serif; color: #fdf6e4; text-shadow: 0 2px 8px rgba(30,18,8,0.95); }
+</style></head><body><div class="fill"></div><div class="bg"></div><div class="shade"></div><h1>A Wander in the Woods</h1><p>Choose a friend, step out of your door, and wander the Forest</p></body></html>
