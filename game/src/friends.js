@@ -125,15 +125,40 @@ export class Walker {
       }
     }
     const sp = this.speedNow();
+    this._clock = (this._clock || 0) + dt;
     const k = Math.min(1, dt / 0.15);
     this.vel[0] += (dx * sp - this.vel[0]) * k; this.vel[1] += (dz * sp - this.vel[1]) * k;
     let [x, z] = this.pos;
     const nx = x + this.vel[0] * dt, nz = z + this.vel[1] * dt;
-    // slide along obstacles
+    // slide along obstacles: blocked, go the way turned a little to one side (the tangent of a round stump, along
+    // a wall) instead of stopping: the smallest turn that's open, slower the more it turns (but never below 40%,
+    // so pushing straight at a stump still slides round it), keeping to the side it slid last
     if (ctx.open(nx, nz)) { x = nx; z = nz; }
-    else if (ctx.open(nx, z)) { x = nx; this.vel[1] *= 0.5; }
-    else if (ctx.open(x, nz)) { z = nz; this.vel[0] *= 0.5; }
-    else { this.vel = [0, 0]; if (this.path) this.path = null; }
+    else {
+      // (by the way you're asking to go, at full speed, so the slide doesn't die away frame by frame)
+      const mv = Math.hypot(dx, dz) > 0.05 ? [dx * sp * dt, dz * sp * dt] : [nx - x, nz - z];
+      const ml = Math.hypot(mv[0], mv[1]), ang = Math.atan2(mv[1], mv[0]);
+      const sliding = this._clock - (this.slideAt ?? -9) < 0.3;
+      const side = this.slideSide || 1;
+      let slid = false;
+      if (ml > 1e-6) {
+        for (const a of [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.57, 1.75]) {
+          for (const sgn of sliding ? [side] : [side, -side]) {
+            const t = ang + sgn * a, d = ml * Math.max(0.4, Math.cos(a));
+            const px = x + Math.cos(t) * d, pz = z + Math.sin(t) * d;
+            if (!ctx.open(px, pz)) continue;
+            x = px; z = pz; this.vel = [(Math.cos(t) * d) / dt, (Math.sin(t) * d) / dt];
+            this.slideSide = sgn; this.slideAt = this._clock; slid = true; break;
+          }
+          if (slid) break;
+        }
+      }
+      if (!slid) {
+        if (ctx.open(nx, z)) { x = nx; this.vel[1] *= 0.5; }
+        else if (ctx.open(x, nz)) { z = nz; this.vel[0] *= 0.5; }
+        else { this.vel = [0, 0]; if (this.path) this.path = null; }
+      }
+    }
     // edges: exits in the 0.6 m gaps
     const out = x > HW - 0.02 ? 'e' : x < -HW + 0.02 ? 'w' : z > HD - 0.02 ? 's' : z < -HD + 0.02 ? 'n' : null;
     if (out) {
