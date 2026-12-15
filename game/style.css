@@ -83,6 +83,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .journal h2 { text-align: center; }
 .journal h3 { margin: 10px 0 4px; font-weight: normal; font-size: 22px; }
 .journal ul { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
+.journal li, .howto-body p { text-wrap: balance; }
 .journal li.missing { color: #a8987e; }
 .journal li::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; border: 1.5px solid #8a7458; vertical-align: 1px; }
 .journal li.found::before { background: #c9902e; }

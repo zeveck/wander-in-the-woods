@@ -99,7 +99,8 @@ document.getElementById('btnJournal').addEventListener('click', () => { if (G.sc
 
 // ---------------------------------------------------------------- frame log
 function logFrame() {
-  const parts = [G.screen === 'play' ? 'play' : G.screen];
+  // (while a friend's first screen is built the picture is held, so the title is what's still showing)
+  const parts = [G.starting ? 'title' : G.screen === 'play' ? 'play' : G.screen];
   const top = UI.topScreen(); if (top && top !== G.screen) parts.push(top);
   if (G.trans) parts.push('fade');
   if (UI.bubbleOpen()) parts.push('bubble');
@@ -355,14 +356,14 @@ async function startFriend(id, { carryOn = false } = {}) {
   G.leadIn = null; G.talkedToday = {}; G.leftHome = false; host.queue.length = 0;
   f.started = true; saved();
   G.screen = 'play';
-  UI.closeAll();
-  UI.el.hud.hidden = false;
   cam.stillShot(null);
   lens.set({ blur: lensOpts.blur });
   lens.track(G.player.puppet.holder);
   if (first) host.queue.push({ say: FR[id].firstMorning.map((t) => ({ who: id, text: t, thought: true })) });
   if (morning) tales.onMorning();
   await enter(loc, null);
+  UI.closeAll();
+  UI.el.hud.hidden = false;
   if (first) {
     UI.el.knackBtn.classList.add('pulse'); setTimeout(() => UI.el.knackBtn.classList.remove('pulse'), 2000);
     G.knackPulse = 1.8;
@@ -704,6 +705,18 @@ function playUpdate(dt) {
     },
   });
   if (G.pendingRooPos && G.roo) { G.roo.pos = G.pendingRooPos; G.pendingRooPos = null; }
+  // friends are solid: you walk round them, not through them
+  if (!w.flying && !w.anim) for (const n of G.npcs) {
+    if ((n.y || 0) > 0.1) continue;
+    const dx = w.pos[0] - n.pos[0], dz = w.pos[1] - n.pos[1], d = Math.hypot(dx, dz), R = 0.12;
+    if (d >= R) continue;
+    const ux = d > 1e-4 ? dx / d : 0, uz = d > 1e-4 ? dz / d : 1;
+    const np = [n.pos[0] + ux * R, n.pos[1] + uz * R];
+    if (mask.open(np[0], np[1])) { w.pos[0] = np[0]; w.pos[1] = np[1]; }
+    // a walk that ends inside them ends here
+    const end = w.path?.[w.path.length - 1];
+    if (end && Math.hypot(end[0] - n.pos[0], end[1] - n.pos[1]) < R + 0.03) { const f = w.onArrive; w.stop(); f?.(); }
+  }
   host.after(dt);
   // other walkers (Roo out: Kanga stands; Roo walking to a spot)
   if (G.ctrl === 'roo' && G.player && !G.rooAway) G.player.update(dt, [0, 0], { open: () => true, exitOK: () => false, onExit() {} });
@@ -752,7 +765,12 @@ UI.onAction(async (screen, act) => {
   } else if (screen === 'choose') {
     if (act === 'back') { UI.closeScreen('choose'); }
     else if (act?.startsWith('pick:')) choosePick(act.slice(5));
-    else if (act === 'start' || act === 'carry') { const id = G.chosen; UI.closeAll(); await startFriend(id, { carryOn: act === 'carry' }); }
+    else if (act === 'start' || act === 'carry') {
+      // the choose screen stays up until the friend's first screen is ready (startFriend closes it)
+      if (G.starting) return;
+      G.starting = true;
+      try { await startFriend(G.chosen, { carryOn: act === 'carry' }); } finally { G.starting = false; G.dirty = true; }
+    }
   } else if (screen === 'pause') {
     if (act === 'resume' || act === 'back') { UI.closeScreen('pause'); audio.paused(false); window.gameReport?.resumed(); }
     else if (act === 'journal') { UI.closeScreen('pause'); openJournal(); }
@@ -809,14 +827,14 @@ function openSub(id) {
   if (id === 'howto') {
     const d = input.device();
     document.querySelector('#howto .howto-body').innerHTML = d === 'touch'
-      ? '<p>Tap the ground to walk there, or drag on the left for a stick.</p><p>Tap a friend or a find to walk over to it.</p><p><b>Do</b> talks, picks up and uses. <b>Knack</b> is your special thing; hold it to wonder where next.</p>'
+      ? '<p>Tap the ground to walk there, or drag on the left for a stick.</p><p>Tap a friend or a find to walk over to it.</p><p><b>Do</b> talks, picks up and uses. <b>Knack</b> is your special thing; hold it to wonder where&nbsp;next.</p>'
       : d === 'gamepad'
         ? (() => {
           const k = input.state.padKind, n = k === 'ps' ? ['✕', '○', '□', '△', 'Options'] : k === 'nintendo' ? ['B', 'A', 'Y', 'X', '+'] : ['A', 'B', 'X', 'Y', 'Menu'];
-          return `<p>Left stick or d-pad to walk.</p><p>${n[0]}: Do. ${n[2]}: Knack (hold it to wonder where next).</p><p>${n[3]}: Journal. ${n[4]}: Pause. ${n[1]}: Back.</p>`
+          return `<p>Left stick or d-pad to walk.</p><p>${n[0]}: Do. ${n[2]}: Knack (hold it to wonder where&nbsp;next).</p><p>${n[3]}: Journal. ${n[4]}: Pause. ${n[1]}: Back.</p>`
             + (input.state.padStandard === false ? '<p>Controllers work best in Chrome or Edge.</p>' : '');
         })()
-        : '<p>WASD or the arrow keys to walk; or click the ground.</p><p>Space, E or Enter: Do. Q, K or X: Knack (hold it to wonder where next).</p><p>J: Journal. Esc or P: Pause. M: Mute.</p>';
+        : '<p>WASD or the arrow keys to walk; or click the ground.</p><p>Space, E or Enter: Do. Q, K or X: Knack (hold it to wonder where&nbsp;next).</p><p>J: Journal. Esc or P: Pause. M: Mute.</p>';
     if (window.gameReport?.shown()) document.querySelector('#howto .howto-body').innerHTML += '<p>Found a bug? Pause and pick Report a bug, or press Ctrl+Shift+F.</p>';
   }
   UI.openScreen(id);
@@ -1017,7 +1035,8 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!G.frozen) { acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 6) { update(1 / 60); acc -= 1 / 60; } if (n >= 6) acc = 0; }
   const still = G.screen !== 'play';
-  if (!G.quiet && (!still || G.dirty)) render();
+  // (while a friend's first screen is being built, the last picture stays: no half-built frames between screens)
+  if (!G.quiet && !G.starting && (!still || G.dirty)) render();
   if (!G.quiet && !G.frozen) stepDown(dt);
 }
 addEventListener('resize', resize);
