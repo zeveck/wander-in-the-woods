@@ -54,10 +54,10 @@ export function menuInput(input) {
   if (input.take('right')) { if (adj) { onAct?.(t, bs[focusIdx].dataset.act + ':+', bs[focusIdx]); audio.sfx('ui-move', { vol: 0.5 }); } else { vmemo = null; focus(focusIdx + 1); } }
   if (focusIdx !== before) audio.sfx('ui-move', { vol: 0.45 });
   // a page that scrolls (the journal's): Page Up and Down, Home and End, and the right stick
-  const sc = scroller(t), now = performance.now(), dt = Math.min(0.05, (now - (lastMenuT || now)) / 1000);
-  lastMenuT = now;
-  if (input.take('pgup') && sc) sc.scrollBy({ top: -sc.clientHeight * 0.85, behavior: 'smooth' });
-  if (input.take('pgdn') && sc) sc.scrollBy({ top: sc.clientHeight * 0.85, behavior: 'smooth' });
+  // (menuInput runs once per fixed 1/60 s update)
+  const sc = scroller(t), dt = 1 / 60;
+  if (input.take('pgup') && sc) sc.scrollTo({ top: Math.max(0, sc.scrollTop - sc.clientHeight * 0.85), behavior: 'smooth' });
+  if (input.take('pgdn') && sc) sc.scrollTo({ top: Math.min(sc.scrollHeight - sc.clientHeight, sc.scrollTop + sc.clientHeight * 0.85), behavior: 'smooth' });
   if (input.take('home') && sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
   if (input.take('end') && sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
   if (input.scroll && sc) sc.scrollTop += input.scroll * 900 * dt;
@@ -66,7 +66,7 @@ export function menuInput(input) {
   if (input.take('back')) { audio.sfx('ui-back', { vol: 0.6 }); onAct?.(t, 'back'); }
   return true;
 }
-let lastMenuT = 0, vmemo = null;
+let vmemo = null;
 // the top screen's page that scrolls, if it has more on it than fits
 function scroller(t) {
   const b = $('#' + t + ' .body');
@@ -80,7 +80,7 @@ function vert(bs, d) {
   let n = nearestIdx(bs, d);
   if (n < 0 && sc) {
     const room = d > 0 ? sc.scrollHeight - sc.clientHeight - sc.scrollTop : sc.scrollTop;
-    if (room > 1) sc.scrollBy({ top: d * Math.max(80, sc.clientHeight * 0.4), behavior: 'smooth' });
+    if (room > 1) sc.scrollTo({ top: sc.scrollTop + d * Math.min(room, Math.max(80, sc.clientHeight * 0.4)), behavior: 'smooth' });
     return;
   }
   if (n >= 0) {

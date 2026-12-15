@@ -993,7 +993,7 @@ async function startChosen(act) {
 }
 // while choosing, the camera looks a little lower so the friends stand clear above the strip
 const TITLE_SHOT = { target: [0.05, 0.22, -0.05], dir: [0, Math.sin(0.33), Math.cos(0.33)], width: 2.4, height: 1.05, fov: 30, tallFov: 30 };
-const CHOOSE_SHOT = { target: [0.1, 0.0, 0.36], dir: [0, Math.sin(0.3), Math.cos(0.3)], width: 2.3, height: 1.2, fov: 30, tallFov: 30 };
+const CHOOSE_SHOT = { target: [-0.06, 0.0, 0.36], dir: [0, Math.sin(0.3), Math.cos(0.3)], width: 2.75, height: 1.25, fov: 30, tallFov: 30 };
 const chooser = makeChoose({ W, G, UI, audio, start: startChosen, shot: (on) => { if (G.screen === 'title') { cam.stillShot(on ? CHOOSE_SHOT : TITLE_SHOT); G.dirty = true; } } });
 function openChoose() { chooser.open(); }
 function choosePick(id, preview = false) { chooser.pick(id, preview); }

@@ -85,7 +85,19 @@ export function makeJournal({ W, G, fs, tales, mapSVG, stamps, UI }) {
     body.className = 'body page-' + page;
     body.innerHTML = page === 'finds' ? finds(f, fr) : page === 'tales' ? talesPage(f) : page === 'places' ? places(f) : page === 'curios' ? curios(f) : friendsPage(f);
     body.scrollTop = 0;
+    if (page === 'places') fitMap(body);
     for (const b of j.querySelectorAll('.tabs button')) b.classList.toggle('on', b.dataset.act === 'page:' + page);
+  }
+  // The map fits its page, unless that would make it too small to read (a phone on its side, with much of the
+  // Forest visited): then it keeps a readable size, as wide as fits, and the page scrolls up and down.
+  const MIN_MAP = 0.6;
+  function fitMap(body) {
+    const svg = body.querySelector('svg'), box = body.querySelector('.mapbox'); if (!svg || !box) return;
+    const [, , vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
+    const W = body.clientWidth, H = body.clientHeight;
+    const k = Math.min(W / vw, H / vh);
+    body.classList.toggle('tall', k < MIN_MAP);
+    box.style.height = k < MIN_MAP ? Math.round(vh * Math.min(W / vw, MIN_MAP)) + 'px' : '';
   }
   function open() { show(page); UI.openScreen('journal'); const tabs = [...j.querySelectorAll('.menu button')]; UI.setFocus(Math.max(0, tabs.findIndex((b) => b.dataset.act === 'page:' + page))); }
   return { open, show, page: () => page };
