@@ -107,13 +107,81 @@ for (const [fr, order] of Object.entries(D.tales.orders)) {
   const missing = order.filter((t) => !D.tales.tales[t]);
   if (missing.length) notes.push(`${fr}: tales not written yet: ${missing.join(', ')}`);
 }
-for (const [tid, t] of Object.entries(D.tales.tales)) {
+// tale steps: places and stands exist for every friend the step is for (an '@home' place is each such friend's home,
+// '@home:owl' every home Owl can have); stages exist; and the last line said at a step names where the next step is
+// (its place, or who to find), so the where-next thought is never the only way to know.
+const T = D.tales, stageIds = new Set(Object.keys(T.stages || {}));
+const forList = (t) => (t.for === 'all' ? D.friends.playable : t.for);
+const homesOf = (who) => {
+  const h = new Set([W.friends[who]?.home || W.npcs?.[who]?.home].filter(Boolean));
+  for (const id of places) for (const [, v] of Object.entries(W.place[id].variants || {})) if (v.homeOf?.[who]) h.add(v.homeOf[who]);
+  if (who === 'owl') h.add('hundred-acre-wood');
+  return [...h];
+};
+const placesFor = (p, fr) => (!p ? [] : p === '@home' ? [W.friends[fr].home] : p.startsWith('@home:') ? homesOf(p.slice(6)) : p.startsWith('@') ? [] : [p]);
+const nameOf = (id) => W.place[id]?.name || id;
+const short = (n) => n.replace(/^(The|Eeyore's|Pooh's|Piglet's|Owl's|Rabbit's|Kanga's|Christopher Robin's)\s+/, '');
+const npcName = (n) => W.friends[n]?.name || W.npcs?.[n]?.name || n;
+const stepsFor = (t, fr) => {
+  const v = t.variants?.[fr];
+  if (v?.steps) return v.steps;
+  return (t.steps || []).map((s) => (v?.replace?.[s.id] ? { ...v.replace[s.id], id: s.id } : s));
+};
+let stepsChecked = 0, linesChecked = 0;
+const stageRefs = (s) => [s.stage, ...(s.actions || []).map((a) => a.stage), ...[].concat(s.laps || []).map((l) => l?.stage), ...[].concat(s.trigger?.laps || []).map((l) => l?.stage)].filter(Boolean);
+for (const [tid, t] of Object.entries(T.tales)) {
   if (t.place && !W.place[t.place]) err(`tale ${tid}: no place ${t.place}`);
-  for (const s of t.steps || []) {
-    if (s.trigger?.place && !W.place[s.trigger.place]) err(`tale ${tid} step ${s.id}: no place ${s.trigger.place}`);
-    if (s.trigger?.spot && s.trigger.place && !(W.place[s.trigger.place].stands || {})[s.trigger.spot]) err(`tale ${tid} step ${s.id}: no stand "${s.trigger.spot}" at ${s.trigger.place}`);
+  for (const fr of forList(t)) {
+    if (!W.friends[fr]) { err(`tale ${tid}: for unknown friend ${fr}`); continue; }
+    const steps = stepsFor(t, fr);
+    steps.forEach((s, i) => {
+      stepsChecked++;
+      const tr = s.trigger || {};
+      const ps = placesFor(tr.place, fr);
+      if (tr.place && !tr.place.startsWith('@') && !W.place[tr.place]) err(`tale ${tid} step ${s.id}: no place ${tr.place}`);
+      for (const p of ps) {
+        if (!W.place[p]) { err(`tale ${tid} step ${s.id} (${fr}): no place ${p}`); continue; }
+        for (const sp of [tr.spot, ...(tr.stands || [])].filter(Boolean)) if (!(W.place[p].stands || {})[sp]) err(`tale ${tid} step ${s.id} (${fr}): no stand "${sp}" at ${p}`);
+      }
+      for (const st of stageRefs(s)) if (!stageIds.has(st)) err(`tale ${tid} step ${s.id}: stage "${st}" isn't in tales.json stages`);
+      for (const [role, c] of Object.entries(s.cast || {})) if (c && c.at && !c.at.startsWith('@') && !W.place[c.at]) err(`tale ${tid} step ${s.id}: cast ${role} at unknown place ${c.at}`);
+      // the last line names the next step's place
+      const next = steps[i + 1];
+      if (!next) return;
+      const ntr = next.trigger || {};
+      const nps = placesFor(ntr.place, fr);
+      const lines = (s.say || []).map((l) => (l.for && fr in l.for ? l.for[fr] : l.line)).filter(Boolean);
+      const last = lines[lines.length - 1];
+      if (!last) return;
+      linesChecked++;
+      const go = (s.actions || []).find((a) => a.goto);
+      const here = go ? go.goto : ps[0] || null;
+      if (!nps.length || nps.every((p) => p === here)) {
+        if (ntr.type === 'talk' && ntr.npc && !ntr.place && !last.includes(npcName(ntr.npc)) && !lines.some((l) => l.includes(npcName(ntr.npc)))) warn(`tale ${tid} step ${s.id} (${fr}): the last line doesn't say to find ${npcName(ntr.npc)}: "${last}"`);
+        return;
+      }
+      const ok = nps.some((p) => p === here || last.includes(nameOf(p)) || last.includes(short(nameOf(p)))) || (ntr.place === '@home' && /\bhome\b/i.test(last)) || (ntr.place?.startsWith('@home') && /\{(owl)?home\}/.test(last))
+        || nps.some((p) => { const m = nameOf(p).match(/^(.+)'s (House|Home)$/); return m && last.includes(m[1]) && /\b(house|home)\b/i.test(last); }) || (ntr.place?.startsWith('@home:') && last.includes(npcName(ntr.place.slice(6))));
+      if (!ok) err(`tale ${tid} step ${s.id} (${fr}): the last line doesn't name ${nps.map(nameOf).join(' or ')} (next: ${next.id}): "${last}"`);
+    });
   }
+  for (const st of [t.done?.stage, t.stage].filter(Boolean)) if (!stageIds.has(st)) err(`tale ${tid}: stage "${st}" isn't in tales.json stages`);
 }
+for (const [id, st] of Object.entries(T.stages || {})) {
+  if (!Array.isArray(st.ops || st)) err(`stage ${id}: no ops`);
+  for (const op of st.ops || st) if (op.model && !op.model.startsWith('@') && !models[op.model]) err(`stage ${id}: model ${op.model} isn't in models.json`);
+}
+for (const [fr, src] of Object.entries(T.homeSources || {})) {
+  for (const p of placesFor(src.place || '@home', fr)) if (W.place[p] && src.stand && !(W.place[p].stands || {})[src.stand]) err(`home source for ${fr}: no stand ${src.stand} at ${p}`);
+}
+// talk: speakers exist, places named in when.place exist, tales named exist
+const TK = D.talk || {};
+for (const l of TK.lines || []) {
+  if (l.when?.place && !['home', 'away', 'woods'].includes(l.when.place) && !W.place[l.when.place]) err(`talk "${l.line.slice(0, 30)}": no place ${l.when.place}`);
+  if (l.when?.tale && !T.tales[String(l.when.tale).split(':')[0]]) err(`talk "${l.line.slice(0, 30)}": no tale ${l.when.tale}`);
+}
+for (const p of Object.keys(TK.arrivals || {})) if (!W.place[p]) err(`talk arrivals: no place ${p}`);
+notes.push(`tales: ${Object.keys(T.tales).length} tales, ${stepsChecked} friend-steps, ${linesChecked} step endings checked for the next place; ${stageIds.size} staged moments; talk ${(TK.lines || []).length} lines`);
 
 // ---- sign texts fit their faces (Patrick Hand averages about 0.5 em a character)
 for (const id of places) for (const pc of W.place[id].pieces || []) {
