@@ -40,5 +40,6 @@
     {"id": "roo-bench", "knack": "roo", "at": [0.2, -0.24], "find": "roo-feather-first"},
     {"id": "tigger-bank", "knack": "bounce", "at": [-1.05, 0.48], "find": "tigger-beechnut-first"}
   ],
-  "arrival": {"default": ""}
+  "arrival": {"default": ""},
+  "snow": {"keep": 0.65, "drifts": [4, 6], "plain": ["signpost"]}
 }

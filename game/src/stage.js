@@ -295,7 +295,8 @@ export async function buildStage(L, opts) {
     root.add(mesh);
   }
   // set pieces and dressing
-  const swap = (m) => (snow?.swap?.[m] && models[snow.swap[m]] ? snow.swap[m] : m);
+  // (a place's own snow block can keep a plain model, dusted, where a sculpted snowy one costs too many draw calls)
+  const swap = (m) => (snow?.swap?.[m] && models[snow.swap[m]] && !(L.snow?.plain || []).includes(m) ? snow.swap[m] : m);
   const dropped = new Set(snow?.cover?.drop || []);
   const jobs = L.pieces.filter((pc) => !dropped.has(pc.model)).map(async (pc) => {
     const o = await instance(swap(pc.model), { scale: pc.scale });

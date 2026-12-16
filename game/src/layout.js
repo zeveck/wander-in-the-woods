@@ -113,7 +113,7 @@ export function placeLayout(W, placeId, variant = null) {
     kind: 'path', id: placeId, variant, name: p.name, mood: p.mood, ground: W.data.woods.grounds[p.ground] || mood.ground,
     edges: {}, pieces, water: [...(p.water || []), ...(v.water || [])], walls: [...(p.walls || []), ...(v.walls || [])], decks: p.decks || [],
     spots: p.spots || [], stands: p.stands || {}, start: p.start || [0, 0.2], burrow: p.burrow || null, weather: v.weather || null,
-    homeEdge: W.homeEdge(placeId, variant), signs: [], paths: [],
+    homeEdge: W.homeEdge(placeId, variant), signs: [], paths: [], snow: p.snow || null,
   };
   for (const d of DIRS) L.edges[d] = W.edge(placeId, d, variant);
   finishLayout(W, L, rng, mood);

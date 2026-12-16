@@ -161,11 +161,13 @@ export function reedPlan(L, models, field, { max = 22 } = {}) {
 export function snowCover(plan, L, models, field, cover = {}) {
   const drop = new Set(cover.drop || []), thin = cover.thin || {};
   const rng = makeRng(hash('snowcover:' + L.id + ':' + (L.variant || '')));
-  const list = plan.list.filter((c) => !drop.has(c.model) && !(thin[c.model] != null && rng() > thin[c.model]));
+  // (a place's own snow block can keep less of the rest, where a busy screen needs the frame time: Kanga's House)
+  const keep = L.snow?.keep ?? 1;
+  const list = plan.list.filter((c) => !drop.has(c.model) && !(thin[c.model] != null && rng() > thin[c.model]) && !(keep < 1 && rng() > keep));
   const add = cover.add && models[cover.add] ? cover.add : null;
   if (add) {
     const ok = clearance(L, field);
-    const [lo, hi] = cover.drifts || [6, 10];
+    const [lo, hi] = L.snow?.drifts || cover.drifts || [6, 10];
     const want = lo + rng.int(hi - lo + 1);
     let n = 0;
     for (let tries = 0; tries < 200 && n < want; tries++) {
