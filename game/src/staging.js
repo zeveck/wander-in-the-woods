@@ -201,6 +201,8 @@ export function makeStaging(ctx) {
     get dur() { return cur ? cur.dur : 0; },
     // the actors on the stage now (for footprints)
     get actors() { return cur ? Object.values(cur.actors) : []; },
+    // the friends this stage brings on as its own puppets (by name), loaded or still loading
+    get ownCast() { return cur ? new Set((cur.ops || []).filter((o) => o.model && o.who && o.who !== '@you').map((o) => o.who)) : new Set(); },
     // Play a stage by its data. Returns a promise that resolves when it ends (or is skipped).
     play(name, def, vars = {}) {
       if (!def) { console.warn('no stage', name); return Promise.resolve(); }

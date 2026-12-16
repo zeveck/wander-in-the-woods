@@ -1392,7 +1392,13 @@ function update(dt) {
 function render() {
   if (G.screen === 'play' && G.player) {
     G.player.draw(); G.roo?.draw();
-    for (const n of G.npcs) n.puppet.place(n.pos[0], n.pos[1], G.layout.grid.deckAt(n.pos[0], n.pos[1]) + (n.y || 0));
+    // (a friend a staged moment brings on as its own puppet, like Piglet running up to Pooh, waits out of sight)
+    const own = host.staging.active ? host.staging.ownCast : null;
+    for (const n of G.npcs) {
+      const away = !!own?.has(n.id);
+      if (away !== !!n.awayForStage) { n.awayForStage = away; n.puppet.holder.visible = !away; }
+      n.puppet.place(n.pos[0], n.pos[1], G.layout.grid.deckAt(n.pos[0], n.pos[1]) + (n.y || 0));
+    }
     // (eased by the time since the last frame drawn: one a frame in play; the play-test's stepped frames, drawn once
     // at the end, get the whole of it, so its screenshots show the tale shot and the fades as a player sees them)
     const rdt = Math.min(1, G.sinceRender || 1 / 60); G.sinceRender = 0;
