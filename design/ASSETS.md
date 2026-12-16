@@ -27,3 +27,36 @@ About 82 clay models (free, claygen), about 25 concept pictures (several subject
 Spent so far: $0.24 (mock pictures) + $17.46 (audio) + $0.15 (finds-a concepts) + $0.26 (cast-c concepts) + $2.10 (backdrops, paper) + $0.55 (trees concepts) + $0.28 (finds-b concepts) + $0.12 (cast-b concepts) + $0.42 (places concepts) = **$21.58 of $50**. places: 34 models done. cast-b: 4 puppets done. cast-a: 4 puppets done ($0). finds-b: 21 models done. finds-a: 20 models done. cast-c: 12 models done.
 Needs a listen by ear in the play-test: pooh-hum-2/3, heffalump-oh, tigger-taste, eeyore-sigh, the music; ui-back is quiet (−9 dB).
 Trees: 18 models done (crowns lowered to ~0.42 m after the camera check). Pooh's larder: not made yet (a shelf of honey-pot clones, in code).
+
+## Change 1
+
+The change's own tally ($20), apart from the first build.
+
+### Change 1 audio (change-audio; audiogen, ElevenLabs Creator, est. at $0.30/min music, $0.12/sfx)
+
+| ID | File | Tool | What | Takes | Cost |
+|---|---|---|---|---|---|
+| music snow | music/snow.mp3 (95.4 s, loop crossfaded 2.5 s) | audiogen music | G major 4/4 100 BPM, celesta + music box lead, clarinet answers, nylon guitar, pizzicato bass, brushes; -20.3 LUFS | 2 (t1 kept; t2 came out D major) | $1.00 |
+| music snow-woods | music/snow-woods.mp3 (89.7 s, xf 2.5 s) | audiogen music | sparser sibling, G major 100 BPM, celesta, music box, pizzicato, low clarinet; -21.0 LUFS | 2 (t2 kept, more even; both G major) | $1.00 |
+| music fireside | music/fireside.mp3 (51.6 s, xf 2.0 s) | audiogen music | C major 72 BPM, music box + bassoon, harp, faint upright piano; -20.0 LUFS | 2 (t1 kept; t2 came out A minor) | $0.60 |
+| ambience snow-hush | ambience/snow-hush.mp3 (25 s, native loop) | audiogen sfx --loop | soft breeze, a distant robin, a snow flump near the end; -30.4 LUFS (like mist-hush) | 2 (t1 kept; t2 breeze only) | $0.24 |
+| snow-crunch-1..3 | sfx/snow-crunch-{1,2,3}.mp3 (0.48 s) | audiogen sfx | soft crunches into fresh snow, peak -6.5 dB like the footsteps | 3 | $0.36 |
+| snow-flump | sfx/snow-flump.mp3 | audiogen sfx | a clump sliding off a branch, flump | 1 | $0.12 |
+| snow-sweep | sfx/snow-sweep.mp3 | audiogen sfx | broom on snow (one long stroke) | 1 | $0.12 |
+| eeyore-shake | sfx/eeyore-shake.mp3 | audiogen sfx | fur shake and pattering snow | 1 | $0.12 |
+| roo-drift | sfx/roo-drift.mp3 | audiogen sfx | plop into a drift, powdery puff | 1 | $0.12 |
+| ice-tink | sfx/ice-tink.mp3 | audiogen sfx | tiny ~4 kHz glassy tink, 96 kbps | 1 | $0.12 |
+| satchel-buckle | sfx/satchel-buckle.mp3 | audiogen sfx | buckle unclasp, leather flap | 1 | $0.12 |
+| treasure-tumble | sfx/treasure-tumble.mp3 | audiogen sfx | small things tipped onto grass | 1 | $0.12 |
+| string-tie | sfx/string-tie.mp3 | audiogen sfx | string rubbed and pulled tight (quiet, -24 LUFS) | 2 (t2 kept; t1 cut off mid-pull) | $0.24 |
+| gold-star | sfx/gold-star.mp3 | audiogen sfx | celesta/glockenspiel ping, a C-E-G chord, 96 kbps | 1 | $0.12 |
+| heffalump-tremble | sfx/heffalump-tremble.mp3 | audiogen sfx + ffmpeg | low tuba C2; the take held still, so a 6.5 Hz vibrato + tremolo was added in ffmpeg | 2 (t1 kept + wobble; t2 off-key C#2) | $0.24 |
+| heffalump-step | sfx/heffalump-step.mp3 | audiogen sfx | soft heavy padded thump | 1 | $0.12 |
+| heffalump-hum | sfx/heffalump-hum.mp3 | audiogen sfx | low tuba, two notes C2 to A1 (peak -7, -18.9 LUFS like heffalump-oh) | 1 sfx + 2 music tries (both one held C, unused) | $0.18 |
+| haycorn-crunch | sfx/haycorn-crunch.mp3 | audiogen sfx | one crunchy bite | 1 | $0.12 |
+| snowy-hum-1..3 | sfx/snowy-hum-{1,2,3}.mp3 (1.7 to 2.5 s) | audiogen music (5 s solo bassoon, trimmed) | 1: A2 E2 A2 E2 bouncy; 2: D4 G4 F4 D4 / C4 D4; 3: A3 B3 D4 held. The sfx takes were one held note each, so these came from the music model | 3 sfx + 6 music (5 s) | $0.51 |
+
+Processing (ffmpeg + numpy): music loop body cut before the ending and its last 2 to 2.5 s crossfaded (equal power) into the head, the cut nudged to the best onset match; gain to the old music's level (-20 to -21 LUFS), limiter at -1.5 dBTP, 48 kbps mono; ambience 64 kbps; effects peak-normalised to -3.4 dBFS (crunches -6.5), 80 kbps (chimes 96). tools/tune.py re-run: audio.json gains the 23 files (pips and chime rates unchanged). Audio total now 9.7 MB (+1.8 MB).
+
+**Change 1 audio: 23 files, 37 generations, est. $5.57** (music 9.4 min generated $2.81, 23 sfx generations $2.76); real credits 8,595 (200,741 to 192,146).
+Needs a listen: the snow piece (it builds about 15 dB to a fuller middle, LRA 13, like paths-morning), the three music seams, snowy-hum-1..3 (bassoon from the music model), heffalump-tremble (ffmpeg wobble), heffalump-hum.
