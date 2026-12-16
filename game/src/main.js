@@ -722,7 +722,9 @@ function doTarget() {
   const bagAt = G.loc.type === 'path' && G.loc.place === 'christopher-robins' && G.ctrl === 'player' && G.layout.stands['school-bag'];
   const bagClose = !!bagAt && dist(bagAt, p) < 0.2 && ((fs().pocket || []).length > 0 || G.save.schoolbag.full);
   const npcClose = G.npcs.some((n) => dist(n.pos, p) < 0.42);
-  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t && !(atDoor && (t.kind === 'toy' || t.kind === 'offer')) && !((npcClose || bagClose) && t.kind === 'offer')) return { kind: 'tale', label: t.label || 'Do' }; }
+  // (and a friend an open step wants a word with is talked to, not set off on their snowy moment: Rabbit in tale 17)
+  const wanted = G.npcs.find((n) => dist(n.pos, p) < 0.42 && tales.wantsTalk(n.id));
+  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t && !(atDoor && (t.kind === 'toy' || t.kind === 'offer')) && !((npcClose || bagClose) && t.kind === 'offer') && !(wanted && t.kind === 'toy' && t.toy?.npc === wanted.id)) return { kind: 'tale', label: t.label || 'Do' }; }
   if (atDoor) return { kind: 'bed', label: G.lightName === 'evening' ? 'Go to bed' : 'Have a rest' };
   // the school-bag on Christopher Robin's gate
   if (bagClose && !host.busy) {

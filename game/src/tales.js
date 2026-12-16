@@ -660,6 +660,16 @@ export function makeTales(W, G) {
     }
     return false;
   }
+  // Does an open step want a word with this friend (a talk step for them, or a "talks" count they're not in yet)?
+  // Then talking to them wins over a screen's offer or their own snowy moment.
+  function wantsTalk(npc) {
+    for (const id of priority()) {
+      const tr = stepOf(id)?.trigger; if (!tr) continue;
+      if (tr.type === 'talk' && tr.npc === npc) return true;
+      if (tr.type === 'talks' && (!tr.npcs || tr.npcs.includes(npc)) && !(st(id).talked || []).includes(npc)) return true;
+    }
+    return false;
+  }
   // A find was collected (for "found" triggers).
   function onFound(findId) {
     for (const id of priority()) {
@@ -862,7 +872,7 @@ export function makeTales(W, G) {
 
   return {
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); },
-    emit, open, current, nextClosed, beyondWeather, leadIn, offerOf, order, needsMet, weatherWaits, weather, snowing, isWeather, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
+    emit, open, current, nextClosed, beyondWeather, wantsTalk, leadIn, offerOf, order, needsMet, weatherWaits, weather, snowing, isWeather, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
     whereNext, whereNextInfo, npcsAt, placement, whereIs, npcHome, stepOf, openIds, tale, steps, perchFor, sources, toys,
     partner: partnerOf, isDone, flags, resolvePlace, itemOf,
     route,
