@@ -49,7 +49,7 @@
       }
     },
     "sky": "#dfe5ea",
-    "arrow": "#b8552e",
+    "arrow": "#8a3418",
     "dust": {
       "kinds": ["tree", "set", "undergrowth", "house", "ground-cover"],
       "far": true,
