@@ -21,6 +21,7 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 --share-design --art-sheet --walkthrough --trailer --gamepad --feedback --publish --budget 50 --no-confirm`
 
 - "A Wander in the Woods makes more sense? It's called the 100 Acre Woods, and that has better alliteration?" → the game is now *A Wander in the Woods* (folder wander-in-the-woods/).
+- "Add the three proposals." (2026-12-15) → the three ideas from the last report: a snowy winter day in the Forest, with Pooh and Piglet tracking footprints round the spinney in the snow; Christopher Robin's school-bag of small treasures as an eighth collection all the friends can add to; the Heffalump's own side of the story as a tale for Piglet. Change budget: $20 (default).
 
 ## Settings
 
@@ -63,3 +64,17 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 
 - GitHub preview image: to upload (none set)
 - Published: https://wanderinthewoods.synapticnoise.com/ (repo zeveck/wander-in-the-woods)
+
+## Change 1: winter day, school-bag, Heffalump's tale (2026-12-15)
+
+- [x] Design the change + one review round: 3 reviews (1 must-fix, 23 should-fix, 9 nice incl. the refiner's), all fixed in the design; tale 17 now directly before 6 (Milne's snowy chapter), `needsDone` and no stacked weather, bonus 3S for old saves, exact Milne quotes; about $8.60 of $20 (design/REVIEW_LOG.md).
+- [ ] Assets (claygen models, snow look, sounds)
+- [ ] Build
+- [ ] Play-test + every friend's replays + whole run
+- [ ] Walkthrough, art sheet, README updated
+
+Design: drafted (2026-12-16), in design/GAME_DESIGN.md "Change 1: a winter day, the school-bag and the Heffalump's tale" (the tale, order, journal, save, asset, audio, cut-list, effort and done tables are updated to match). Reviewed and refined (2026-12-16). Next: assets.
+- **Winter day:** a Forest-wide snowy weather (snow ground, snow on every crown and roof via a shader dusting, falling snow, footprints for every walker kept for the visit, an icy stream rim, breath puffs, winter light, 4 to 6 winter backdrops). It changes no exits, so the wander and tale rules stay as they are. Pooh and Piglet get tale **3S** "In Which Pooh and Piglet Go Hunting and Nearly Catch a Woozle" on the snowy day, in place of tale 3 (`insteadOf`; old saves that have tale 3 keep it). The other five get tale **17** "In Which It Snows, Tiddely Pom" (a snowy thing at home, directly before tale 6: a snowy thing at home, Pooh's Snowy Hum for Eeyore at the Gloomy Place, three friends found warm by their footprints, Christopher Robin's fire; the snow lasts through tale 6). Old Pooh/Piglet saves with tale 3 done get 3S as a bonus; tales gate on `needsDone`, and weather tales never stack. Every friend has a snowy moment at home (Piglet sweeping in his scarf, Christopher Robin in his muffler and wellingtons). After that, every fifth morning is snowy.
+- **School-bag:** 12 treasures of Christopher Robin's (9 on paths reachable by all seven, 3 in the woods). They go in the finder's pocket and are put in the bag on his gate. A shared sixth journal page shows them. When it's full, he mends the hole with the string, gives a gold star in every journal, and a THANK YOU notice goes up. The save gains a shared field, filled in for old saves.
+- **Heffalump's tale:** tale **18** "In Which Piglet Meets a Heffalump, Who Has Heard of Piglets", after tale 4 in Piglet's order, `needsDone` tale 2. It needs 4 new Heffalump clips and split ears. Tale 13 waits for it.
+- 20 tales, 90 plays. Estimated $8.60 (up to $11) of the $20; about 22 models (free), 4 concepts, 6 backdrop edits, 3 music, 1 ambience, 19 effects.
