@@ -2,21 +2,20 @@ stage poohsticks-drop
 stage poohsticks-race
 stage eeyore-floats
 stage tigger-arrives
-stage bell-pull
-stage tail-nailed
+stage small-on-back
 stage bait-in
 stage heffalump-caught
+stage bell-pull
+stage tail-nailed
 stage more-tracks
 stage robin-branch
 stage woozle-peek
 stage mist-rolls
 stage tigger-finds-you
 stage birthday
-stage small-on-back
 stage rabbit-digs-out
 stage snowy-hum
 stage roo-npc-drift
-stage tigger-npc-flump
 stage fireside
 stage build-stick
 stage eeyore-arrives
@@ -37,10 +36,8 @@ stage enchanted
 11:tell talk kangas-house
 11:tell talk gloomy-place
 11:tell talk gloomy-place
-4:bell do owls-house
-4:bell do owls-house
-4:nail do gloomy-place
-4:nail do gloomy-place
+11:pooh talk pooh-house
+11:pooh talk pooh-house
 2:trap enter heffalump-trap
 2:bait source rabbits-house
 2:bait source rabbits-house
@@ -53,6 +50,11 @@ stage enchanted
 2:caught away heffalump-trap
 2:caught away heffalump-trap
 2:caught enter heffalump-trap
+4:gloomy enter gloomy-place
+4:bell do owls-house
+4:bell do owls-house
+4:nail do gloomy-place
+4:nail do gloomy-place
 3:tracks enter spinney
 3:round ring spinney
 3:round ring spinney
@@ -65,13 +67,9 @@ stage enchanted
 5:give source rabbits-house
 5:give do gloomy-place
 5:give do gloomy-place
-11:tell talk gloomy-place
-11:pooh talk pooh-house
-11:pooh talk pooh-house
 null:null morning rabbits-house
 17:home knack rabbits-house
 17:hum enter gloomy-place
-17:warm talk kangas-house
 17:warm talk kangas-house
 17:warm talk kangas-house
 17:warm talk kangas-house

@@ -15,7 +15,6 @@ stage birthday
 stage owl-snow-notice
 stage snowy-hum
 stage roo-npc-drift
-stage tigger-npc-flump
 stage fireside
 stage build-stick
 stage eeyore-arrives
@@ -52,7 +51,6 @@ null:null morning owls-house
 null:null morning hundred-acre-wood
 17:home do hundred-acre-wood
 17:hum enter gloomy-place
-17:warm talk kangas-house
 17:warm talk kangas-house
 17:warm talk kangas-house
 17:warm talk kangas-house

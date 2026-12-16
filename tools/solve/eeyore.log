@@ -1,102 +1,19 @@
-stage eeyore-shakes
 stage poohsticks-drop
-stage snowy-hum
 stage poohsticks-race
-stage roo-npc-drift
 stage eeyore-float-self
-stage tigger-npc-flump
 stage tigger-arrives
-stage fireside
 stage bell-pull
-stage eeyore-finds-house
 stage tail-nailed-owl
-stage umbrella-open
 stage bait-in
-stage umbrella-boat
 stage heffalump-caught
-stage tunic-jump
-stage small-found
 stage more-tracks
-stage small-home
 stage robin-branch
-stage pole-rescue
 stage woozle-peek
-stage enchanted
-1:arrive enter poohsticks-bridge
-1:pick do poohsticks-bridge
-1:drop do poohsticks-bridge
-1:watch do poohsticks-bridge
-1:pick2 do poohsticks-bridge
-1:drop2 do poohsticks-bridge
-1:arrive-tigger do poohsticks-bridge
-4E:ask enter pooh-house
-4E:ask enter piglets-house
-4E:bell do owls-house
-4E:bell do owls-house
-2:trap enter heffalump-trap
-2:bait source gloomy-place
-2:bait source gloomy-place
-2:bait do heffalump-trap
-2:bait do heffalump-trap
-2:caught away heffalump-trap
-2:caught away heffalump-trap
-2:caught away heffalump-trap
-2:caught away heffalump-trap
-2:caught away heffalump-trap
-2:caught enter heffalump-trap
-3:tracks enter spinney
-3:round ring spinney
-3:round ring spinney
-5:away away gloomy-place
-5:away away gloomy-place
-5:away away gloomy-place
-5:away enter gloomy-place
-5:pot do gloomy-place
-null:null morning gloomy-place
-17:home knack gloomy-place
-17:warm talk kangas-house
-17:warm talk kangas-house
-17:warm talk kangas-house
-17:warm talk kangas-house
-17:warm talk kangas-house
-17:warm talk christopher-robins
-17:warm talk christopher-robins
-17:fire enter christopher-robins
-null:null morning gloomy-place
-6:gone enter pine-wood
-6:tell talk christopher-robins
-6:tell talk christopher-robins
-6:found enter pooh-corner
-null:null morning gloomy-place
-null:null morning gloomy-place
-7:bottle do floody-place
-7:bottle do floody-place
-7:robin talk christopher-robins
-7:robin talk christopher-robins
-7:sail do floody-place
-7:sail do floody-place
-8:up enter tall-pine
-8:robin talk christopher-robins
-8:robin talk christopher-robins
-8:jump do tall-pine
-8:jump do tall-pine
-8:jump do tall-pine
-11:search enter rabbits-house
-11:find do spinney
-11:find do spinney
-11:home talk rabbits-house
-11:home talk rabbits-house
-12:swim enter north-pole
-12:pole do north-pole
-12:rescue do north-pole
-13:come enter enchanted-place
-13:sit do enchanted-place
 stage friends-come
 stage eeyore-pot
 stage eeyore-shakes
 stage snowy-hum
 stage roo-npc-drift
-stage tigger-npc-flump
 stage fireside
 stage eeyore-finds-house
 stage umbrella-open
@@ -138,7 +55,6 @@ stage enchanted
 5:pot do gloomy-place
 null:null morning gloomy-place
 17:home knack gloomy-place
-17:warm talk kangas-house
 17:warm talk kangas-house
 17:warm talk kangas-house
 17:warm talk kangas-house
