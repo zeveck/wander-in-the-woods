@@ -49,8 +49,8 @@
    "kind": "puppet",
    "height": 0.22,
    "status": "ready",
-   "triangles": 27076,
-   "primitives": 19,
+   "triangles": 29872,
+   "primitives": 21,
    "still": false,
    "castsShadowPhone": true,
    "standIn": {
@@ -62,7 +62,7 @@
     "type": "circle",
     "r": 0.065
    },
-   "bytes": 484380,
+   "bytes": 532064,
    "clips": [
     "idle",
     "run",
@@ -85,7 +85,7 @@
     "walk": 0.18,
     "run": 0.3
    },
-   "notes": "Exp look unchanged. walk (6-frame scamper) and run (4-frame) re-made with planted feet; natural speeds are far below the design's 0.55 / 0.70 m/s (his legs are 4 cm long): play at timeScale = speed / naturalSpeed (about 3x walking, 2.3x scampering) or slow him; at 12 fps stepping, above about 2x the steps blur into a shuffle. sweep: loop, broom (another model) in RightHand, trotters about 80 mm up. write: standing at piglet-table (0.10 m): trotters at 100-107 mm high, 65 mm in front of his origin, so put the table's near edge about 0.04 m in front of him. squeeze: one-shot crouch-small then dart, ends at rest (the game moves him through). lift ends hugging (carry); give ends held out."
+   "notes": "Exp look unchanged. walk (6-frame scamper) and run (4-frame) re-made with planted feet; natural speeds are far below the design's 0.55 / 0.70 m/s (his legs are 4 cm long): play at timeScale = speed / naturalSpeed (about 3x walking, 2.3x scampering) or slow him; at 12 fps stepping, above about 2x the steps blur into a shuffle. sweep: loop, broom (another model) in RightHand, trotters about 80 mm up. write: standing at piglet-table (0.10 m): trotters at 100-107 mm high, 65 mm in front of his origin, so put the table's near edge about 0.04 m in front of him. squeeze: one-shot crouch-small then dart, ends at rest (the game moves him through). lift ends hugging (carry); give ends held out. CHANGE 1: new part 'scarf' (a little knitted faded-red scarf, ring under his chin, two fringed ends on his chest), on the body so it follows every clip; HIDDEN by default (friends.json hide), shown on snowy days (snowShow). Ring and ends stay clear of the arms in squeeze, sweep, write, lift, give (checked); his chin presses into it when he nods."
   },
   "eeyore": {
    "file": "eeyore.glb",
@@ -106,7 +106,7 @@
    "collider": {
     "type": "box"
    },
-   "bytes": 576896,
+   "bytes": 585668,
    "clips": [
     "idle",
     "jump",
@@ -120,14 +120,15 @@
     "sigh",
     "plod",
     "lift",
-    "give"
+    "give",
+    "shake"
    ],
    "castsShadow": true,
    "gaitSpeed": {
     "walk": 0.29,
     "run": 0.79
    },
-   "notes": "Exp look unchanged. TAIL: node 'tail' holds the nail and the bending 'tailCoil' (a skinned mesh with 3 bones): set tail.visible = false until tale 4 / 4E is done; the loose find is specified in .gamegen/clay/eeyore-tail-spec.md. walk is a planted diagonal plod (8 frames), run a trot; walk timeScale = 0.48 / 0.29 = 1.65. He holds things in his mouth: 'Mouth' (also named 'RightHand', same spot) on the head; 'Back' is on his back. lift: head down, take it, head up (ends 'carry'); give: head stretched out and down, last frame = hold out. plod is a single held pose (head lowered), for the knack icon and pushing on (or walk with neck/head turned down in code). sit: on his haunches, forelegs straight. sigh: one-shot, 2 s at 8 fps."
+   "notes": "Exp look unchanged. TAIL: node 'tail' holds the nail and the bending 'tailCoil' (a skinned mesh with 3 bones): set tail.visible = false until tale 4 / 4E is done; the loose find is specified in .gamegen/clay/eeyore-tail-spec.md. walk is a planted diagonal plod (8 frames), run a trot; walk timeScale = 0.48 / 0.29 = 1.65. He holds things in his mouth: 'Mouth' (also named 'RightHand', same spot) on the head; 'Back' is on his back. lift: head down, take it, head up (ends 'carry'); give: head stretched out and down, last frame = hold out. plod is a single held pose (head lowered), for the knack icon and pushing on (or walk with neck/head turned down in code). sit: on his haunches, forelegs straight. sigh: one-shot, 2 s at 8 fps. CHANGE 1: new clip 'shake' (one-shot, 6 frames at 10 fps = 0.5 s: four quick stepped side-to-side wobbles of the body with head, ears and tail flung the other way, hooves kept planted, then rest). Hide the snow-clump on 'Back' at frame 1-2 and play the puff then. Everything else unchanged."
   },
   "owl": {
    "file": "owl.glb",
@@ -346,8 +347,8 @@
    "kind": "puppet",
    "height": 0.62,
    "status": "ready",
-   "triangles": 28988,
-   "primitives": 31,
+   "triangles": 28848,
+   "primitives": 37,
    "still": false,
    "castsShadowPhone": true,
    "standIn": {
@@ -361,7 +362,7 @@
     "type": "circle",
     "r": 0.1
    },
-   "bytes": 491580,
+   "bytes": 541012,
    "castsShadow": true,
    "clips": [
     "idle",
@@ -372,9 +373,11 @@
     "give",
     "talk",
     "sit",
-    "hammer"
+    "hammer",
+    "tip",
+    "tie"
    ],
-   "notes": "Christopher Robin re-dressed for summer: soft-blue smock with round collar, sandy shorts, bare legs, brown sandals (no muffler, coat or wellingtons). open = opens an umbrella held in RightHand: hands together in front, left hand pushes the runner up, right arm lifts it over his head and holds (one-shot, ends held; the Exp 'open' was kneel-and-lift-a-lid, replaced). give: leans and holds both hands out in front, last frame held = 'hold out' (item at RightHand). talk 4-frame nod + right hand, loop. sit: sits on the ground, legs out, loop (for a step, lower him by about 0.1 m). hammer: crouched a little, right hand taps at about hip height in front (a nail at ~0.25 m), loop; mallet goes in RightHand."
+   "notes": "Christopher Robin re-dressed for summer: soft-blue smock with round collar, sandy shorts, bare legs, brown sandals (no muffler, coat or wellingtons). open = opens an umbrella held in RightHand: hands together in front, left hand pushes the runner up, right arm lifts it over his head and holds (one-shot, ends held; the Exp 'open' was kneel-and-lift-a-lid, replaced). give: leans and holds both hands out in front, last frame held = 'hold out' (item at RightHand). talk 4-frame nod + right hand, loop. sit: sits on the ground, legs out, loop (for a step, lower him by about 0.1 m). hammer: crouched a little, right hand taps at about hip height in front (a nail at ~0.25 m), loop; mallet goes in RightHand. CHANGE 1 (re-baked at --detail 0.92 to stay under 30k; look unchanged): hidden winter parts, from the Exp robin: 'muffler' (soft red knitted ring and one fringed end down his right front, on the body), wellingtons as four nodes: 'bootL'/'bootR' (shaft and cuff, on the bending legs) and 'bootFootL'/'bootFootR' (on the feet). The sandals are now their own nodes 'sandalL'/'sandalR' (sole and straps, on the feet). Summer: hide muffler + the four boot nodes. Snowy: show them and hide sandalL/sandalR (the bare feet stay inside the boots). getObjectByName finds one node, so list all four boot names (or match names starting 'boot'/'sandal'). 'HandR' = the same spot as RightHand on armR (the school-bag strap). tip: one-shot, 21 frames at 12 fps (1.75 s): lift (f3), the arms swing up high in front so a bag hanging from HandR turns mouth-down (f6), shaken f6-f14, lowered (f17), rest (f20). tie: loop, 6 frames at 6 fps (1 s): bent over a little, both hands together low in front (about 0.25 m up, 0.12 m in front), looping and pulling the string."
   },
   "heffalump": {
    "file": "heffalump.glb",
@@ -394,16 +397,20 @@
     "type": "circle",
     "r": 0.26
    },
-   "bytes": 427204,
+   "bytes": 468200,
    "castsShadow": true,
    "clips": [
     "walk",
     "sleep",
     "oh",
     "sit",
+    "idle",
+    "tremble",
+    "talk",
+    "eat",
     "climb-out"
    ],
-   "notes": "Soft grey-blue, round saucer ears, no leaves, smaller eyes. climb-out (one-shot, 21 frames at 12 fps): starts sunk about 0.22 m below y=0 with front feet up on the rim (the pit or a ground hole must hide what is below the floor), heaves up and forward and ends at rest standing at the origin. Place the model at ground level on the pit's edge, facing out of it."
+   "notes": "Soft grey-blue, round saucer ears, no leaves, smaller eyes. climb-out (one-shot, 21 frames at 12 fps): starts sunk about 0.22 m below y=0 with front feet up on the rim (the pit or a ground hole must hide what is below the floor), heaves up and forward and ends at rest standing at the origin. Place the model at ground level on the pit's edge, facing out of it. CHANGE 1: ears split into parts 'earL'/'earR' (pivots at their roots on the head; same shape and place), 'TrunkTip' attach node at the trunk's bell end (on the bending trunk, so it follows the curl: parent the haycorn there). New clips: idle (standing, slow breath, 8 frames at 4 fps, 2 s loop); tremble (standing, 4-frame shiver at 12 fps stepped, head down, ears flapping, trunk curled; loop); talk (SEATED, in the sit pose: nod and trunk-lift, 4 frames at 6 fps, loop: use it once it has sat down); eat (SEATED, one-shot, 25 frames at 12 fps ~2 s: trunk reaches down (f3-6, take the haycorn from Piglet at TrunkTip about f5-6), curls back to the mouth (f10-12: hide the haycorn there), munching (f14-20), back to sit (f24)). Old clips unchanged."
   },
   "woozle": {
    "file": "woozle.glb",
@@ -949,7 +956,7 @@
    "bytes": 163080,
    "clips": [],
    "castsShadow": true,
-   "notes": "Spans along X (east-west); the stream runs N-S under it. Deck (walkable strip): x -0.69..0.69, z -0.16..0.16; top height profile [x,y] m: [[-0.69,0.026],[-0.6,0.068],[-0.5,0.109],[-0.45,0.12],[0.45,0.12],[0.5,0.11],[0.6,0.07],[0.69,0.026]] (flat 0.12 in the middle, ramps to the banks). Rails (walls, top at ~0.31 m): boxes {x:0,z:-0.2,w:1.18,d:0.08} and {x:0,z:0.2,w:1.18,d:0.08}; posts at (±0.45, ±0.2) r 0.04 inside those boxes. Upstream rail is -Z (north), downstream +Z (south). The ramp ends beyond |x|>0.59 have no rails. Posts go down to y=0 (stand in the water/bed)."
+   "notes": "Spans along X (east-west); the stream runs N-S under it. Deck (walkable strip): x -0.69..0.69, z -0.16..0.16; top height profile [x,y] m: [[-0.69,0.026],[-0.6,0.068],[-0.5,0.109],[-0.45,0.12],[0.45,0.12],[0.5,0.11],[0.6,0.07],[0.69,0.026]] (flat 0.12 in the middle, ramps to the banks). Rails (walls, top at ~0.31 m): boxes {x:0,z:-0.2,w:1.18,d:0.08} and {x:0,z:0.2,w:1.18,d:0.08}; posts at (\u00b10.45, \u00b10.2) r 0.04 inside those boxes. Upstream rail is -Z (north), downstream +Z (south). The ramp ends beyond |x|>0.59 have no rails. Posts go down to y=0 (stand in the water/bed)."
   },
   "washing-line": {
    "file": "washing-line.glb",
@@ -971,7 +978,7 @@
    "bytes": 126028,
    "clips": [],
    "castsShadow": true,
-   "notes": "Line along X between two forked poles at x ±0.39 m; rope at about 0.34 m (sags to 0.31 in the middle); vest, cloth and sock hang down to about 0.2 m. Kanga's 'tidy' idle reaches up to it. Collider is only the two pole feet really: circles r 0.05 at (±0.39, 0) would do."
+   "notes": "Line along X between two forked poles at x \u00b10.39 m; rope at about 0.34 m (sags to 0.31 in the middle); vest, cloth and sock hang down to about 0.2 m. Kanga's 'tidy' idle reaches up to it. Collider is only the two pole feet really: circles r 0.05 at (\u00b10.39, 0) would do."
   },
   "kanga-cupboard": {
    "file": "kanga-cupboard.glb",
@@ -1082,7 +1089,7 @@
    "bytes": 39644,
    "clips": [],
    "castsShadow": true,
-   "notes": "One section 0.66 m long along X (posts at ±0.26 m, rails overhang to ±0.33): lay sections every 0.6 m so the rails overlap, rotate for other edges. Rails on the +Z face."
+   "notes": "One section 0.66 m long along X (posts at \u00b10.26 m, rails overhang to \u00b10.33): lay sections every 0.6 m so the rails overlap, rotate for other edges. Rails on the +Z face."
   },
   "gate": {
    "file": "gate.glb",
@@ -1104,7 +1111,7 @@
    "bytes": 73008,
    "clips": [],
    "castsShadow": true,
-   "notes": "Two posts at x ±0.235 m; the gate leaf is its own node 'leaf' (pivot at the left post, x -0.2 m, local translation -0.85 in the model's units) so the game can swing it open by turning 'leaf' about y (about -1.4 rad opens it toward +Z). Gap when open about 0.4 m."
+   "notes": "Two posts at x \u00b10.235 m; the gate leaf is its own node 'leaf' (pivot at the left post, x -0.2 m, local translation -0.85 in the model's units) so the game can swing it open by turning 'leaf' about y (about -1.4 rad opens it toward +Z). Gap when open about 0.4 m."
   },
   "piglet-table": {
    "file": "piglet-table.glb",
@@ -1147,7 +1154,7 @@
    "bytes": 83048,
    "clips": [],
    "castsShadow": true,
-   "notes": "Root arch: opening runs front to back (along Z) under the root: about 0.11 m wide at the ground and 0.11 m high at x 0 — only a squeezing Piglet fits (play his 'squeeze' through it). Total 0.4 x 0.19 m, 0.18 m tall (the design's 0.1 m was too low for the opening; 0.18 keeps it low). Blocking: two boxes for the mounds {x:-0.13,z:0,w:0.14,d:0.18} and {x:0.13,z:0,w:0.14,d:0.18}; the middle strip |x|<0.055 is the squeeze way."
+   "notes": "Root arch: opening runs front to back (along Z) under the root: about 0.11 m wide at the ground and 0.11 m high at x 0 \u2014 only a squeezing Piglet fits (play his 'squeeze' through it). Total 0.4 x 0.19 m, 0.18 m tall (the design's 0.1 m was too low for the opening; 0.18 keeps it low). Blocking: two boxes for the mounds {x:-0.13,z:0,w:0.14,d:0.18} and {x:0.13,z:0,w:0.14,d:0.18}; the middle strip |x|<0.055 is the squeeze way."
   },
   "signpost": {
    "file": "signpost.glb",
@@ -3049,6 +3056,431 @@
    },
    "castsShadow": true,
    "notes": "Mossy stone curled like a sleeping bear (head and ears at front-left, -X +Z): a curiosity."
+  },
+  "cr-boat": {
+   "file": "cr-boat.glb",
+   "kind": "find",
+   "height": 0.09,
+   "standIn": {
+    "shape": "box",
+    "colour": "#e05a50"
+   },
+   "status": "ready",
+   "triangles": 2852,
+   "primitives": 3,
+   "bytes": 43540,
+   "collider": {
+    "type": "circle",
+    "r": 0.036
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: red-hulled toy boat along X, mast and cream sail (no wood deck: too thin to sculpt at this size). Sculpted at its SHOWN size (longest side 0.09 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 2852 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-chalk": {
+   "file": "cr-chalk.glb",
+   "kind": "find",
+   "height": 0.021,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#7aaee8"
+   },
+   "status": "ready",
+   "triangles": 1780,
+   "primitives": 2,
+   "bytes": 27604,
+   "collider": {
+    "type": "circle",
+    "r": 0.02
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: blue chalk stub along X. Sculpted at its SHOWN size (longest side 0.05 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 1780 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-copybook": {
+   "file": "cr-copybook.glb",
+   "kind": "find",
+   "height": 0.0172,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#3c5aa8"
+   },
+   "status": "ready",
+   "triangles": 3288,
+   "primitives": 3,
+   "bytes": 49620,
+   "collider": {
+    "type": "circle",
+    "r": 0.032
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: dark blue copy-book lying flat, cream page edges, blank cream label on the cover (center about (0, top, -0.08 x size); CHRISTOPHER ROBIN may be lettered there in code). Sculpted at its SHOWN size (longest side 0.08 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 3288 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-hanky": {
+   "file": "cr-hanky.glb",
+   "kind": "find",
+   "height": 0.0355,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#d85848"
+   },
+   "status": "ready",
+   "triangles": 2404,
+   "primitives": 2,
+   "bytes": 36640,
+   "collider": {
+    "type": "circle",
+    "r": 0.033
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: red handkerchief with cream spots in a soft heap, knot with two ears at the back right. Sculpted at its SHOWN size (longest side 0.082 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 2404 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-marble": {
+   "file": "cr-marble.glb",
+   "kind": "find",
+   "height": 0.0378,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#c4e6da"
+   },
+   "status": "ready",
+   "triangles": 2488,
+   "primitives": 2,
+   "bytes": 37520,
+   "collider": {
+    "type": "circle",
+    "r": 0.016
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: pale green glass-look marble with a green twist (opaque clay, shiny). Sculpted at its SHOWN size (longest side 0.04 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 2488 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-pencil": {
+   "file": "cr-pencil.glb",
+   "kind": "find",
+   "height": 0.0192,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#5f8650"
+   },
+   "status": "ready",
+   "triangles": 2024,
+   "primitives": 4,
+   "bytes": 32880,
+   "collider": {
+    "type": "circle",
+    "r": 0.044
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: a pencil marked HB (blank: letter HB in code if wanted), lies along X. Sculpted at its SHOWN size (longest side 0.11 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 2024 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-rubber": {
+   "file": "cr-rubber.glb",
+   "kind": "find",
+   "height": 0.0191,
+   "standIn": {
+    "shape": "box",
+    "colour": "#e0786c"
+   },
+   "status": "ready",
+   "triangles": 1984,
+   "primitives": 1,
+   "bytes": 29552,
+   "collider": {
+    "type": "circle",
+    "r": 0.02
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: india-rubber block. Sculpted at its SHOWN size (longest side 0.05 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 1984 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-ruler": {
+   "file": "cr-ruler.glb",
+   "kind": "find",
+   "height": 0.0226,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#e8b46a"
+   },
+   "status": "ready",
+   "triangles": 3472,
+   "primitives": 2,
+   "bytes": 51436,
+   "collider": {
+    "type": "circle",
+    "r": 0.044
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: ruler along X, 5 dark inch ticks on top (no numbers). Sculpted at its SHOWN size (longest side 0.11 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 3472 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-sixpence": {
+   "file": "cr-sixpence.glb",
+   "kind": "find",
+   "height": 0.0283,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#dcdde4"
+   },
+   "status": "ready",
+   "triangles": 1896,
+   "primitives": 2,
+   "bytes": 29256,
+   "collider": {
+    "type": "circle",
+    "r": 0.014
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: silver sixpence tilted against a grey pebble, face toward +Z/up (blank face: concentric relief, no lettering). Sculpted at its SHOWN size (longest side 0.035 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 1896 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-string": {
+   "file": "cr-string.glb",
+   "kind": "find",
+   "height": 0.0427,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#e6cc9a"
+   },
+   "status": "ready",
+   "triangles": 2280,
+   "primitives": 3,
+   "bytes": 34736,
+   "collider": {
+    "type": "circle",
+    "r": 0.024
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: ball of string with a loose end toward +X/+Z (the string the mend is tied with). Sculpted at its SHOWN size (longest side 0.06 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 2280 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-top": {
+   "file": "cr-top.glb",
+   "kind": "find",
+   "height": 0.06,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#e4ac62"
+   },
+   "status": "ready",
+   "triangles": 3424,
+   "primitives": 5,
+   "bytes": 53404,
+   "collider": {
+    "type": "circle",
+    "r": 0.024
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: spinning-top standing on its point (flat-cut tip). Sculpted at its SHOWN size (longest side 0.06 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 3424 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "cr-whistle": {
+   "file": "cr-whistle.glb",
+   "kind": "find",
+   "height": 0.0138,
+   "standIn": {
+    "shape": "stick",
+    "colour": "#a4a6aa"
+   },
+   "status": "ready",
+   "triangles": 1828,
+   "primitives": 2,
+   "bytes": 28244,
+   "collider": {
+    "type": "circle",
+    "r": 0.02
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Change 1 treasure: tin whistle along X, cream mouthpiece at +X. Sculpted at its SHOWN size (longest side 0.05 m, the design's table): draw it at show 1 (models-sync's 0.15 m rule must skip kind treasure / these cr-* ids). Triangles 1828 (design target 2,000; thin parts need the detail).",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "drift": {
+   "file": "drift.glb",
+   "kind": "undergrowth",
+   "height": 0.12,
+   "standIn": {
+    "shape": "box",
+    "colour": "#f4f6fa"
+   },
+   "status": "ready",
+   "triangles": 1264,
+   "primitives": 1,
+   "bytes": 19452,
+   "collider": {
+    "type": "circle",
+    "r": 0.12
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Low snowdrift, long along X (about 0.33 m long, 0.12 m tall), pressed side to +Z. For Kanga's drift, show at 1.6x and sink Roo 0.12 m. Snow clay #f4f6fa (Exp).",
+   "castsShadowPhone": false
+  },
+  "gold-star": {
+   "file": "gold-star.glb",
+   "kind": "find",
+   "height": 0.08,
+   "standIn": {
+    "shape": "paper",
+    "colour": "#f2c04c"
+   },
+   "status": "ready",
+   "triangles": 1084,
+   "primitives": 1,
+   "bytes": 16936,
+   "collider": {
+    "type": "circle",
+    "r": 0.02
+   },
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Puffy gold paper star standing on two points, facing +Z; 0.08 m. Sprites: img/icons/gold-star.webp (128), gold-star-256.webp.",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "log-snowy": {
+   "file": "log-snowy.glb",
+   "kind": "undergrowth",
+   "height": 0.1561,
+   "standIn": {
+    "shape": "log",
+    "colour": "#7a5a40"
+   },
+   "status": "ready",
+   "triangles": 2688,
+   "primitives": 3,
+   "bytes": 41320,
+   "collider": {
+    "type": "box"
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "The wander log with snow along its top; same scale as log.",
+   "castsShadowPhone": false
+  },
+  "school-bag": {
+   "file": "school-bag.glb",
+   "kind": "set",
+   "height": 0.16,
+   "standIn": {
+    "shape": "box",
+    "colour": "#b87a58"
+   },
+   "status": "ready",
+   "triangles": 4820,
+   "primitives": 6,
+   "bytes": 74016,
+   "collider": {
+    "type": "circle",
+    "r": 0.05
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "Christopher Robin's satchel, hangs on his gate by its top handle: attach point 'Hang' at the handle top (0.16 m up). Parts: 'bag' (body, handle, dark hole in the front bottom +X corner), 'flap' (pivot on the top back edge: rotate about X, negative opens it up and back), 'mend' (string stitches and a bow over the hole: HIDE by default, show once the school-bag is full). Shoulder strap left off (too thin to sculpt at 0.16 m); 4,820 triangles (over the 3,000 set target: the flap and handle need the detail).",
+   "castsShadowPhone": false
+  },
+  "signpost-snowy": {
+   "file": "signpost-snowy.glb",
+   "kind": "set",
+   "height": 0.4126,
+   "standIn": {
+    "shape": "signpost",
+    "colour": "#8a6a48"
+   },
+   "status": "ready",
+   "triangles": 5664,
+   "primitives": 6,
+   "bytes": 85016,
+   "collider": {
+    "type": "circle",
+    "r": 0.04
+   },
+   "signFace": {
+    "at": [
+     0.03,
+     0.301,
+     0.043
+    ],
+    "size": [
+     0.16,
+     0.07
+    ],
+    "facing": [
+     0,
+     0,
+     1
+    ]
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "The wander signpost with snow on the board top, a cap on the post and a heap at its foot; same scale and sign face as signpost.",
+   "castsShadowPhone": false
+  },
+  "snow-clump": {
+   "file": "snow-clump.glb",
+   "kind": "find",
+   "height": 0.06,
+   "standIn": {
+    "shape": "nut",
+    "colour": "#f4f6fa"
+   },
+   "status": "ready",
+   "triangles": 1368,
+   "primitives": 1,
+   "bytes": 20932,
+   "collider": null,
+   "castsShadow": false,
+   "clips": [],
+   "notes": "Snow clump (0.06 m), flat underneath: attach at Pooh/Tigger 'HeadTop' and Eeyore 'Back'; falls from the branch on Tigger. Floats by design.",
+   "castsShadowPhone": false,
+   "signFace": null
+  },
+  "stump-snowy": {
+   "file": "stump-snowy.glb",
+   "kind": "undergrowth",
+   "height": 0.2247,
+   "standIn": {
+    "shape": "stump",
+    "colour": "#7a5a40"
+   },
+   "status": "ready",
+   "triangles": 2044,
+   "primitives": 3,
+   "bytes": 32208,
+   "collider": {
+    "type": "circle",
+    "r": 0.15
+   },
+   "castsShadow": true,
+   "clips": [],
+   "notes": "The wander stump with a sculpted snowcap; same scale as stump (stump top still at 0.2 m, snow to 0.225).",
+   "castsShadowPhone": false
   }
  }
 }

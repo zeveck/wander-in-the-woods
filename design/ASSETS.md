@@ -60,3 +60,29 @@ Processing (ffmpeg + numpy): music loop body cut before the ending and its last 
 
 **Change 1 audio: 23 files, 37 generations, est. $5.57** (music 9.4 min generated $2.81, 23 sfx generations $2.76); real credits 8,595 (200,741 to 192,146).
 Needs a listen: the snow piece (it builds about 15 dB to a fuller middle, LRA 13, like paths-morning), the three music seams, snowy-hum-1..3 (bassoon from the music model), heffalump-tremble (ffmpeg wobble), heffalump-hum.
+
+### Change 1 art (change-art; imagegen2 gpt-image-2.6-flare medium 1536x1024 ≈ $0.08; nanogen pro 21:9 2K $0.134; claygen free; ledgers .gamegen/assets/change-art*.md)
+
+| ID | File | Tool | What | Takes | Cost |
+|---|---|---|---|---|---|
+| concept treasures A | .gamegen/candidates/concepts/change1-treasures-a.png (crops in change1/) | imagegen2, Pooh anchor | pencil, rubber, ruler, chalk, marble, whistle | 1 | $0.08 |
+| concept treasures B | .gamegen/candidates/concepts/change1-treasures-b.png | imagegen2, Pooh anchor | sixpence, string, boat, top, hanky, copy-book | 1 | $0.08 |
+| concept satchel + star | .gamegen/candidates/concepts/change1-satchel-star.png | imagegen2, Pooh anchor | the school-bag (hole) and the gold star (sheet B split in two, as allowed) | 1 | $0.08 |
+| concept winter dress | .gamegen/candidates/concepts/change1-winter-dress.png | imagegen2, Pooh anchor | Piglet's scarf, CR in muffler and wellingtons | 1 | $0.08 |
+| snowy target | design/mockups/snowy-target.jpg | imagegen2 (spinney screenshot + winter-pine card as refs) | Pooh at the snowy Larch Spinney: ground, dusting, prints, light to tune to | 1 | $0.08 |
+| winter-woods | game/assets/img/backdrop-winter-woods.jpg | nanogen pro edit of beech-glade-v2 | snowy crowns, sage green kept | 1 | $0.13 |
+| winter-pine | game/assets/img/backdrop-winter-pine.jpg | nanogen pro edit of pine-needles-v3 | | 1 | $0.13 |
+| winter-top | game/assets/img/backdrop-winter-top.jpg | nanogen pro edit of forest-top-v1 | (sky lost its clouds; foliage a little more ochre) | 1 | $0.13 |
+| winter-stream | game/assets/img/backdrop-winter-stream.jpg | nanogen pro edit of stream-valley-v1 | (cropped from y=0 like its summer card) | 1 | $0.13 |
+| winter-birch | game/assets/img/backdrop-winter-birch.jpg | nanogen pro edit of birch-bracken-v1 | v1 turned the leaves autumn-gold; v2 (stricter prompt) kept the green | 2 | $0.27 |
+| winter-heath | game/assets/img/backdrop-winter-heath.jpg | nanogen pro edit of heather-sky-v1 | v1 added a big new tree; v2 kept the composition | 2 | $0.27 |
+| 12 treasures | game/assets/models/cr-*.glb | claygen (detail 0.23 to 0.46) | at their shown sizes; 1,780 to 3,472 triangles | 3 to 5 rounds each | $0 |
+| school-bag | game/assets/models/school-bag.glb | claygen | flap part, hole, hidden mend, Hang node; 4,820 triangles | 5 | $0 |
+| gold-star, drift, snow-clump | game/assets/models/{gold-star,drift,snow-clump}.glb | claygen (drift, clump from Exp) | 1,084 / 1,264 / 1,368 triangles | 2 / 2 / 2 | $0 |
+| stump-snowy, log-snowy, signpost-snowy | game/assets/models/*-snowy.glb | claygen + Exp snowcap.js | 2,044 / 2,688 / 5,664 triangles | 3 / 3 / 4 | $0 |
+| piglet, robin, heffalump, eeyore re-bakes | game/assets/models/*.glb | claygen | scarf; muffler, boots, sandals, HandR, tip, tie; earL/R, TrunkTip, idle, tremble, talk, eat; shake | 6 / 4 / 1 / 2 | $0 |
+| journal icons | game/assets/img/icons/cr-*.webp, -sil, gold-star(-256), school-bag(-56, -256) | claygen sprites + tools/icons.py | 12 treasures, star, satchel (pocket, tab, page header) | 2 | $0 |
+
+**Change 1 art: 13 paid images, est. $1.50** (5 imagegen2 $0.40, 8 nanogen pro $1.07, reference input a few cents).
+
+**Change 1 running total: $5.57 (audio) + $1.50 (art) = $7.07 of $20.**
