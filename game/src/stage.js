@@ -11,7 +11,8 @@ import { signPlane } from './signs.js';
 import { DIRS, STAGE_VEC, makeRng, hash, inPoly } from './util.js';
 import { HW, HD, exitPoint, resolveModel } from './layout.js';
 import { groundField, fbm, noise2, smooth, sdPoly, distToSegs, WATER_Y, EXTENT, lipDrop } from './ground.js';
-import { coverPlan, reedPlan } from './dress.js';
+import { coverPlan, reedPlan, snowCover } from './dress.js';
+import { dustMaterial } from './snow.js';
 
 const texLoader = new THREE.TextureLoader();
 const backdropCache = {};
@@ -73,8 +74,8 @@ function glintTexture() {
   glintTex.userData.keep = true;   // shared by every glint: never disposed
   return glintTex;
 }
-export function makeGlint(size = 0.08) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTexture(), transparent: true, depthWrite: false, opacity: 0.9 }));
+export function makeGlint(size = 0.08, color = null) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTexture(), transparent: true, depthWrite: false, opacity: 0.9, ...(color ? { color: new THREE.Color(color) } : {}) }));
   s.scale.setScalar(size);
   s.userData.glint = true;
   return s;
@@ -89,7 +90,7 @@ function shapeFrom(poly, hole) {
 const C = (c) => new THREE.Color(c);
 
 // ------------------------------------------------------------------ the ground
-function groundMesh(L, field, wd, mood) {
+function groundMesh(L, field, wd, mood, snow = null) {
   const W = EXTENT.x1 - EXTENT.x0, D = EXTENT.z1 - EXTENT.z0, sx = 110, sz = 76;
   const geom = new THREE.PlaneGeometry(W, D, sx, sz).rotateX(-Math.PI / 2).translate((EXTENT.x0 + EXTENT.x1) / 2, 0, (EXTENT.z0 + EXTENT.z1) / 2);
   const pos = geom.attributes.position, col = new Float32Array(pos.count * 3);
@@ -103,6 +104,10 @@ function groundMesh(L, field, wd, mood) {
   });
   const pits = (L.walls || []).filter((w) => w.kind === 'pit' && !w.sandy);
   const sandPale = C('#e8d4a4'), sandDeep = C('#c9a46e');
+  // snow (weather.json snow.ground): soft off-white, warmer on the lip, thinner and greyer on the trodden paths,
+  // patchy under the trees, bare at the water's edge
+  const sg = snow?.ground, snowC = sg && C(sg.snow), snowLip = sg && C(sg.lip), snowTrod = sg && C(sg.trodden), sc = new THREE.Color();
+  const trees = sg ? (L.pieces || []).filter((p) => p.kind === 'tree' || p.kind === 'house').map((p) => [p.at[0], p.at[1], p.kind === 'house' ? 0.45 : 0.32]) : [];
   const c = new THREE.Color(), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
@@ -152,6 +157,17 @@ function groundMesh(L, field, wd, mood) {
     c.multiplyScalar(Math.max(0.78, Math.min(1.12, 1 + y * 1.6)));
     // the front: mossier, as it rolls softly down out of the frame
     if (z > HD) c.lerp(mossDeep, smooth(HD, HD + 0.5, z) * 0.3);
+    if (sg) {
+      let cover = sg.open ?? 1;
+      for (const [tx, tz, r] of trees) { const d = Math.hypot(x - tx, (z - tz) * 1.3); if (d < r) cover = Math.min(cover, sg.under + (1 - sg.under) * smooth(r * 0.45, r, d)); }
+      const n3 = fbm(x * 5.5 + 3, z * 5.5, seed + 77);
+      cover *= 0.9 + 0.2 * n3;
+      sc.copy(snowC).lerp(snowLip, smooth(HD - 0.1, HD + 0.4, z) * 0.7).offsetHSL(0, 0, (n1 - 0.5) * 0.05 + (n2 - 0.5) * 0.02);
+      // the trodden paths: thinner, greyer snow
+      if (pd < 0.2) { const t = 1 - smooth(0.08, 0.18, pd + (noise2(x * 9, z * 9, seed + 5) - 0.5) * 0.05); sc.lerp(snowTrod, t * 0.75); cover = Math.min(cover, 1 - t * (1 - sg.path) * 0.5); }
+      if (field.waters.length) { const d = field.sdWater(x, z); cover *= smooth(0.0, 0.1, d) * (1 - sg.water) + sg.water * smooth(-0.02, 0.02, d); }
+      c.lerp(sc, Math.min(1, Math.max(0, cover)));
+    }
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -180,7 +196,7 @@ function groundMesh(L, field, wd, mood) {
 const chaikin = (p) => p.flatMap((a, i) => { const b = p[(i + 1) % p.length]; return [[a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]]; });
 const cx = (p) => p.reduce((t, q) => t + q[0], 0) / p.length, cz = (p) => p.reduce((t, q) => t + q[1], 0) / p.length;
 
-function waterMesh(w, field, skip = () => false) {
+function waterMesh(w, field, skip = () => false, ice = null) {
   const poly = w.poly;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -190,7 +206,7 @@ function waterMesh(w, field, skip = () => false) {
   const nx = Math.max(2, Math.ceil((x1 - x0) / step)), nz = Math.max(2, Math.ceil((z1 - z0) / step));
   const sd = (x, z) => { let s = sdPoly(x, z, poly); if (w.hole) s = Math.max(s, -sdPoly(x, z, w.hole)); return s; };
   const [fx, fz] = w.flow; const fl = Math.hypot(fx, fz) || 1, ux = fx / fl, uz = fz / fl;
-  const deep = C('#3d7075'), shallow = C('#6b9a92'), foam = C('#a9c5b5');
+  const deep = C('#3d7075'), shallow = C('#6b9a92'), foam = C('#a9c5b5'), iceC = ice ? C(ice.colour) : null;
   const P = [], N = [], U = [], Cc = [], idx = [];
   const vid = new Map();
   const vert = (i, j) => {
@@ -201,6 +217,8 @@ function waterMesh(w, field, skip = () => false) {
     P.push(x, y, z); N.push(0, 1, 0);
     U.push((x * ux + z * uz) / 0.5, (-x * uz + z * ux) / 0.5);
     const c = shallow.clone().lerp(deep, smooth(-0.02, -0.22, s)).lerp(foam, smooth(-0.03, 0.03, s) * 0.5);
+    // an icy rim inside the edge, with a few cracks (darker lines in the ice)
+    if (ice) { const crack = Math.abs(noise2(x * 18, z * 18, field.seed + 91) - 0.5) < 0.03 ? 0.82 : 1; c.lerp(iceC, smooth(-(ice.width + 0.03), -ice.width * 0.4, s)).multiplyScalar(s > -ice.width - 0.03 ? crack : 1); }
     Cc.push(c.r / RIPPLE_BASE, c.g / RIPPLE_BASE, c.b / RIPPLE_BASE);
     vid.set(k, P.length / 3 - 1); return P.length / 3 - 1;
   };
@@ -230,11 +248,12 @@ function waterMesh(w, field, skip = () => false) {
   m.map = tex; m.needsUpdate = true;
   // a wide lake takes no shadows: the shadow map is too coarse over that much flat water and it streaks
   const mesh = new THREE.Mesh(geom, m); mesh.receiveShadow = (x1 - x0) * (z1 - z0) < 3; mesh.name = 'water';
-  return { mesh, tex, speed: Math.min(0.12, fl) };
+  return { mesh, tex, speed: Math.min(0.12, fl) * (ice ? ice.ripple ?? 0.5 : 1) };
 }
 
 // ------------------------------------------------------------------ build
-// Build the stage for a layout. opts: { world, known(placeId), phone, coverBudget }
+// Build the stage for a layout. opts: { world, known(placeId), phone, coverBudget, snow (weather.json snow, on a
+// snowy day), schoolbagFull }
 export async function buildStage(L, opts) {
   const W = opts.world, wd = W.data.woods, models = W.data.models.models;
   const mood = wd.moods[L.mood] || wd.moods.beech;
@@ -244,10 +263,12 @@ export async function buildStage(L, opts) {
   out.field = field;
   // friends walk down into a sandy pit's hollow and up onto moss lumps
   if (L.grid && !L.grid.walkWrapped) { const deck = L.grid.deckAt.bind(L.grid); L.grid.deckAt = (x, z) => { const d = deck(x, z); return d > 0.001 ? d : d + field.walkY(x, z); }; L.grid.walkWrapped = true; }
-  root.add(groundMesh(L, field, wd, mood));
+  const snow = opts.snow || null;
+  out.snow = !!snow;
+  root.add(groundMesh(L, field, wd, mood, snow));
 
   // overlapping waters (a stream round an island) sit a hair apart so they never flicker through each other
-  field.waters.forEach((w, i) => { const wm = waterMesh(w, field, (x, z) => field.waters.slice(0, i).some((o) => sdPoly(x, z, o.poly) < 0.1)); wm.mesh.position.y += i * 0.0015; root.add(wm.mesh); out.water.push(wm); });
+  field.waters.forEach((w, i) => { const wm = waterMesh(w, field, (x, z) => field.waters.slice(0, i).some((o) => sdPoly(x, z, o.poly) < 0.1), snow && L.snow?.ice !== false ? snow.ice : null); wm.mesh.position.y += i * 0.0015; root.add(wm.mesh); out.water.push(wm); });
   // visible walls: banks as raised clay
   for (const w of L.walls) {
     if (w.invisible || ['band', 'water', 'crossing', 'spinney', 'pit', 'bank'].includes(w.kind)) continue;   // banks are in the ground
@@ -255,13 +276,17 @@ export async function buildStage(L, opts) {
     const colour = { bank: '#a6a65e', rock: '#9a9890', log: '#7a5a40' }[w.kind] || '#9a8a6a';
     const soft = chaikin(chaikin(w.poly.map(([x, z]) => [x, z]))).map(([x, z]) => [x * 0.94 + cx(w.poly) * 0.06, z * 0.94 + cz(w.poly) * 0.06]);
     const geom = new THREE.ExtrudeGeometry(shapeFrom(soft), { depth: Math.max(0.03, w.height - 0.05), bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 4, curveSegments: 6 }).rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(geom, clay(colour, { boil: 0, scale: 6 }));
+    const mesh = new THREE.Mesh(geom, dustMaterial(clay(colour, { boil: 0, scale: 6 })));
     mesh.castShadow = mesh.receiveShadow = true;
     root.add(mesh);
   }
   // set pieces and dressing
-  const jobs = L.pieces.map(async (pc) => {
-    const o = await instance(pc.model, { scale: pc.scale });
+  const swap = (m) => (snow?.swap?.[m] && models[snow.swap[m]] ? snow.swap[m] : m);
+  const dropped = new Set(snow?.cover?.drop || []);
+  const jobs = L.pieces.filter((pc) => !dropped.has(pc.model)).map(async (pc) => {
+    const o = await instance(swap(pc.model), { scale: pc.scale });
+    // the school-bag's mended corner shows once it's full
+    if (pc.model === 'school-bag') { const mend = o.getObjectByName('mend'); if (mend) mend.visible = !!opts.schoolbagFull; }
     o.position.set(pc.at[0], pc.y ?? Math.max(0, field.h(pc.at[0], pc.at[1])) * (Math.abs(pc.at[0]) > HW || Math.abs(pc.at[1]) > HD ? 1 : 0), pc.at[1]);
     o.rotation.y = (pc.rot * Math.PI) / 180;
     if (pc.tilt) o.rotation.z = (pc.tilt * Math.PI) / 180;
@@ -289,12 +314,13 @@ export async function buildStage(L, opts) {
   });
   // ground cover massed at the edges and corners, on the lip and at the sides; reeds at the water
   // the ground cover gets what the screen's triangle budget leaves after the pieces and four puppets
-  const pieceTris = L.pieces.reduce((t, p) => t + (models[p.model]?.triangles || 2000), 0);
+  const pieceTris = L.pieces.filter((pc) => !dropped.has(pc.model)).reduce((t, p) => t + (models[swap(p.model)]?.triangles || 2000), 0);
   // opts.scatter (0..1): less ground cover when the game has stepped down for a slow device
   const scatter = opts.scatter ?? 1;
   const coverBudget = (opts.coverBudget ?? Math.max(45000, Math.min(opts.phone ? 70000 : 80000, 300000 - 4 * 28000 - 32000 - pieceTris))) * scatter;
   out.pieceTris = pieceTris;
-  const cover = coverPlan(L, mood, models, field, { budget: coverBudget, max: Math.round((L.kind === 'woods' ? 200 : 190) * scatter), kinds: L.coverKinds || null });
+  let cover = coverPlan(L, mood, models, field, { budget: coverBudget, max: Math.round((L.kind === 'woods' ? 200 : 190) * scatter), kinds: L.coverKinds || null });
+  if (snow) cover = snowCover(cover, L, models, field, snow.cover);
   out.cover = cover;
   const reeds = reedPlan(L, models, field, { max: Math.round(22 * scatter) });
   out.reedTris = reeds.reduce((t, c) => t + (models[c.model]?.triangles || 0), 0);
@@ -303,7 +329,7 @@ export async function buildStage(L, opts) {
   for (const [k, list] of Object.entries(byKind)) jobs.push(instanced(k, list).then((g) => { g.name = 'cover:' + k; root.add(g); }));
   // signposts, for path edges (shown once the place is known)
   for (const s of L.signs) {
-    jobs.push(instance('signpost').then((o) => {
+    jobs.push(instance(swap('signpost')).then((o) => {
       o.position.set(s.at[0], 0, s.at[1]);
       o.rotation.y = s.dir === 'e' ? -0.5 : s.dir === 'w' ? 0.5 : 0;
       const face = modelInfo('signpost')?.signFace;
@@ -321,7 +347,8 @@ export async function buildStage(L, opts) {
     const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.07, 6), clay(0x8a6a48, { boil: 0 }));
     peg.position.y = 0.035; g.add(peg);
     const tri = new THREE.Shape([new THREE.Vector2(0.045, 0), new THREE.Vector2(-0.025, 0.03), new THREE.Vector2(-0.012, 0), new THREE.Vector2(-0.025, -0.03)]);
-    const arrow = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.004, bevelEnabled: false }), clay(0xf1e6cc, { boil: 0, prints: 0.2 }));
+    // (on snow, strong red-ochre paper: the cream arrow is about 1:1 against snow)
+    const arrow = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.004, bevelEnabled: false }), clay(snow ? snow.arrow : 0xf1e6cc, { boil: 0, prints: 0.2 }));
     arrow.rotation.x = -Math.PI / 2 + 0.55;
     const [vx, vz] = STAGE_VEC[d];
     const holder = new THREE.Group(); holder.add(arrow); holder.position.y = 0.075;
@@ -355,9 +382,10 @@ export async function buildStage(L, opts) {
       flank.push({ at: [x, z], y: field.h(x, z) - 0.01, rot: rng.int(360), scale: rng.range(0.85, 1.1) });
     }
   }
-  out.extraTris = (out.extraTris || 0) + flank.length * (models[treeKind]?.triangles || 0) + L.signs.length * (models.signpost?.triangles || 0);
+  out.extraTris = (out.extraTris || 0) + flank.length * (models[treeKind]?.triangles || 0) + L.signs.length * (models[swap('signpost')]?.triangles || 0);
   if (flank.length) jobs.push(instanced(treeKind, flank).then((g) => { g.name = 'flank-trees'; root.add(g); }));
-  const bd = (W.place[L.id]?.backdrop) || mood.backdrop || L.mood;
+  const bd0 = (W.place[L.id]?.backdrop) || mood.backdrop || L.mood;
+  const bd = (snow && snow.backdrops?.[bd0]) || bd0;
   const tex = (await backdropTexture(bd)).clone();
   const cardH = 1.5, cardW = 7.4;
   const card = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false }));

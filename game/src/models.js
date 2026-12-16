@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { applyClay, bead, clay } from '../vendor/claygen/kit/clay.js';
 import { makeRng, hash } from './util.js';
+import { dustKind, dustObject } from './snow.js';
 
 const loader = new GLTFLoader();
 const cache = new Map();   // id -> Promise<{ root, clips, standIn }>
@@ -40,6 +41,7 @@ export function loadModel(id) {
         root.updateWorldMatrix(true, true);
         if (isPuppet(m)) applyClay(root, { unit: UNIT, ...CLAY_OPTS });
         else applyClay(root, { still: true, boil: 0, unit: UNIT, ...CLAY_OPTS });
+        if (dustKind(m.kind)) dustObject(root);   // snow on top, on a snowy day (uSnow)
         smallPartsNoShadow(root);
         return { root, clips: gltf.animations || [], standIn: false };
       } catch (e) { console.warn(`model ${id}: ${e.message}; using a stand-in`); }
@@ -47,6 +49,7 @@ export function loadModel(id) {
     const root = standIn(id, m);
     if (isPuppet(m)) applyClay(root, { still: false, ...CLAY_OPTS });
     else applyClay(root, { still: true, boil: 0, ...CLAY_OPTS });
+    if (m && dustKind(m.kind)) dustObject(root);
     return { root, clips: [], standIn: true };
   })();
   cache.set(id, p);

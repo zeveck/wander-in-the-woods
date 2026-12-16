@@ -27,6 +27,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #bag { position: absolute; left: calc(74px + env(safe-area-inset-left)); top: calc(16px + env(safe-area-inset-top)); display: flex; gap: 6px; }
 #bag .item { width: 44px; height: 44px; border-radius: 10px; background: rgba(243, 232, 207, 0.9); border: 2px solid var(--edge); display: grid; place-items: center; font-size: 12px; text-align: center; line-height: 1; padding: 2px; overflow: hidden; }
 #bag .item img { width: 38px; height: 38px; object-fit: contain; display: block; }
+#bag .item { position: relative; overflow: visible; }
+#bag .item .count { position: absolute; right: -6px; bottom: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #3f5f9c; color: #fff; font: 700 12px/20px var(--hand, sans-serif); text-align: center; padding: 0 4px; border: 2px solid var(--edge); }
 #bag .item span { max-width: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #placeName { position: absolute; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); font-size: min(calc(26px * var(--ts)), 3.5vw); color: #fdf6e4; text-shadow: 0 1px 3px rgba(40, 28, 15, 0.8), 0 0 10px rgba(40, 28, 15, 0.5); white-space: nowrap; transition: opacity 0.8s; pointer-events: auto; }
 #placeName.faded { opacity: 0; }
@@ -162,6 +164,15 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 .journal .tabs button { min-width: 0; min-height: 36px; padding: 2px 14px; font-size: calc(18px * var(--ts)); }
 .journal .tabs button.on { background: #e2cf9f; border-color: #8a7458; }
 .journal .tabs button.close { margin-left: 10px; }
+.journal .tabs button.sbtab { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; }
+.journal .tabs button.sbtab img { width: 26px; height: 26px; object-fit: contain; }
+.journal .sbhead { display: flex; align-items: center; gap: 14px; margin: 2px 0 8px; }
+.journal .sbhead > img { width: 84px; height: 84px; object-fit: contain; flex: none; }
+.journal .sbhead h3 { margin: 0; font-size: 1.15em; }
+.journal .sbhead p { margin: 2px 0; }
+.journal .sbhead .star { margin-left: auto; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 0.85em; max-width: 120px; }
+.journal .sbhead .star img { width: 72px; height: 72px; object-fit: contain; }
+.journal .minstar { width: 22px; height: 22px; vertical-align: -4px; margin-left: 6px; }
 .journal .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 4px 6px; }
 .journal .count { text-align: center; margin: 2px 0 6px; color: #6e5a40; }
 .journal ul.cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 12px; }
@@ -180,6 +191,7 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 .journal .body.page-places .mapbox { position: absolute; inset: 0; width: auto; height: auto; display: block; }
 .journal .body.page-places.tall { overflow-y: auto; }
 .journal .body.page-places.tall .mapbox { position: static; width: 100%; }
+@media (max-height: 430px) { .journal .sbhead > img { width: 52px; height: 52px; } .journal .sbhead .star img { width: 44px; height: 44px; } .journal .sbhead { margin: 0 0 4px; } .journal .tabs button.sbtab img { width: 22px; height: 22px; } }
 @media (max-height: 430px) { .journal .page { padding: 8px 18px; } .journal h2 { font-size: 22px; } .journal .tabs { margin: 2px 0 4px; gap: 4px; } .journal .tabs button { min-height: 32px; padding: 1px 10px; font-size: 16px; } .journal ul.cards img, .journal ul.cards .noimg { flex-basis: 48px; width: 48px; height: 48px; } .journal ul.cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
 
 /* choose a friend: the clay friends stand in the clearing; their sprites along a paper strip at the bottom */
@@ -194,6 +206,7 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 #choose .friends button.focus { outline-offset: 1px; }
 #choose .lower { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 #choose .detail { font-size: calc(18px * var(--ts)); line-height: 1.2; max-width: 520px; text-wrap: balance; }
+#choose .detail .sbline { display: block; font-size: 0.85em; opacity: 0.85; margin-top: 2px; }
 #choose .detail b { font-family: 'IM Fell English', serif; font-weight: normal; font-size: 1.25em; }
 #choose .starts button { min-height: 40px; }
 @media (max-height: 430px) { #choose h2 { font-size: 22px; } #choose .strip { padding: 5px 8px 6px; gap: 3px; } #choose .friends button img { width: 50px; height: 50px; } #choose .friends button { font-size: 15px; } #choose .detail { font-size: 15px; } #choose .starts button { min-height: 34px; font-size: 17px; padding: 2px 12px; } }

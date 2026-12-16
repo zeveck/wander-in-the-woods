@@ -14,8 +14,20 @@ export function init(world) {
   W = world;
 }
 
-// What a screen sounds like: { music, ambience }.
+// What a screen sounds like: { music, ambience, level }. On a snowy day (weather.json snow): the snow music on the
+// paths and in the woods (home and the evening play as usual), and the ambience through the explicit snow map
+// (snow-hush for the summer ones, the stream at half volume, the heath wind as it is; never rain or wind).
 export function screenSounds(G, L, loc) {
+  const s = summerSounds(G, L, loc);
+  const WX = G.stage?.snow ? W.data.weather?.snow : null;
+  if (!WX) return s;
+  const place = loc.type === 'path' ? W.place[loc.place] : null;
+  let music = s.music;
+  if (!['enchanted', 'home-evening', 'home'].includes(music)) music = loc.type === 'woods' ? WX.music.woods : WX.music.paths;
+  const amb = WX.ambience[s.amb] ?? 'snow-hush';
+  return { music, amb, level: WX.ambienceGain?.[amb] ?? 1, snow: true, place: place?.id || null };
+}
+function summerSounds(G, L, loc) {
   const evening = G.lightName === 'evening', morning = G.lightName === 'morning';
   const mood = W.data.woods.moods[L.mood] || {};
   const place = loc.type === 'path' ? W.place[loc.place] : null;
@@ -43,12 +55,12 @@ export function screenSounds(G, L, loc) {
 // Before a screen opens: fetch its music and ambience (briefly: never hold a screen up more than a second for
 // sound; anything late fades in when it's ready), then set them going.
 export async function screen(G, L, loc) {
-  const { music, amb } = screenSounds(G, L, loc);
-  G.sound = { music, amb };
+  const { music, amb, level } = screenSounds(G, L, loc);
+  G.sound = { music, amb, level };
   const wait = audio.need([`music/${music}`, `ambience/${amb}`]);
   await Promise.race([wait, new Promise((r) => setTimeout(r, 1000))]);
   audio.music(music);
-  audio.ambience(amb);
+  audio.ambience(amb, { level: G.sound.level ?? 1 });
   if (G.lightName === 'evening' && !G.owlHooted) { G.owlHooted = true; setTimeout(() => audio.sfx('owl-hoot-evening', { vol: 0.5 }), 1500); }
 }
 
@@ -84,11 +96,21 @@ export function tick(G, w, frame) {
     const bog = G.loc?.type === 'path' && G.loc.place === 'gloomy-place' && Math.random() < 0.3;
     const name = onDeck ? 'footstep-bridge' : bog ? 'squelch' : `footstep-${W.friends[id]?.footstep || id}`;
     audio.sfx(name, { vol: (STEP_VOL[id] || 0.5) * (bog ? 0.5 : 1), vary: 0.08, minGap: 0.05 });
+    // in snow, a soft crunch under the friend's own step (one of three, pitched per friend)
+    const WX = G.stage?.snow ? W.data.weather?.snow : null;
+    if (WX && !onDeck) { const F = WX.footsteps; audio.sfx(F.crunch[Math.floor(Math.random() * F.crunch.length)], { vol: (STEP_VOL[id] || 0.5) * Math.pow(10, (F.db ?? -10) / 20) * 2, rate: F.rate?.[id] ?? 1, vary: 0.1, minGap: 0.05 }); }
+  }
+  // snow sliding off a branch now and then, somewhere about (a one-shot, not in the ambience loop)
+  const WXf = G.stage?.snow ? W.data.weather?.snow?.flump : null;
+  if (WXf) {
+    st.flump ??= frame + 12 * (WXf.every[0] + Math.random() * (WXf.every[1] - WXf.every[0]));
+    if (frame >= st.flump) { st.flump = frame + 12 * (WXf.every[0] + Math.random() * (WXf.every[1] - WXf.every[0])); audio.sfx('snow-flump', { vol: WXf.gain ?? 0.5, vary: 0.15 }); G.onFlump?.(); }
   }
   // Pooh hums when he's walked a while
   if (id === 'pooh' && st.walking > 7 && frame - st.hum > 12 * 25) {
     st.hum = frame; st.walking = 0;
-    audio.sfx(`pooh-hum-${1 + Math.floor(Math.random() * 3)}`, { vol: 0.6 });
+    // (on a snowy day, his walking hum is the Snowy Hum)
+    audio.sfx(`${G.stage?.snow ? 'snowy-hum' : 'pooh-hum'}-${1 + Math.floor(Math.random() * 3)}`, { vol: 0.6 });
     G.onHum?.();
   }
 }

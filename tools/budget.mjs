@@ -16,11 +16,14 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const url = opt('--url', 'http://127.0.0.1:8731/'), phone = args.includes('--phone'), WOODS = +opt('--woods', 50);
 const LIMIT = { main: 300000, shadow: phone ? 110000 : 160000, calls: 250 };
 const only = opt('--only', null)?.split(',');
+// --snow: every screen in the snow (Change 1), with a full screen of footprints (the cap) laid down on each
+const SNOW = args.includes('--snow');
 const places = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/data/places.json'), 'utf8')).places.filter((p) => !only || only.includes(p));
 
 const { browser, page } = await launch({ phone });
 await openGame(page, url);
 await page.evaluate(() => window.__game.setFriend('pooh'));
+if (SNOW) await page.evaluate(() => window.__game.weather('snow'));
 const rows = [];
 const measure = async (label, fn) => {
   const r = await page.evaluate(fn);
@@ -46,7 +49,7 @@ for (const id of places) {
         const f = G.save.friends[G.friend]; f.variants = f.variants || {};
         if (${JSON.stringify(v)}) f.variants[${JSON.stringify(id)}] = ${JSON.stringify(v)}; else delete f.variants[${JSON.stringify(id)}];
         G.cache.clear();
-        await g.goTo(${JSON.stringify(id)}); g.light(${JSON.stringify(light)}); g.step(0.2);
+        await g.goTo(${JSON.stringify(id)}); g.light(${JSON.stringify(light)}); ${SNOW ? 'g.fillPrints();' : ''} g.step(0.2);
         return { b: g.budget() };
       })()`);
     }
@@ -62,7 +65,7 @@ for (let seed = 1; n < WOODS && seed < WOODS * 8; seed++) {
     const dirs = Object.entries(st.exits || {}).filter(([, e]) => e.kind === 'woods' || (st.woods && e.kind !== 'blocked')).map(([d]) => d);
     if (!dirs.length) break;
     const d = dirs[(seed + k) % dirs.length];
-    const s2 = await page.evaluate(async (d) => { const g = window.__game; await g.exit(d); g.step(0.3); return g.state(); }, d);
+    const s2 = await page.evaluate(async ([d, snow]) => { const g = window.__game; await g.exit(d); if (snow) g.fillPrints(); g.step(0.3); return g.state(); }, [d, SNOW]);
     if (!s2.woods) continue;
     n++;
     const light = n % 4 === 0 ? 'evening' : 'morning';

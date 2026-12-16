@@ -51,17 +51,17 @@
     "sky": "#dfe5ea",
     "arrow": "#b8552e",
     "dust": {
-      "kinds": ["tree", "set", "undergrowth"],
+      "kinds": ["tree", "set", "undergrowth", "house", "ground-cover"],
       "far": true,
-      "threshold": 0.55,
+      "threshold": 0.32,
       "colour": "#eef0f2",
       "edge": 0.12,
       "lighten": 0.12,
       "greenDrop": 0.1
     },
     "ground": {
-      "snow": "#dcdcd4",
-      "lip": "#e2ddd2",
+      "snow": "#e0ddd4",
+      "lip": "#e6e0d4",
       "trodden": "#c4c4c0",
       "under": 0.6,
       "path": 0.35,
@@ -82,14 +82,15 @@
       "heath": "winter-heath"
     },
     "swap": {"stump": "stump-snowy", "log": "log-snowy", "signpost": "signpost-snowy"},
+    "tint": {"drift": "#e4e4de", "snow-clump": "#e8e8e2"},
     "cover": {
       "drop": ["bluebells", "foxglove", "daisies", "toadstool"],
       "thin": {"fern": 0.5, "bracken-frond": 0.5},
       "add": "drift",
       "drifts": [6, 10]
     },
-    "flakes": {"desktop": 160, "phone": 90, "reduced": 40, "fall": 0.09, "sway": 0.04, "size": 0.012},
-    "prints": {"cap": 260, "merge": 0.02, "colour": "#a9b2bf", "rim": "#eef0f2", "size": 1},
+    "flakes": {"desktop": 160, "phone": 90, "reduced": 40, "fall": 0.09, "sway": 0.04, "size": 0.009},
+    "prints": {"cap": 260, "merge": 0.02, "colour": "#8f99a8", "rim": "#f2f2ee", "size": 1},
     "breath": {"every": [2.5, 3.5], "balls": 3, "size": 0.018, "life": 1.2},
     "ice": {"width": 0.05, "colour": "#dce8f0", "ripple": 0.5},
     "wonders": {"off": ["butterflies", "rainbow", "fireflies"], "add": ["snow-flump", "tracks"]},
@@ -127,7 +128,7 @@
     "npcs": {
       "pooh": {"stand": "door", "attach": "HeadTop", "clip": "idle"},
       "piglet": {"stand": "door", "show": ["scarf"], "clip": "sweep"},
-      "eeyore": {"attach": "Back", "clip": "idle"},
+      "eeyore": { "stand": "eeyore","attach": "Back", "clip": "idle"},
       "owl": {"stand": "door"},
       "rabbit": {"stand": "patch", "clip": "dig"},
       "kanga": {"stand": "friend-a"},

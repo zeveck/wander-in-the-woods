@@ -15,6 +15,8 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const url = opt('--url', 'http://127.0.0.1:8731/'), FRAMES = +opt('--frames', 20), RATIO = 1.5;
 const only = opt('--only', null)?.split(',');
+// --snow: every screen in the snow (Change 1), with a full screen of footprints (the cap) laid down on each
+const SNOW = args.includes('--snow');
 const places = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/data/places.json'), 'utf8')).places.filter((p) => !only || only.includes(p));
 const benchHtml = fs.readFileSync(path.join(ROOT, 'tools/bench.html'), 'utf8');
 
@@ -34,16 +36,17 @@ await openGame(page, url);
 const info = await page.evaluate(() => ({ pr: window.__game.three().renderer.getPixelRatio(), w: innerWidth, h: innerHeight, coarse: matchMedia('(pointer: coarse)').matches }));
 console.log(`game: ${info.w}x${info.h}, pixel ratio ${info.pr}, phone ${info.coarse}`);
 await page.evaluate(() => window.__game.setFriend('pooh'));
+if (SNOW) await page.evaluate(() => window.__game.weather('snow'));
 const rows = [];
 for (const id of places) {
   const place = JSON.parse(fs.readFileSync(path.join(ROOT, `game/data/places/${id}.json`), 'utf8'));
   for (const v of [null, ...Object.keys(place.variants || {})]) {
-    const r = await page.evaluate(async ({ id, v, n }) => {
+    const r = await page.evaluate(async ({ id, v, n, snow }) => {
       const g = window.__game, { G, renderer, render } = g.three();
       const f = G.save.friends[G.friend]; f.variants = f.variants || {};
       if (v) f.variants[id] = v; else delete f.variants[id];
       G.cache.clear();
-      await g.goTo(id); g.light('morning'); g.step(0.2);
+      await g.goTo(id); g.light('morning'); if (snow) g.fillPrints(); g.step(0.2);
       const gl = renderer.getContext(), px = new Uint8Array(4);
       const draw = () => { renderer.shadowMap.needsUpdate = true; render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
       for (let i = 0; i < 3; i++) draw();
@@ -51,7 +54,7 @@ for (const id of places) {
       for (let i = 0; i < n; i++) { const t = performance.now(); draw(); ms.push(performance.now() - t); }
       ms.sort((a, b) => a - b);
       return { ms: +ms[Math.floor(n / 2)].toFixed(2), pr: renderer.getPixelRatio(), b: g.budget() };
-    }, { id, v, n: FRAMES });
+    }, { id, v, n: FRAMES, snow: SNOW });
     rows.push({ label: id + (v ? ':' + v : ''), ...r });
   }
 }

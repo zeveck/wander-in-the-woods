@@ -20,6 +20,9 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
   const bursts = [];      // short-lived particles
   let life = [];          // the screen's own life (cleared on each screen)
   const rng = makeRng(99);
+  // snow: the falling flakes and everyone's breath (one InstancedMesh each), halved at the game's first step-down
+  let snowK = 1, breathers = () => [], breath = null;
+  const flakeGeom = new THREE.IcosahedronGeometry(1, 0);
 
   // A burst: n little clay bits flung out and falling, fading by shrinking.
   function burst(at, { n = 10, colours = ['#c9a878'], size = 0.012, speed = 0.5, up = 0.6, y = 0.03, life: L = 0.7, gravity = 1.6, drift = 0 } = {}) {
@@ -44,6 +47,10 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
         bursts.push({ m, v: [(rng() - 0.5) * 0.15, 0.05, (rng() - 0.5) * 0.1], t: 0, L: 1.6, s0: 0.014, g: 0.12, drift: 1, spin: true });
       }
     },
+    // a soft puff of snow (a clump falling off, Roo into a drift, a shake)
+    puff(at, y = 0.05, n = 10) { burst(at, { n, colours: ['#eef0f2', '#e2e4e6', '#f6f6f4'], size: 0.014, speed: 0.3, up: 0.5, y, life: 0.8, gravity: 0.8 }); },
+    setBreathers(fn) { breathers = fn; },
+    setSnowScale(k) { snowK = k; },
     sparkle(at, y = 0.12, gold = false) {
       for (let i = 0; i < (gold ? 14 : 6); i++) {
         const m = new THREE.Mesh(sphere, glow(gold ? '#ffd870' : '#fff4c8'));
@@ -53,27 +60,44 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
       }
     },
     // the screen's own life
-    async setScreen(L, { evening = false, rain = false, beeTree = null, field = null } = {}) {
-      for (const x of life) { root.remove(x.m); if (x.kind === 'rain') { x.m.geometry.dispose(); x.m.dispose(); } }
-      life = [];
-      if (reduce()) return;
+    async setScreen(L, { evening = false, rain = false, snow = null, beeTree = null, field = null } = {}) {
+      for (const x of life) { root.remove(x.m); if (x.kind === 'rain' || x.kind === 'flakes' || x.kind === 'breath') x.m.dispose(); }
+      life = []; breath = null;
       const r = makeRng((L.id || 'x').length * 977 + 13);
+      // falling snow: slow flakes, a little sideways, on twos (a few even with Reduce motion)
+      if (snow) {
+        const fk = snow.flakes || {};
+        const n = Math.round((reduce() ? fk.reduced ?? 40 : phone ? fk.phone ?? 90 : fk.desktop ?? 160) * (reduce() ? 1 : snowK));
+        const im = new THREE.InstancedMesh(flakeGeom, glow('#f8f8f6'), n); im.material.opacity = 0.92;
+        const flakes = Array.from({ length: n }, () => [r.range(-2.0, 2.0), r.range(0, 1.5), r.range(-1.3, 1.6), r() * 6, r.range(0.7, 1.3)]);
+        life.push({ m: im, kind: 'flakes', flakes, fall: fk.fall ?? 0.09, sway: fk.sway ?? 0.04, size: fk.size ?? 0.012 });
+        root.add(im);
+        if (!reduce()) {
+          const B = snow.breath || {};
+          const im2 = new THREE.InstancedMesh(sphere, glow('#ffffff'), 3 * 12); im2.material.opacity = 0.45; im2.count = 0;
+          breath = { m: im2, kind: 'breath', B, next: new Map(), puffs: [] };
+          life.push(breath); root.add(im2);
+        }
+      }
+      if (reduce()) { api.step(0); return; }
+      const off = new Set(snow?.life?.off || []);
+      rain = rain && !snow;
       const h = (x, z) => (field ? field.h(x, z) : 0);
       // leaves drifting down in the woods and under trees
       const leafy = L.kind === 'woods' || (L.pieces || []).some((p) => p.kind === 'tree' || p.kind === 'house');
-      if (leafy && !rain) for (let i = 0; i < (phone ? 4 : 7); i++) {
+      if (leafy && !rain && !off.has('leaves')) for (let i = 0; i < (phone ? 4 : 7); i++) {
         const m = new THREE.Mesh(leafGeom, mat(['#a8a050', '#c09048', '#8a9a48'][i % 3], { side: true }));
         m.scale.setScalar(0.016);
         life.push({ m, kind: 'leaf', x: r.range(-1.6, 1.6), z: r.range(-1.0, 0.8), y: r.range(0.1, 0.9), ph: r() * 6 });
       }
       // butterflies on sunny screens
-      if (!evening && !rain && r.chance(L.kind === 'woods' ? 0.4 : 0.3)) for (let i = 0; i < 2; i++) {
+      if (!evening && !rain && !off.has('fly') && r.chance(L.kind === 'woods' ? 0.4 : 0.3)) for (let i = 0; i < 2; i++) {
         const g = new THREE.Group(), c = ['#f0d070', '#f4f0e4', '#e8a0b0'][r.int(3)];
         for (const s of [-1, 1]) { const w = new THREE.Mesh(wingGeom, mat(c, { side: true })); w.scale.set(s * 0.02, 0.02, 0.02); w.rotation.x = -Math.PI / 2; g.add(w); }
         life.push({ m: g, kind: 'fly', cx: r.range(-1.2, 1.2), cz: r.range(-0.7, 0.6), ph: r() * 6, sp: 0.6 + r() * 0.5 });
       }
       // fireflies at evening
-      if (evening) for (let i = 0; i < (phone ? 8 : 14); i++) {
+      if (evening && !off.has('fireflies')) for (let i = 0; i < (phone ? 8 : 14); i++) {
         const m = new THREE.Mesh(sphere, glow('#f8f0a0')); m.scale.setScalar(0.007);
         life.push({ m, kind: 'firefly', cx: r.range(-1.5, 1.5), cz: r.range(-1.0, 0.9), cy: r.range(0.05, 0.4), ph: r() * 6 });
       }
@@ -85,13 +109,13 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
         life.push({ m: im, kind: 'rain', drops });
       }
       // bees round the bee tree
-      if (beeTree) {
+      if (beeTree && !off.has('bees')) {
         for (let i = 0; i < 5; i++) {
           const b = await instance('bee').catch(() => null); if (!b) break;
           life.push({ m: b, kind: 'bee', cx: beeTree[0], cz: beeTree[1], cy: 0.75 + r.range(-0.1, 0.12), rad: r.range(0.12, 0.28), ph: r() * 6, sp: 1.2 + r() });
         }
       }
-      for (const x of life) root.add(x.m);
+      for (const x of life) if (x.m.parent !== root) root.add(x.m);
       api.step(0);
     },
     // move everything on one stop-motion frame (12 a second); t is the clock's time
@@ -124,6 +148,36 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
           const a = t * x.sp + x.ph;
           x.m.position.set(x.cx + Math.cos(a) * x.rad, x.cy + Math.sin(a * 2.1) * 0.04, x.cz + Math.sin(a) * x.rad * 0.8);
           x.m.rotation.y = -a;
+        } else if (x.kind === 'flakes') {
+          const M4 = new THREE.Matrix4(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), P = new THREE.Vector3();
+          x.flakes.forEach((d, i) => {
+            d[1] -= x.fall * dt * d[4]; d[3] += 0.35;
+            if (d[1] < 0) { d[1] += 1.5; d[0] = (Math.random() - 0.5) * 4; }
+            P.set(d[0] + Math.sin(d[3]) * x.sway, d[1], d[2] + Math.cos(d[3] * 0.7) * x.sway * 0.5);
+            S.setScalar(x.size * (0.7 + 0.3 * d[4]));
+            x.m.setMatrixAt(i, M4.compose(P, Q, S));
+          });
+          x.m.instanceMatrix.needsUpdate = true;
+        } else if (x.kind === 'breath') {
+          // a small white puff from each mouth every 2.5 to 3.5 s: three soft balls that grow and fade
+          const [a0, a1] = x.B.every || [2.5, 3.5];
+          for (const b of breathers()) {
+            const nx = x.next.get(b.id) ?? t + Math.random() * a1;
+            if (t >= nx) { x.next.set(b.id, t + a0 + Math.random() * (a1 - a0)); for (let k = 0; k < 3; k++) x.puffs.push({ p: [...b.at], v: [b.dir[0] * 0.05, 0.01, b.dir[1] * 0.05], t: -k * 0.12, L: x.B.life ?? 1.2, s: (x.B.size ?? 0.018) * b.scale }); }
+            else if (!x.next.has(b.id)) x.next.set(b.id, nx);
+          }
+          const M4 = new THREE.Matrix4(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), P = new THREE.Vector3();
+          let n = 0;
+          for (let i = x.puffs.length - 1; i >= 0; i--) {
+            const p = x.puffs[i]; p.t += dt;
+            if (p.t >= p.L) { x.puffs.splice(i, 1); continue; }
+            if (p.t < 0 || n >= 36) continue;
+            const k = p.t / p.L;
+            P.set(p.p[0] + p.v[0] * p.t * 12, p.p[1] + p.v[1] * p.t * 12, p.p[2] + p.v[2] * p.t * 12);
+            S.setScalar(p.s * (0.5 + k * 1.2) * (1 - k * k));
+            x.m.setMatrixAt(n++, M4.compose(P, Q, S));
+          }
+          x.m.count = n; x.m.instanceMatrix.needsUpdate = true;
         } else if (x.kind === 'rain') {
           const M4 = new THREE.Matrix4();
           x.drops.forEach((d, i) => { d[1] -= 0.11; if (d[1] < 0) d[1] += 1.4; M4.makeTranslation(d[0], d[1], d[2]); x.m.setMatrixAt(i, M4); });

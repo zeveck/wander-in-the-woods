@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { loadData } from '../game/src/world.js';
 import { makeTales, resolvedOrder, isBonus } from '../game/src/tales.js';
 import { freshFriend, freshSave, fillSave } from '../game/src/save.js';
+import * as Bag from '../game/src/schoolbag.js';
 import { DIRS, makeRng } from '../game/src/util.js';
 
 const GAME = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'game');
@@ -431,6 +432,55 @@ for (const file of fs.existsSync(FIX) ? fs.readdirSync(FIX).filter((x) => x.ends
   }
 }
 notes.push(`${fixtures} old-save friends played on to the end`);
+
+// 7. Christopher Robin's school-bag: the game's own rules (game/src/schoolbag.js), across friends. Random orders of
+// finding, with switches between two to seven friends, giving at the gate with Christopher Robin at home or away:
+// every thing is found once, is always lying, in one pocket or in the bag (never two, never lost), the twelfth
+// always fills it, and the full moment always comes (at once, or the next time he's home); and a fresh save is
+// empty. Plus every order of who finds the woods three.
+{
+  const TRS = Bag.treasures(W).map((f) => f.id), FR7 = D.friends.playable;
+  const rng = makeRng(4242);
+  let sbRuns = 0;
+  for (let r = 0; r < 600; r++) {
+    const save = fillSave(freshSave());
+    const who = FR7.slice().sort(() => rng() - 0.5).slice(0, 2 + (r % 6));
+    for (const f of who) save.friends[f] ||= freshFriend();
+    fillSave(save);
+    let cur = who[0], moments = 0, pending = false;
+    const left = TRS.slice().sort(() => rng() - 0.5);
+    for (let step = 0; step < 400 && !save.schoolbag.fullSeen; step++) {
+      const roll = rng();
+      if (roll < 0.25) cur = rng.pick(who);                       // switch friend
+      else if (roll < 0.65 && left.length) {                      // find one (never one already found)
+        const id = left.pop();
+        if (!Bag.canFind(save, id)) err(`school-bag: ${id} offered twice`);
+        Bag.find(save, cur, id, 'somewhere');
+        if (Bag.canFind(save, id)) err(`school-bag: ${id} still lying after it was found`);
+      } else {                                                     // to the gate: give (he may be away)
+        const home = rng() < 0.7;
+        const res = Bag.give(save, cur, W, home);
+        if (res.moment) { moments++; Bag.sawFull(save); }
+        else if (save.schoolbag.full && !save.schoolbag.fullSeen) pending = true;
+        if (pending && home && !save.schoolbag.fullSeen) { moments++; Bag.sawFull(save); }   // he's home: the moment
+      }
+      for (const id of TRS) {
+        const w = Bag.whereIs(save, id), inPk = Object.values(save.friends).filter((x) => (x.pocket || []).includes(id)).length;
+        if (w === 'lost') err(`school-bag: ${id} found but neither in a pocket nor in the bag`);
+        if (inPk > 1 || (inPk && save.schoolbag.given.includes(id))) err(`school-bag: ${id} in two places`);
+      }
+    }
+    // the rest: everybody gives, with him at home, until it's full
+    for (const id of left) Bag.find(save, cur, id, 'somewhere');
+    for (const f of who) { const res = Bag.give(save, f, W, true); if (res.moment && !save.schoolbag.fullSeen) { moments++; Bag.sawFull(save); } }
+    if (!save.schoolbag.full || save.schoolbag.given.length !== TRS.length) err(`school-bag: not full after every thing was given (${save.schoolbag.given.length})`);
+    if (!save.schoolbag.fullSeen || moments !== 1) err(`school-bag: the full moment played ${moments} times`);
+    sbRuns++; runs++;
+  }
+  const fresh = fillSave(freshSave());
+  if (Object.keys(fresh.schoolbag.found).length || fresh.schoolbag.given.length || fresh.schoolbag.full) err('school-bag: a fresh save is not empty');
+  notes.push(`school-bag: ${sbRuns} random orders of finding and giving across 2 to 7 friends, every one filled once with one full moment`);
+}
 for (const n of notes) console.log('  ' + n);
 for (const e of [...new Set(errors)].slice(0, 60)) console.log('ERROR ' + e);
 console.log(errors.length ? `\nFAIL: ${new Set(errors).size} errors in ${runs} runs` : `\nPASS: ${runs} runs (every tale for every friend it's for: new game, out of order, interrupted, alone, in pairs, all at once)`);

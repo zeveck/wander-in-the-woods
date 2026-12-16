@@ -57,7 +57,8 @@
       "name": "Blue balloon",
       "model": "balloon",
       "need": "A balloon first. Christopher Robin has balloons, at his house."
-    }
+    },
+    "cr-things": {"name": "Christopher Robin's things", "model": "school-bag", "icon": "school-bag-56"}
   },
   "homeSources": {
     "pooh": {
@@ -231,6 +232,22 @@
       "rot": 235,
       "scale": 2.2,
       "when": {"step": "6:build", "count": {"sticks": 6}}
+    },
+    {
+      "model": "notice",
+      "place": "@home:owl",
+      "at": [-0.12, -0.32],
+      "sign": "PLES WIPE\nYOR FEET.\nSNOE.",
+      "scale": 1.4,
+      "when": {"weather": "snow"}
+    },
+    {
+      "model": "notice",
+      "place": "christopher-robins",
+      "at": [-0.5, -0.3],
+      "sign": "THANK YOU\nEVRYBODY.\nC.R.",
+      "scale": 1.4,
+      "when": {"schoolbagFull": true}
     }
   ],
   "toys": [
@@ -252,6 +269,96 @@
       "stage": "pooh-floats-again",
       "find": "pooh-honey-beetop",
       "say": [{"who": "@you", "line": "Up, past the bees. Rather a nice view, from the top of the Bee Tree."}]
+    },
+    {
+      "npc": "pooh",
+      "place": "@home:pooh",
+      "stand": "door",
+      "label": "Listen",
+      "stage": "pooh-snow-hum",
+      "say": [
+        {
+          "who": "pooh",
+          "line": "The more it snows (Tiddely pom), / The more it goes (Tiddely pom)... I haven't got any further than that. It's a very cold sort of Hum."
+        }
+      ],
+      "when": {"weather": "snow"}
+    },
+    {
+      "npc": "piglet",
+      "place": "@home:piglet",
+      "stand": "door",
+      "label": "Watch Piglet sweep",
+      "stage": "piglet-npc-sweep",
+      "say": [
+        {
+          "who": "piglet",
+          "line": "I'm quite warm, thank you. Sweeping is very warming, if you do it fast. I do it fast."
+        }
+      ],
+      "when": {"weather": "snow"}
+    },
+    {
+      "npc": "eeyore",
+      "place": "@home:eeyore",
+      "stand": "eeyore",
+      "label": "Brush off the snow",
+      "stage": "eeyore-npc-shake",
+      "when": {"weather": "snow", "done": "6"},
+      "say": [{"who": "eeyore", "line": "There. Now I'm only cold."}]
+    },
+    {
+      "npc": "eeyore",
+      "place": "@home:eeyore",
+      "stand": "eeyore",
+      "label": "Brush off the snow",
+      "stage": "eeyore-npc-shake",
+      "when": {"weather": "snow", "notDone": "6"},
+      "say": [{"who": "eeyore", "line": "Snow. On me, mostly. Not that anybody's noticed."}]
+    },
+    {
+      "npc": "owl",
+      "place": "@home:owl",
+      "stand": "door",
+      "label": "Read the notice",
+      "stage": "owl-npc-notice",
+      "say": [
+        {
+          "who": "owl",
+          "line": "Snow, you know, is merely Frozen Weather. My Uncle Robert had a great deal of it."
+        }
+      ],
+      "when": {"weather": "snow"}
+    },
+    {
+      "npc": "rabbit",
+      "place": "@home:rabbit",
+      "stand": "patch",
+      "label": "Watch Rabbit dig",
+      "stage": "rabbit-npc-dig",
+      "say": [{"who": "rabbit", "line": "All present and correct. Under the snow, but correct."}],
+      "when": {"weather": "snow"}
+    },
+    {
+      "npc": "kanga",
+      "place": "@home:kanga",
+      "stand": "drift",
+      "label": "Look at the snowdrift",
+      "stage": "roo-npc-drift",
+      "say": [
+        {"who": "roo", "line": "Look, Mama! I'm a snowdrift!"},
+        {"who": "kanga", "line": "So you are, dear. A snowdrift that will want a hot bath."}
+      ],
+      "when": {"weather": "snow"}
+    },
+    {
+      "npc": "tigger",
+      "place": "@home:tigger",
+      "stand": "snow-branch",
+      "label": "Watch Tigger bounce",
+      "stage": "tigger-npc-flump",
+      "say": [{"who": "tigger", "line": "Tiggers like snow! Tiggers don't like it down their necks."}],
+      "when": {"weather": "snow"}
     }
   ],
   "tales": {
@@ -4511,8 +4618,7 @@
           "y": 0.19,
           "clip": "sit",
           "stay": true,
-          "face": -0.5,
-          "show": ["muffler", "bootL", "bootR", "bootFootL", "bootFootR"]
+          "face": -0.5
         },
         {"t": 0.6, "who": "robin", "clip": "wave"},
         {"t": 0.4, "who": "@you", "face": "stand:branch"},
@@ -4687,17 +4793,11 @@
       ]
     },
     "schoolbag-full": {
-      "shot": 0.35,
+      "shot": 0,
+      "dur": 12,
       "ops": [
-        {
-          "t": 0,
-          "who": "robin",
-          "model": "robin",
-          "at": "stand:school-bag",
-          "face": 0,
-          "stay": true,
-          "show": ["muffler?"]
-        },
+        {"t": 0, "who": "robin", "to": "stand:school-bag", "dur": 1},
+        {"t": 0, "who": "@you", "to": [-0.58, 0.66], "dur": 1.6},
         {"t": 0, "who": "bagpiece", "hidePiece": "school-bag"},
         {
           "t": 0,
@@ -4707,17 +4807,79 @@
           "node": "HandR",
           "off": [0, -0.05, 0]
         },
-        {"t": 0.5, "who": "robin", "to": "by:@you, 0.35, -0.12", "dur": 1.2, "clip": "walk"},
-        {"t": 1.8, "who": "robin", "clip": "tip"},
-        {"t": 2.2, "cue": "treasure-tumble"},
-        {"t": 2.3, "treasureRow": "by:robin, 0, 0.14"},
-        {"t": 3.8, "who": "robin", "say": "...ten, eleven, twelve. All of them!"},
-        {"t": 6.2, "who": "robin", "clip": "tie"},
-        {"t": 6.4, "cue": "string-tie"},
-        {"t": 7.6, "who": "bag", "node": "mend", "visible": true},
-        {"t": 8.6, "who": "robin", "clip": "cheer"},
-        {"t": 8.8, "cue": "gold-star"},
-        {"t": 8.8, "who": "star", "model": "gold-star", "at": "by:robin, 0, 0.1", "y": 0.45, "spin": 2}
+        {"t": 1.1, "who": "robin", "to": [0.02, 0.5], "dur": 1.3},
+        {"t": 1.7, "who": "@you", "face": [0.02, 0.8]},
+        {"t": 2.4, "who": "robin", "face": 0},
+        {"t": 2.5, "who": "robin", "clip": "tip"},
+        {"t": 2.9, "cue": "treasure-tumble"},
+        {"t": 3, "treasureRow": [0.02, 0.8]},
+        {"t": 4.5, "who": "robin", "say": "...ten, eleven, twelve. All of them!"},
+        {"t": 6.8, "who": "robin", "clip": "tie"},
+        {"t": 7, "cue": "string-tie"},
+        {"t": 8.2, "who": "bag", "node": "mend", "visible": true},
+        {"t": 9.2, "who": "robin", "clip": "cheer"},
+        {"t": 9.4, "cue": "gold-star"},
+        {"t": 9.4, "who": "star", "model": "gold-star", "at": "by:robin, 0, 0.06", "y": 0.46, "spin": 2}
+      ]
+    },
+    "pooh-snow-hum": {
+      "ops": [
+        {"t": 0, "who": "pooh", "clip": "talk"},
+        {"t": 0.1, "cue": "snowy-hum-2"},
+        {"t": 1.6, "emit": "clump:pooh"},
+        {"t": 1.6, "puff": "by:pooh, 0, 0"}
+      ]
+    },
+    "piglet-npc-sweep": {
+      "ops": [
+        {"t": 0, "who": "piglet", "clip": "sweep"},
+        {"t": 0.1, "cue": "snow-sweep"},
+        {"t": 1.1, "cue": "snow-sweep"},
+        {"t": 0.4, "puff": "by:piglet, 0.08, 0.06"}
+      ]
+    },
+    "eeyore-npc-shake": {
+      "ops": [
+        {"t": 0, "who": "eeyore", "clip": "shake"},
+        {"t": 0.05, "cue": "eeyore-shake"},
+        {"t": 0.25, "emit": "clump:eeyore"},
+        {"t": 0.25, "puff": "by:eeyore, 0, 0"}
+      ]
+    },
+    "owl-npc-notice": {"ops": [{"t": 0, "who": "owl", "clip": "talk"}, {"t": 0, "who": "@you", "face": "stand:door"}]},
+    "rabbit-npc-dig": {
+      "ops": [
+        {"t": 0, "who": "rabbit", "clip": "dig"},
+        {"t": 0.2, "cue": "snow-sweep"},
+        {"t": 0.3, "puff": "stand:patch"},
+        {"t": 1.2, "who": "rabbit", "clip": "cheer"}
+      ]
+    },
+    "roo-npc-drift": {
+      "ops": [
+        {"t": 0, "who": "drift", "model": "drift", "at": "stand:drift", "scale": 1.6},
+        {"t": 0, "who": "roo", "model": "roo", "at": "stand:drift", "y": -0.12, "face": 0.4},
+        {"t": 1.2, "who": "roo", "y2": 0, "dur": 0.4, "clip": "jump"},
+        {"t": 1.2, "cue": "roo-drift"},
+        {"t": 1.2, "puff": "stand:drift"},
+        {"t": 1.8, "who": "roo", "clip": "cheer"}
+      ]
+    },
+    "tigger-npc-flump": {
+      "ops": [
+        {"t": 0, "who": "tigger", "clip": "bounce"},
+        {
+          "t": 0.4,
+          "who": "flump",
+          "model": "snow-clump",
+          "attach": "tigger",
+          "node": "HeadTop",
+          "off": [0, 0.01, 0]
+        },
+        {"t": 0.4, "cue": "snow-flump"},
+        {"t": 0.4, "puff": "by:tigger, 0, 0"},
+        {"t": 1.4, "who": "tigger", "clip": "flinch"},
+        {"t": 1.7, "who": "flump", "hide": true}
       ]
     }
   }

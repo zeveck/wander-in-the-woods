@@ -32,7 +32,10 @@ export function makeChoose({ W, G, UI, audio, start, shot = () => {} }) {
     const fr = FR[id], f = G.save.friends[id];
     const found = f?.finds.length || 0, tl = f ? Object.values(f.tales).filter((t) => t.state === 'done').length : 0;
     const both = / and /.test(fr.fullName || '');
-    detail.innerHTML = `<b>${fr.fullName || fr.name}</b> <span>${both ? 'live' : 'lives'} at ${W.place[fr.home].name}. Knack: ${fr.knack.label}. ${found} of 12 ${fr.collects.name} · ${tl} ${tl === 1 ? 'tale' : 'tales'}</span>`;
+    // the shared school-bag, once anything of his is found (the same line under every friend)
+    const sb = G.save.schoolbag, nf = Object.keys(sb?.found || {}).length, ng = sb?.given?.length || 0;
+    const sbLine = nf ? `<small class="sbline">Christopher Robin's school-bag: ${ng} in the bag${nf > ng ? ` (${nf - ng} in pockets)` : ''}${sb.fullSeen ? ', and a gold star' : ''}</small>` : '';
+    detail.innerHTML = `<b>${fr.fullName || fr.name}</b> <span>${both ? 'live' : 'lives'} at ${W.place[fr.home].name}. Knack: ${fr.knack.label}. ${found} of 12 ${fr.collects.name} · ${tl} ${tl === 1 ? 'tale' : 'tales'}</span>${sbLine}`;
     const carry = f?.started && f.stopped?.place && f.stopped.place !== fr.home ? `<button data-act="carry">Carry on from ${W.place[f.stopped.place].name.replace(/^The /, 'the ')}</button>` : '';
     const html = `${carry}<button data-act="start">${f?.started ? 'Start at home in the morning' : 'Step out of the front door'}</button>`;
     if (starts.dataset.key !== id + html) { starts.innerHTML = html; starts.dataset.key = id + html; }

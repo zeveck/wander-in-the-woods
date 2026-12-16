@@ -278,7 +278,9 @@ export function makeTales(W, G) {
       if (at[n] || !isNpc(n)) continue;
       if (n === 'roo') continue;  // in the pouch, wherever Kanga is
       if (!npcHome(n)) continue;  // the Heffalump lives nowhere in particular
-      at[n] = { place: npcHome(n), stand: W.npcs[n]?.stand || 'door', why: 'at home', home: true };
+      // (on a snowy day, at their snowy thing: Piglet sweeping his step, Rabbit at his patch, Tigger under the beech)
+      const ws = snowing() && WX().npcs?.[n]?.stand, hp = npcHome(n);
+      at[n] = { place: hp, stand: ws && W.place[hp]?.stands?.[ws] ? ws : W.npcs[n]?.stand || 'door', why: 'at home', home: true, snowy: !!snowing() };
     }
     // Roo goes where Kanga goes, unless a tale has him
     if (!at.roo && me() !== 'kanga' && at.kanga) at.kanga.withRoo = true;
@@ -584,10 +586,14 @@ export function makeTales(W, G) {
     return out;
   }
   function toys() {
-    return (T.toys || []).filter((t) => (!t.friend || t.friend === me()) && (!t.when?.done || isDone(t.when.done)) && (!t.when?.notDone || !isDone(t.when.notDone)) && (!t.when?.flag || flags()[t.when.flag]) && (t.when?.weather === undefined || (t.when.weather === 'snow') === snowing())).map((t) => ({ ...t, place: resolvePlace(t.place) }));
+    // (a friend's snowy moment plays once a day, and only with that friend there; then Do talks to them)
+    const today = days().toys?.day === (fs().day || 1) ? days().toys.ids : [];
+    const { at } = (T.toys || []).some((t) => t.npc) ? placement() : { at: {} };
+    return (T.toys || []).map((t, i) => ({ ...t, _i: i })).filter((t) => (!t.npc || (at[t.npc]?.place === resolvePlace(t.place) && !today.includes(t._i) && t.npc !== me())) && (!t.notFriend || t.notFriend !== me()) && (!t.friend || t.friend === me()) && (!t.when?.done || isDone(t.when.done)) && (!t.when?.notDone || !isDone(t.when.notDone)) && (!t.when?.flag || flags()[t.when.flag]) && (t.when?.weather === undefined || (t.when.weather === 'snow') === snowing())).map((t) => ({ ...t, place: resolvePlace(t.place) }));
   }
   function playToy(t) {
     const beats = [];
+    if (t.npc) { const d = fs().day || 1, sd = days(); if (sd.toys?.day !== d) sd.toys = { day: d, ids: [] }; sd.toys.ids.push(t._i); G.saved(); }
     if (t.stage) beats.push({ stage: t.stage });
     if (t.find && !G.knownFind(t.find)) { fs().finds.push(t.find); G.saved(); beats.push({ find: t.find, given: true }); }
     if (t.say) beats.push({ say: sayLines(null, t.say) });
@@ -756,6 +762,8 @@ export function makeTales(W, G) {
     return [...places].sort((a, b) => (d[a] ?? 99) - (d[b] ?? 99))[0];
   };
   // -> { tale, step, place, action: { type, stand?, npc?, as? }, text, waiting }
+  // (the school-bag's line comes second, after a tale's, when a tale or a morning is what's next)
+  const pocketAfter = () => fs().pocket?.length && W.data.talk.thoughts.schoolbagNext && !current() && !!nextClosed();
   function whereNextInfo(loc) {
     const here = loc?.type === 'path' ? loc.place : null;
     H.here = here || '@woods';
@@ -815,16 +823,25 @@ export function makeTales(W, G) {
       }
     } else {
       const nc = nextClosed();
+      // Christopher Robin's things in your pocket: to his house (never instead of a tale; after a lead-in's line)
+      const pocket = fs().pocket?.length && W.data.talk.thoughts.schoolbagNext;
+      if (pocket && !nc) { text = pocket; place = 'christopher-robins'; action = { type: 'schoolbag' }; }
+      else
       if (nc && tale(nc).weather) { text = weatherWaits(nc) && openWeather() ? waitWeatherLine() : W.data.talk.thoughts.restForWeather; place = G.home(); action = { type: 'morning' }; waiting = true; }
       else if (nc && fs().restDay === (fs().day || 1)) { text = W.data.talk.thoughts.restTonight || W.data.talk.thoughts.morningNext; place = G.home(); action = { type: 'morning' }; waiting = true; }
       else if (nc) { text = W.data.talk.thoughts.morningNext || 'Perhaps I\'ll go home and have a rest, and see what the morning brings.'; place = G.home(); action = { type: 'morning' }; waiting = true; }
       else {
         const unseen = W.data.places.places.filter((p) => !fs().visited.includes(p));
+        // only the woods ones left of his things (and nowhere new to see): into the woods, properly far
+        const sb = G.save().schoolbag, tr = W.data.finds.finds.filter((f) => f.kind === 'treasure' && !sb?.found?.[f.id]);
+        const woodsOnly = sb && tr.length && tr.every((f) => f.woods);
         const pl = near(here || G.home(), unseen.filter((p) => W.distances(here || G.home(), me(), G.variantOf)[p] != null));
         text = pl ? `${W.data.talk.thoughts.nothingOpen} ${placeName(pl)}, perhaps. I haven't been there.` : W.data.talk.thoughts.nothingOpen;
         place = pl; action = pl ? { type: 'enter' } : null;
+        if (!pl && woodsOnly && W.data.talk.thoughts.schoolbagWoods) { text = W.data.talk.thoughts.schoolbagWoods; action = { type: 'woods' }; }
       }
     }
+    if (pocketAfter()) text = `${text} ${W.data.talk.thoughts.schoolbagNext}`;
     if (loc?.type === 'woods') text += ' ' + W.data.talk.thoughts.lostHint;
     const dir = here && place && place !== here && !place.startsWith('@') ? route(here, place) || null : null;
     return { tale: id, step: id ? stepOf(id)?.id : null, place, action, text, waiting, dir };

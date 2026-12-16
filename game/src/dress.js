@@ -155,3 +155,28 @@ export function reedPlan(L, models, field, { max = 22 } = {}) {
   }
   return out;
 }
+
+// The snowy version of a cover plan (weather.json snow.cover): no flowers, ferns and bracken thinned, grass tufts and
+// heather kept (snow on their tops), and a few drifts along the edges. Pure, so budget.mjs sums the same thing.
+export function snowCover(plan, L, models, field, cover = {}) {
+  const drop = new Set(cover.drop || []), thin = cover.thin || {};
+  const rng = makeRng(hash('snowcover:' + L.id + ':' + (L.variant || '')));
+  const list = plan.list.filter((c) => !drop.has(c.model) && !(thin[c.model] != null && rng() > thin[c.model]));
+  const add = cover.add && models[cover.add] ? cover.add : null;
+  if (add) {
+    const ok = clearance(L, field);
+    const [lo, hi] = cover.drifts || [6, 10];
+    const want = lo + rng.int(hi - lo + 1);
+    let n = 0;
+    for (let tries = 0; tries < 200 && n < want; tries++) {
+      // along the front lip, the sides and the back corners (where snow would drift)
+      const r = rng();
+      const x = r < 0.5 ? rng.range(-1.7, 1.7) : (rng() < 0.5 ? -1 : 1) * rng.range(HW - 0.1, HW + 0.35);
+      const z = r < 0.5 ? HD + rng.range(0.05, 0.4) : rng.range(-0.9, HD);
+      if (!ok(x, z, 0.1) || list.some((c) => c.model === add && Math.hypot(c.at[0] - x, c.at[1] - z) < 0.35)) continue;
+      list.push({ model: add, at: [x, z], rot: rng.int(360), scale: rng.range(0.55, 0.95) });
+      n++;
+    }
+  }
+  return { list, triangles: list.reduce((t, c) => t + (models[c.model]?.triangles || 600), 0) };
+}

@@ -108,8 +108,9 @@ for (const id of places) for (const d of W.place[id].streamEdges || []) {
 
 // ---- finds, tales
 for (const f of D.finds.finds) {
-  if (!W.place[f.place]) err(`find ${f.id}: no place ${f.place}`);
   if (!models[f.model]) err(`find ${f.id}: model ${f.model} isn't in models.json`);
+  if (f.kind === 'treasure') continue; // (Christopher Robin's things: checked below)
+  if (!W.place[f.place]) err(`find ${f.id}: no place ${f.place}`);
   if (!W.friends[f.friend]) err(`find ${f.id}: no friend ${f.friend}`);
   if (f.spot && !(W.place[f.place]?.spots || []).find((s) => s.id === f.spot)) err(`find ${f.id}: no spot ${f.spot} at ${f.place}`);
 }
@@ -240,6 +241,43 @@ for (const id of places) {
 }
 notes.push(`walk grids: ${layouts} place layouts, every takeable exit and spot reachable for each friend`);
 
+// ---- Christopher Robin's school-bag (Change 1): exactly 12 treasures, 3 of them in the woods; each of the nine
+// on the paths is placed once, needs no knack, is on no crossing-only place, and is reachable on foot by all seven
+// (and Roo) in every variant of its place; each has its found line and his line when it goes in, and its icons.
+{
+  const tr = D.finds.finds.filter((f) => f.kind === 'treasure');
+  if (tr.length !== 12) err(`school-bag: ${tr.length} treasures, not 12`);
+  if (tr.filter((f) => f.woods).length !== 3) err(`school-bag: ${tr.filter((f) => f.woods).length} woods treasures, not 3`);
+  const seenPl = new Set();
+  for (const f of tr) {
+    if (f.friend !== 'all') err(`treasure ${f.id}: friend should be "all"`);
+    if (f.needs) err(`treasure ${f.id}: needs ${f.needs} (treasures need no knack)`);
+    if (!f.line || !f.given) err(`treasure ${f.id}: needs a found line and a given line`);
+    for (const ic of [f.model, f.model + '-sil']) if (!fs.existsSync(path.join(GAME, 'assets/img/icons', ic + '.webp'))) err(`treasure ${f.id}: no icon ${ic}.webp`);
+    if (f.woods) { if (f.place) err(`treasure ${f.id}: a woods treasure has no place`); continue; }
+    if (!W.place[f.place]) { err(`treasure ${f.id}: no place ${f.place}`); continue; }
+    if (seenPl.has(f.id)) err(`treasure ${f.id} placed twice`); seenPl.add(f.id);
+    if (W.isCrossingOnly(f.place)) err(`treasure ${f.id}: ${f.place} is crossing-only`);
+    for (const v of [null, ...Object.keys(W.place[f.place].variants || {})]) {
+      const L = placeLayout(W, f.place, v);
+      for (const fid of [...D.friends.playable, 'roo']) {
+        const fr = W.friends[fid], crossCodes = (fr.crosses || []).map(crossingCode);
+        const m = walkMask(L.grid, { radius: fr.radius, canCross: (c) => crossCodes.includes(c), flying: false });
+        // (Roo hops out where Kanga is: he walks from her way in)
+        const takeable = DIRS.filter((d) => W.canTake(fid === 'roo' ? 'kanga' : fid, L.edges[d], { ignoreFlying: true }));
+        if (!takeable.length) { err(`treasure ${f.id}: ${fid} has no way into ${f.place}${v ? ` (${v})` : ''}`); continue; }
+        const seen = reachable(m, exitPoint(takeable[0], 0.2));
+        let ok = false;
+        for (let r = 0; r <= 0.14 && !ok; r += 0.02) for (let a = 0; a < 12 && !ok; a++) { const x = f.at[0] + Math.cos(a / 2) * r, z = f.at[1] + Math.sin(a / 2) * r; if (seen[L.grid.cz(z) * COLS + L.grid.cx(x)]) ok = true; }
+        if (!ok) err(`treasure ${f.id}: ${fid} can't walk to it at ${f.place}${v ? ` (${v})` : ''}`);
+      }
+    }
+    // every friend can get to the place itself, from their home, in the plain variants
+    for (const fid of D.friends.playable) if (W.distances(W.friends[fid].home, fid, () => null)[f.place] == null) err(`treasure ${f.id}: ${fid} can't get to ${f.place}`);
+  }
+  notes.push(`school-bag: ${tr.length} treasures (${tr.filter((f) => f.woods).length} in the woods), every one on the paths reachable by all seven and Roo in every variant`);
+}
+
 // ---- camera: every exit marker within the limit at every size, pitch and follow offset
 const cam = D.camera, lim = cam.check.exitLimit;
 let worst = 0; const table = [];
@@ -310,8 +348,9 @@ const WX = D.weather?.snow;
 if (!WX) err('weather.json: no snow');
 else {
   for (const k of ['card', 'againCard', 'stillCard', 'meltCard']) if (!WX[k]) err(`weather.json: snow.${k} missing`);
-  const okKinds = ['tree', 'set', 'undergrowth'];
-  for (const k of WX.dust?.kinds || []) if (!okKinds.includes(k)) err(`weather.json: dusting kind "${k}" isn't tree, set or undergrowth`);
+  // (the set only: houses have roofs, heather and grass tufts tops; never puppets, creatures or finds)
+  const okKinds = ['tree', 'set', 'undergrowth', 'house', 'ground-cover'];
+  for (const k of WX.dust?.kinds || []) if (!okKinds.includes(k)) err(`weather.json: dusting kind "${k}" isn't a set kind (tree, set, undergrowth, house, ground cover)`);
   for (const [from, to] of Object.entries(WX.swap || {})) { if (!models[from]) err(`weather.json swap: no model ${from}`); if (!models[to]) err(`weather.json swap: no model ${to}`); }
   if (WX.cover?.add && !models[WX.cover.add]) err(`weather.json cover: no model ${WX.cover.add}`);
   if (WX.attach?.model && !models[WX.attach.model]) err(`weather.json attach: no model ${WX.attach.model}`);

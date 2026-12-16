@@ -2949,6 +2949,251 @@
   {
    "speaker": "*",
    "line": "Hallo, {you}."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Hallo, {you}. Snow is a very good thing for a Hum. It goes Tiddely pom, mostly."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "I've been thinking, {you}, and what I've been thinking is: the more it snows, the more it goes on snowing."
+  },
+  {
+   "speaker": "pooh",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "Snow again. I don't mind it, only my toes do."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "It's s-s-snowing, {you}. Not that I mind. I've got my scarf."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "I've swept my step three times, {you}, and it keeps snowing on it. Very kind of the snow, but I wish it wouldn't."
+  },
+  {
+   "speaker": "piglet",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "Snow again! I shall sweep again. A Very Small Animal does a great deal of sweeping."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Snow. Nobody asked me if I wanted it. Nobody ever does."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Don't mind me, {you}. I'm only a snowdrift with ears."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "Snow again. I knew it would. That's the sort of thing I know."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Snow, you know, is merely Frozen Weather. My Uncle Robert had a great deal of it."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "I have written a notice about it, {you}, so that nobody is taken by surprise. It is spelt correctly, more or less."
+  },
+  {
+   "speaker": "owl",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "More Frozen Weather. It is what is called a Spell. Of Weather, that is."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "All present and correct, {you}. Under the snow, but correct."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Snow is very Disorganized. It goes everywhere at once, without asking."
+  },
+  {
+   "speaker": "rabbit",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "Snow again. I've only just finished counting the last lot."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Roo has been in every snowdrift in the Forest, {you}, and some of them twice."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Keep your feet warm, dear. Snow gets in everywhere, and so does Roo."
+  },
+  {
+   "speaker": "kanga",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "Snow again, dear. Roo will be pleased. I shall heat the bath."
+  },
+  {
+   "speaker": "roo",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "I'm a snowdrift! Did you see? A snowdrift with a tail!"
+  },
+  {
+   "speaker": "roo",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "Snow again! I'm going to be a snowdrift again!"
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Tiggers like snow! Hoo-hoo! Tiggers don't like it down their necks."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Snow is the best thing for bouncing in, {you}, after everything else."
+  },
+  {
+   "speaker": "tigger",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "More snow! That's what Tiggers like best. After the last snow."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Snow is the best sort of weather for tracking things. Everything leaves footprints, even Woozles."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "I've got my muffler and my wellingtons, {you}. Snow can't get in anywhere."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "weather": "snow",
+    "again": true
+   },
+   "line": "It's snowed again! The best sort of morning for doing Nothing in."
+  },
+  {
+   "speaker": "pooh",
+   "you": "piglet",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Piglet, you look very warm in your scarf. Warmer than me, I think, and I'm all over fur."
+  },
+  {
+   "speaker": "piglet",
+   "you": "pooh",
+   "when": {
+    "weather": "snow"
+   },
+   "line": "Pooh, your toes. Are they cold? Mine are, and they're very small toes."
+  },
+  {
+   "speaker": "eeyore",
+   "when": {
+    "weather": "snow",
+    "tale": "17:done"
+   },
+   "line": "A Hum about snow. For me. I expect you'll want me to say thank you."
+  },
+  {
+   "speaker": "robin",
+   "you": "pooh",
+   "when": {
+    "weather": "snow",
+    "tale": "3S:done"
+   },
+   "line": "Silly old Bear. Round and round the spinney in the snow, after your own tracks!"
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "schoolbag": "none"
+   },
+   "line": "There's a hole in my school-bag, and things keep falling out of it, all over the Forest. If you find any, they go in here."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "schoolbag": "some"
+   },
+   "line": "The rest fell out somewhere properly far off in the woods, I think, where you'd have to get quite lost."
+  },
+  {
+   "speaker": "robin",
+   "when": {
+    "schoolbag": "full"
+   },
+   "line": "It doesn't have a hole in it any more. It has string in it instead, which is better."
   }
  ],
  "arrivals": {
@@ -3355,5 +3600,45 @@
   "tigger": "Tigger, who bounces, and is quite sure Tiggers like everything, until they try it.",
   "roo": "Roo, who is Small, and wants to be Brave, and jumps.",
   "robin": "Christopher Robin, who knows what to do, mostly, and lives at the top of the Forest."
- }
+ },
+ "arrivalsSnow": {
+  "pooh-house": {
+   "default": "Pooh's House, under snow. The larder, at least, is the same inside."
+  },
+  "piglets-house": {
+   "default": "Piglet's House, with the snow swept off the step. Mostly."
+  },
+  "spinney": {
+   "default": "The Larch Spinney, all white. Anybody going round it would leave tracks."
+  },
+  "poohsticks-bridge": {
+   "default": "Poohsticks Bridge, with snow on the rails. The river goes on underneath, as if it hadn't noticed."
+  },
+  "gloomy-place": {
+   "default": "The Gloomy Place, gloomier and whiter."
+  },
+  "christopher-robins": {
+   "default": "Christopher Robin's House, with snow on the roof and the fence and the gate."
+  },
+  "six-pines": {
+   "default": "The Six Pine Trees, with six hats of snow."
+  },
+  "heffalump-trap": {
+   "default": "The Heffalump Trap, filled up with snow. Any Heffalump in it now would be a cold one."
+  },
+  "enchanted-place": {
+   "default": "Galleons Lap, very quiet under the snow."
+  },
+  "pooh-corner": {
+   "default": "Pooh Corner, with snow in the corner."
+  }
+ },
+ "heffalump": [
+  "Hallo, Piglet. I told them. A little fierce, but kind. They were very impressed.",
+  "Hallo, Piglet. I was just sitting. Heffalumps do a great deal of sitting.",
+  "Was that you humming, Piglet? I thought it was. I hummed back.",
+  "I haven't been near the Trap. I go the quiet way now, always.",
+  "If you have a haycorn, Piglet... no, never mind. I was only wondering.",
+  "Piglet! I was thinking about you. In a nice way. The way you think about a friend."
+ ]
 }

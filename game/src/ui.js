@@ -222,7 +222,7 @@ export function setBag(items) {
   const key = items.map((it) => it.id).join('|'); if (el.bag.dataset.key === key) return;
   el.bag.dataset.key = key;
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  el.bag.innerHTML = items.map((it) => `<div class="item" title="${esc(it.name)}" aria-label="${esc(it.name)}">${it.icon ? `<img src="${it.icon}" alt="">` : `<span>${esc(it.name.split(' ')[0])}</span>`}</div>`).join('');
+  el.bag.innerHTML = items.map((it) => `<div class="item" title="${esc(it.name)}" aria-label="${esc(it.name)}">${it.icon ? `<img src="${it.icon}" alt="">` : `<span>${esc(it.name.split(' ')[0])}</span>`}${it.count ? `<b class="count">${it.count}</b>` : ''}</div>`).join('');
 }
 
 // ---------------------------------------------------------------- prompts

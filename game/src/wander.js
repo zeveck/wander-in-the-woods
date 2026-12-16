@@ -14,7 +14,8 @@ function makeWoods(W, visit, { parent, dir, departure, N, vec, back }) {
   const id = hash(`${visit.seed}|${parent}|${dir}`).toString(36);
   const entry = OPP[dir];
   const depMood = W.place[departure]?.mood;
-  const basics = woodsBasics(W, { id, entry, friend: visit.friend, departureMood: depMood });
+  // (the day's weather and the shared school-bag, as the game set them on the visit: never in wander-sim's rules)
+  const basics = woodsBasics(W, { id, entry, friend: visit.friend, departureMood: depMood, N, snow: !!visit.isSnow?.(), schoolbag: visit.schoolbag?.() || null });
   // never the same name as the screen you came from (or the one before it): two "Bracken Hollow"s side by side
   // read as going round in a circle. Picked from the id, so a screen is named the same whenever it's made.
   const near = [];

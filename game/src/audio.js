@@ -119,15 +119,17 @@ class GameAudio {
       this.duck(true); setTimeout(() => this.duck(false), buf.duration * 1000 + 200);
     });
   }
-  ambience(name, { force = false } = {}) {
+  ambience(name, { force = false, level = 1 } = {}) {
     this.wanted.amb = name;
     if (!this.ctx) return;
-    if (!force && this.cur.amb?.kind === name) return;
+    // the same ambience at another level (the stream, half as loud in the snow): just fade to it
+    if (!force && this.cur.amb?.kind === name) { if (this.cur.amb.level !== level) { this.cur.amb.level = level; this.cur.amb.g.gain.setTargetAtTime(0.5 * level, this.ctx.currentTime, 0.3); } return; }
     this._stopLayer('amb', 0.8);
     if (!name) return;
     this.load('ambience/' + name).then((buf) => {
       if (!buf || this.wanted.amb !== name || (this.cur.amb && this.cur.amb.kind === name)) return;
-      this.cur.amb = this._startLoop(buf, this.ambBus, 0.8, Math.random() * buf.duration, name, 0.5);
+      this.cur.amb = this._startLoop(buf, this.ambBus, 0.8, Math.random() * buf.duration, name, 0.5 * level);
+      this.cur.amb.level = level;
     });
   }
   _startLoop(buf, bus, fade, offset, kind, level = 1) {

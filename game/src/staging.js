@@ -124,6 +124,19 @@ export function makeStaging(ctx) {
     if (op.uncard) ctx.uncard();
     if (op.shot !== undefined) ctx.cam.taleShot(op.shot !== null, op.shot ?? 0);
     if (op.emit) ctx.emit?.(op.emit);
+    // Change 1: footprints in the snow (a ring, a line), a puff of snow, a piece of music, a set piece hidden for
+    // the moment (put back at the end), the school-bag's treasures laid out in a row
+    const X = ctx.extra || {};
+    const at = (v) => (v === '@you' ? [...ctx.you().pos] : where(v, [0, 0], S));
+    if (op.prints) X.prints?.(op, at);
+    if (op.puff) X.puff?.(at(op.puff));
+    if (op.music) X.music?.(op.music);
+    if (op.hidePiece) { X.hidePiece?.(op.hidePiece, true); (S.hiddenPieces ||= []).push(op.hidePiece); }
+    if (op.treasureRow && X.treasureRow) {
+      S.pending++;
+      X.treasureRow(at(op.treasureRow)).then((objs) => objs.forEach((o, i) => { S.actors['row' + i] = { obj: o, own: true, pos: [o.position.x, o.position.z], y: o.position.y, rot: [0, o.rotation.y, 0], id: 'row' + i }; ctx.scene.add(o); }))
+        .catch((e) => console.warn(e)).finally(() => { S.pending--; });
+    }
     if (!op.who) return;
     // a friend the stage only gestures with (no model, no mark) who isn't on this screen: nothing to do
     if (!op.model && !op.at && op.who !== '@you' && !S.actors[op.who] && !S.making[op.who] && !ctx.find(op.who)) return;
@@ -186,6 +199,8 @@ export function makeStaging(ctx) {
     get name() { return cur?.name || null; },
     get t() { return cur ? cur.t : 0; },
     get dur() { return cur ? cur.dur : 0; },
+    // the actors on the stage now (for footprints)
+    get actors() { return cur ? Object.values(cur.actors) : []; },
     // Play a stage by its data. Returns a promise that resolves when it ends (or is skipped).
     play(name, def, vars = {}) {
       if (!def) { console.warn('no stage', name); return Promise.resolve(); }
@@ -233,6 +248,7 @@ export function makeStaging(ctx) {
         else if (a.own && a.stay) stays.push(a);
         if (a.real && a.puppet) { a.obj.rotation.x = 0; a.obj.rotation.z = 0; a.obj.visible = true; a.puppet.play('idle'); }
       }
+      for (const r of S.hiddenPieces || []) ctx.extra?.hidePiece?.(r, false);
       ctx.unbubble();
       if (S.def.card !== false) ctx.uncard();
       if (!S.def.keepShot) ctx.cam.taleShot(false);

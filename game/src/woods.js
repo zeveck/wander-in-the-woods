@@ -10,7 +10,23 @@ const MOOD_OF_PLACE = { beech: 'beech', birch: 'birch', pine: 'pine', heath: 'he
 // What a woods screen is, before its scatter: mood, name, a blocked edge, a knack spot, a find, a friend, a wonder.
 // Only the blocked edge matters to the wander rules (and wander-sim); the rest is decided here too so a
 // screen is the same whenever it is made.
-export function woodsBasics(W, { id, entry, friend, departureMood = null }) {
+// Christopher Robin's three things that fell out of his school-bag somewhere properly far off in the woods (finds.json
+// treasures with woods: true, in order: the top, the handkerchief, the copy-book). Within a new woods screen's find
+// roll, once N >= 2 on this outing, with this chance, the first one still unfound and in nobody's pocket is lying
+// at the screen's find spot. Pure: the game and tools/wander-sim.mjs both call it.
+export const TREASURE_CHANCE = 0.5;
+export function woodsTreasure(rng, N, schoolbag, order, chance = TREASURE_CHANCE) {
+  if (N < 2 || !order?.length) return null;
+  const left = order.filter((t) => !schoolbag?.found?.[t]);
+  if (!left.length || !rng.chance(chance)) return null;
+  return left[0];
+}
+export const woodsTreasureOrder = (W) => (W.data.finds.finds || []).filter((f) => f.kind === 'treasure' && f.woods).map((f) => f.id);
+
+// snow: the summer wonders and curiosities (weather.json snow.wonders.off) become the robin on a snowy branch
+const snowSwap = (W, snow, cid) => (snow && W.data.weather?.snow?.wonders?.off?.includes(cid) ? 'robin' : cid);
+
+export function woodsBasics(W, { id, entry, friend, departureMood = null, N = 0, snow = false, schoolbag = null }) {
   const wd = W.data.woods, ch = wd.chances;
   const rng = makeRng(hash('woods:' + id));
   const moods = Object.keys(wd.moods);
@@ -32,11 +48,16 @@ export function woodsBasics(W, { id, entry, friend, departureMood = null }) {
     }
   }
   let find = null;
-  if (rng.chance(ch.find)) find = { kind: rng.chance(ch.findOwn) ? 'own' : 'curiosity', curiosity: rng.pick(W.data.curiosities.curiosities).id };
-  if (spot && spot.findKind === 'curiosity') spot.curiosity = rng.pick(W.data.curiosities.curiosities).id;
+  if (rng.chance(ch.find)) {
+    find = { kind: rng.chance(ch.findOwn) ? 'own' : 'curiosity', curiosity: snowSwap(W, snow, rng.pick(W.data.curiosities.curiosities).id) };
+    // (from its own seed, so the rest of the screen is the same either way)
+    const tr = schoolbag && woodsTreasure(makeRng(hash('treasure:' + id)), N, schoolbag, woodsTreasureOrder(W));
+    if (tr) find = { kind: 'treasure', treasure: tr };
+  }
+  if (spot && spot.findKind === 'curiosity') spot.curiosity = snowSwap(W, snow, rng.pick(W.data.curiosities.curiosities).id);
   const others = W.data.friends.playable.filter((f) => f !== friend);
   const friendMet = rng.chance(ch.friendMet) ? rng.pick(others) : null;
-  const wonder = rng.chance(ch.wonder) ? rng.pick(wd.wonders) : null;
+  const wonder = rng.chance(ch.wonder) ? snowSwap(W, snow, rng.pick(wd.wonders)) : null;
   return { id, entry, mood, name, blocked, spot, find, friendMet, wonder, seed: hash('scatter:' + id) };
 }
 
@@ -146,7 +167,7 @@ function scatterOnce(W, b, attempt, sparse = false) {
   }
   if (b.find) {
     const at = tryPlace(() => [rng.range(-1.1, 1.1), rng.range(-0.6, 0.6)], 0.1) || [-0.5, 0.3];
-    L.wildFind = { at, kind: b.find.kind, curiosity: b.find.curiosity };
+    L.wildFind = { at, kind: b.find.kind, curiosity: b.find.curiosity, treasure: b.find.treasure || null };
   }
   if (b.friendMet) L.stands.met = tryPlace(() => [rng.range(-0.8, 0.8), rng.range(-0.45, 0.2)], 0.15) || [0.5, -0.2];
   finishLayout(W, L, rng, M);

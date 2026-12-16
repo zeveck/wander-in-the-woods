@@ -9,7 +9,7 @@
 
 import { makeTales } from './tales.js';
 import { makeStaging } from './staging.js';
-import { fill } from './util.js';
+import { fill, hash } from './util.js';
 import { disposeObject } from './models.js';
 
 export function makeTaleHost(X) {
@@ -55,6 +55,7 @@ export function makeTaleHost(X) {
     doBtn: X.UI.el.doBtn, emit: (ev) => tales.emit(ev),
     stayed: (list) => { staged = list; },
     dispose: (o) => disposeObject(o),
+    extra: X.stageExtra,
   });
   // A stage's data with its stand-ins filled: @partner (or the ops dropped if alone), @gift's model.
   function resolveStage(name, vars) {
@@ -73,6 +74,7 @@ export function makeTaleHost(X) {
   function runNext() {
     const b = queue.shift();
     if (b.cue) tales.cue(b.cue);
+    if (b.fn) b.fn();
     if (b.say?.length) X.say(b.say.map((l) => ({ who: l.who, text: l.text, thought: l.thought })));
     if (b.card) { X.UI.showCard(b.card, b.sub ?? ''); card = 2.2; }
     if (b.stage) {
@@ -198,6 +200,11 @@ export function makeTaleHost(X) {
     if (met && !used.has(met) && met !== G.friend && !(G.friend === 'kanga' && met === 'kanga') && !tales.placement().at[met]?.tale && tales.flags().follow !== met) {
       out.push({ id: met, at: X.nearestOpen(G.masks.walk, L.stands.met || [0.3, -0.2]), met: true });
     }
+    // Piglet's friend the Heffalump, after tale 18: now and then in Piglet's woods, sitting quietly (from the
+    // screen's own id, so it's the same screen whenever you come back to it)
+    if (loc.type === 'woods' && G.friend === 'piglet' && tales.flags()['heffalump-friend'] && !met && (hash('heff:' + loc.id) % 100) < 14) {
+      out.push({ id: 'heffalump', at: X.nearestOpen(G.masks.walk, L.stands.met || [0.4, -0.25]), clip: 'sit', met: true });
+    }
     return out.slice(0, 5);
   }
 
@@ -213,7 +220,7 @@ export function makeTaleHost(X) {
     if (w.done && st(w.done)?.state !== 'done') return false;
     if (w.notDone && st(w.notDone)?.state === 'done') return false;
     if (w.weather !== undefined && (w.weather === 'snow') !== tales.snowing()) return false;
-    if (w.schoolbagFull !== undefined && !!G.save.schoolbag?.full !== !!w.schoolbagFull) return false;
+    if (w.schoolbagFull !== undefined && !!G.save.schoolbag?.fullSeen !== !!w.schoolbagFull) return false;
     if (w.notBag && f.bag.includes(w.notBag)) return false;
     if (w.bag && !f.bag.includes(w.bag)) return false;
     if (w.step) {
@@ -353,6 +360,10 @@ export function makeTaleHost(X) {
     const out = [];
     const roo = rooHere(npc);
     // met in the woods: what they're doing
+    if (npc === 'heffalump' && TK.heffalump) {
+      const i = (last.heff = ((last.heff ?? Math.floor(Math.random() * TK.heffalump.length)) + 1) % TK.heffalump.length);
+      return [{ who: npc, text: TK.heffalump[i] }];
+    }
     if (G.loc?.type === 'woods' && TK.woods?.[npc]) {
       const ws = TK.woods[npc].filter((x) => !x.you || x.you === you);
       const i = (last['w:' + npc] = ((last['w:' + npc] ?? Math.floor(Math.random() * ws.length)) + 1) % ws.length);
@@ -381,8 +392,13 @@ export function makeTaleHost(X) {
   // The first time the friend reaches a place: a thought about it (if no tale had something to say)
   function arrival(place) {
     const f = fs(); f.arrived ||= [];
-    if (f.arrived.includes(place)) return null;
+    if (f.arrived.includes(place)) {
+      if (tales.snowing() && TK.arrivalsSnow?.[place] && place !== X.homeOf() && !(f.arrivedSnow ||= []).includes(place)) { f.arrivedSnow.push(place); X.saved(); return fill(TK.arrivalsSnow[place][G.friend] || TK.arrivalsSnow[place].default, { you: nameOf(G.friend) }); }
+      return null;
+    }
     f.arrived.push(place); X.saved();
+    // the first time somewhere in the snow: what it looks like now (once a place, ever)
+    if (tales.snowing() && TK.arrivalsSnow?.[place] && place !== X.homeOf() && !(f.arrivedSnow ||= []).includes(place)) { f.arrivedSnow.push(place); X.saved(); }
     const a = TK.arrivals?.[place];
     // your own home has its own line (never the visitor's)
     if (place === X.homeOf()) return a?.[G.friend] ? fill(a[G.friend], { you: nameOf(G.friend) }) : null;
