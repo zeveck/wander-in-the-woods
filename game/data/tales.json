@@ -4624,7 +4624,7 @@
         {"t": 0.4, "who": "@you", "face": "stand:branch"},
         {"t": 0.4, "who": "@partner", "face": "stand:branch"},
         {"t": 2.4, "who": "robin", "clip": "sit"},
-        {"t": 0.1, "cue": "robin-whistle"}
+        {"t": 0.1, "cue": "robin-chirp"}
       ]
     },
     "piglet-sweeps": {
@@ -4819,7 +4819,15 @@
         {"t": 8.2, "who": "bag", "node": "mend", "visible": true},
         {"t": 9.2, "who": "robin", "clip": "cheer"},
         {"t": 9.4, "cue": "gold-star"},
-        {"t": 9.4, "who": "star", "model": "gold-star", "at": "by:robin, 0, 0.06", "y": 0.46, "spin": 2}
+        {
+          "t": 9.4,
+          "who": "star",
+          "model": "gold-star",
+          "at": "by:robin, 0, 0.1",
+          "y": 0.58,
+          "scale": 2.6,
+          "spin": 0.5
+        }
       ]
     },
     "pooh-snow-hum": {

@@ -69,6 +69,7 @@
       "water": 0.08
     },
     "attach": {"model": "snow-clump", "pooh": "HeadTop", "eeyore": "Back", "tigger": "HeadTop"},
+    "backdropTint": { "winter-top": "#e0e8f0" },
     "backdrops": {
       "beech": "winter-woods",
       "bluebell": "winter-woods",

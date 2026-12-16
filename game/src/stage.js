@@ -399,7 +399,10 @@ export async function buildStage(L, opts) {
   sky.position.set(0, card.position.y + cardH / 2 + 1.2 - 0.01, -2.31);
   root.add(sky);
   await Promise.all(jobs);
-  out.setTint = (c) => { card.material.color.set(c); sky.material.color.copy(top).multiply(new THREE.Color(c)); };
+  // (a winter card a little warmer than the rest is cooled to sit with them: weather.json snow.backdropTint)
+  const base = new THREE.Color(snow?.backdropTint?.[bd] || '#ffffff');
+  card.material.color.copy(base);
+  out.setTint = (c) => { card.material.color.set(c).multiply(base); sky.material.color.copy(top).multiply(new THREE.Color(c)); };
   // Water ripples move on twos (called on each new stop-motion frame), along the flow.
   out.tick = () => { for (const w of out.water) w.tex.offset.x -= (w.speed / 12) / 0.5; };
   return out;

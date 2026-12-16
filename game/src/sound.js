@@ -3,6 +3,7 @@
 // bog), the knacks, Pooh's hum, the evening owl. audio.js plays them.
 
 import { audio } from './audio.js';
+import { COLS } from './grid.js';
 
 let W = null;
 // The friend's stride, in metres between footsteps.
@@ -98,6 +99,9 @@ export function tick(G, w, frame) {
     audio.sfx(name, { vol: (STEP_VOL[id] || 0.5) * (bog ? 0.5 : 1), vary: 0.08, minGap: 0.05 });
     // in snow, a soft crunch under the friend's own step (one of three, pitched per friend)
     const WX = G.stage?.snow ? W.data.weather?.snow : null;
+    // by the icy rim of the water, now and then a little tink
+    const gr = G.layout?.grid;
+    if (WX && gr && Math.random() < 0.3 && frame - (st.tink || -99) > 36 && [[0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].some(([dx, dz]) => [2, 6].includes(gr.cells[gr.cz(w.pos[1] + dz) * COLS + gr.cx(w.pos[0] + dx)]))) { st.tink = frame; audio.sfx('ice-tink', { vol: 0.45, vary: 0.2 }); }
     if (WX && !onDeck) { const F = WX.footsteps; audio.sfx(F.crunch[Math.floor(Math.random() * F.crunch.length)], { vol: (STEP_VOL[id] || 0.5) * Math.pow(10, (F.db ?? -10) / 20) * 2, rate: F.rate?.[id] ?? 1, vary: 0.1, minGap: 0.05 }); }
   }
   // snow sliding off a branch now and then, somewhere about (a one-shot, not in the ambience loop)

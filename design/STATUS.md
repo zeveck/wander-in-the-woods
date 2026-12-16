@@ -68,7 +68,7 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 ## Change 1: winter day, school-bag, Heffalump's tale (2026-12-15)
 
 - [x] Design the change + one review round: 3 reviews (1 must-fix, 23 should-fix, 9 nice incl. the refiner's), all fixed in the design; tale 17 now directly before 6 (Milne's snowy chapter), `needsDone` and no stacked weather, bonus 3S for old saves, exact Milne quotes; about $8.60 of $20 (design/REVIEW_LOG.md).
-- [ ] Assets (claygen models, snow look, sounds)
+- [x] Assets (claygen models, snow look, sounds)
 - [ ] Build
 - [ ] Play-test + every friend's replays + whole run
 - [ ] Walkthrough, art sheet, README updated

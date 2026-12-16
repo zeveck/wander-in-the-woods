@@ -21,6 +21,7 @@ for i in $(seq 1 120); do
   r=$(ev "const r = await __solve.run({ tales: $TALES, max: 400, pause: $PAUSE }); return r")
   st=$(echo "$r" | python3 -c "import sys,json; d=json.loads(json.loads(sys.stdin.read())); print('done' if d.get('done') else ('paused:'+d['paused']) if d.get('paused') else 'stuck'); print(d.get('shortcuts'), file=sys.stderr)" 2>"$TMP/sc.txt")
   if [[ $st == paused:* ]]; then
+    retry=0
     n=$((n+1)); name=${st#paused:}
     $PW eval "() => { window.__game.quiet(false); window.__game.step(0, true); window.__game.quiet(true); return 1 }" >/dev/null
     playwright-cli -s=$SESSION screenshot --filename="$TMP/shot.png" >/dev/null
@@ -28,6 +29,9 @@ for i in $(seq 1 120); do
     echo "stage $name" >> "$ROOT/tools/solve/$F.log"
     continue
   fi
+  # (a run that stops without finishing, right after a morning whose snowy models were still loading, gets two
+  # more goes before it counts as stuck)
+  if [[ $st == stuck && ${retry:-0} -lt 2 ]]; then retry=$((${retry:-0}+1)); sleep 2; continue; fi
   ev "return __solve.log" | python3 -c "import sys,json; print('\n'.join(json.loads(json.loads(sys.stdin.read()))))" >> "$ROOT/tools/solve/$F.log"
   echo "$F: $st after $i runs, $n stages, shortcuts $(cat "$TMP/sc.txt")"
   ev "const s = g.state(); return Object.fromEntries(Object.entries(s.tales).map(([k, v]) => [k, v.state + ':' + v.step]))"

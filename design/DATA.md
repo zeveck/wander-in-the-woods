@@ -117,13 +117,41 @@ screen with chance `pOut[n]`, choosing a place by the arrival weights (widening 
 | `steps` | `[{ id, trigger, say?, actions?, next? }]`. `trigger`: `{ type: "enter", place }` or `{ type: "do", place, spot (a stand), carry? }`. `say`: `[{ who ("@partner", "@you" or an id), line }]`. `actions`: `{ give }`, `{ take }`, `{ stage }` (a staged moment, by name), `{ count: "poohsticks.played" }`, `{ countIfWon }`, `{ done: true }` |
 | `variants.<friend>.replace.<stepId>` | a friend's own version of a step (Eeyore floats down the stream himself) |
 | `stub` | lead-in only, not playable yet (tales 10 and 16) |
+| `insteadOf`, `bonus` (Change 1) | 3S stands in for 3 in the order; in a save where 3 is started it stays, and 3S follows it as a bonus once 3 is done (`resolvedOrder()` in tales.js, used by every reader) |
+| `needsDone` (Change 1) | tale ids that must be done before this one opens or is offered |
+| `weather` (Change 1) | `{ kind: "snow", cards: { <friend>: [beats] } }`: a weather tale; opening it turns the snow on (`until: "tale"`), and done it lasts to the next morning; never two at once |
+| `snowUntil`, `nextOnMorning` (17) | the snow stays on until that tale is done; the next tale waits for a fresh morning |
+| `ifStarted` (17) | `{ <tale>: { place, snowUntil, replace } }`: the older version when that tale is already under way |
+| step `trigger.type: "talks"` + `trails` | talk to `n` of `npcs`; `trails` draws each one's footprints from where you are |
+| step `follow` / `within` / `stand` | a friend follows you while the step is open, only on that place, and stands there |
+| `variants.<friend>.steps` | a friend's own list of steps (Piglet's 3S) |
 
+Also (Change 1): `toys[]` gain `npc` (a friend's snowy moment, once a day, while they're there) and
+`when.weather`/`when.notDone`; `props[]` gain `when.weather` and `when.schoolbagFull`; stages gain the ops `prints`
+(`ring` or `line`), `puff`, `music`, `hidePiece` and `treasureRow`, `emit` (an event for the game), and the stage
+field `dur`.
+
+## weather.json (Change 1)
+
+`snow`: the snowy day. `cards` (morning, again, still, melt), `rhythm` (`every` 5 mornings, `skipWhile` tales),
+`light` per time of day (key, fill, rim, exposure), `sky`, `arrow` (exit arrows' red-ochre), `dust` (the shader
+dusting: model `kinds`, `far`, `threshold`, colour, edge), `ground` (snow, lip, trodden colours; how much shows
+under trees, on paths, by water), `attach` (the snow clump: model and which friend's node), `backdrops` (summer card
+to winter card), `swap` (model to its snowy one), `tint`, `cover` (ground cover dropped, thinned, drifts added),
+`flakes` (count desktop/phone/reduced motion), `prints` (cap 260 a screen, merge distance, colours), `breath`, `ice`,
+`wonders.off` and `life.off` (summer wonders and life left out), `music` (paths, woods, fire), `ambience` (summer
+loop to snowy loop; every summer one is listed) and `ambienceGain`, `flump` (one-shots every 18 to 40 s),
+`footsteps` (the crunch: files, dB, rate per walker), `npcs` (each friend's snowy stand, clip, shown parts).
 ## talk.json
 
 - `lines`: `[{ speaker (id or "*"), you?, when?: { time: morning|day|evening }, line }]`. The most particular match
   wins (speaker, then `you`); matching lines take turns.
 - `thoughts`: fixed thoughts (`evening`, `lostHint`, `nothingOpen`, `restForWeather`, `rooNoMama`, `rooHopIn`,
-  `rooWait`, `cantCross`).
+  `rooWait`, `cantCross`; Change 1: `weatherWaits`, `restTonight`, `treasureFirst`, `treasureAway`, `schoolbagNext`,
+  `schoolbagWoods`, `tooThin`).
+- Change 1: `when` gains `weather` ("snow" or "none"), `again` (a rhythm snow, not a tale's) and `schoolbag`
+  (none, found, some, full); `arrivalsSnow.<place>` (the first time there in snow); `heffalump` (his woods lines,
+  in turn).
 
 ## finds.json
 
@@ -131,6 +159,12 @@ screen with chance `pOut[n]`, choosing a place by the arrival weights (widening 
 line, label?, text?, verdict?, variant? }`. `needs` is the knack that reaches it (`think` reveals it, `fly` must be
 flying, `roo` must be Roo, `squeeze`/`plod`/`dig`/`bounce` fetch it from the spot). Milestone 1 has the seven
 first-morning finds.
+
+Change 1: Christopher Robin's twelve things are finds with `friend: "all"`, `kind: "treasure"`, a found `line` (a
+thought) and his `given` line; nine have a `place` and `at` (reachable on foot by all seven and Roo in every
+variant: data-check), three have `woods: true` and turn up through `woodsTreasure()` in woods.js (top, handkerchief,
+copy-book, in that order, on a woods screen's find roll once N >= 2, chance 0.5). They never count towards a
+friend's own finds.
 
 ## curiosities.json
 
@@ -159,3 +193,8 @@ show (finds drawn at least 0.15 m), notes }`. `tools/models-sync.mjs` fills the 
 woodsFinds, curiosities [ids], tales { id: { state open|done, step, by } }, current, flags, variants { place:
 variant }, home, visited [places], stopped { place }, bag [items], poohsticks { played, won } } }`. Written on every
 change.
+
+Change 1 (the version stays 1; `loadSave()` fills what's missing, for every friend): top level `schoolbag { found
+{ id: friend }, given [ids], full, fullSeen, where { id: place or "woods" } }`; per friend `pocket [ids]`, `weather
+{ kind, until (tale|morning), tale, day } | null`, `snowDays { from, morning, melt, last, toys } | null`,
+`arrivedSnow [places]` and `restDay`. Footprints are not saved (they live in the visit).

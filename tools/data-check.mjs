@@ -239,6 +239,13 @@ for (const id of places) {
     }
   }
 }
+// every sound cue a stage, step or toy names is a sound file the game has
+{
+  const cues = new Set();
+  const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (typeof v.cue === 'string') cues.add(v.cue); Object.values(v).forEach(walk); } };
+  walk(D.tales);
+  for (const c of cues) if (!fs.existsSync(path.join(GAME, `assets/audio/sfx/${c}.mp3`))) err(`sound cue "${c}" has no assets/audio/sfx/${c}.mp3`);
+}
 notes.push(`walk grids: ${layouts} place layouts, every takeable exit and spot reachable for each friend`);
 
 // ---- Christopher Robin's school-bag (Change 1): exactly 12 treasures, 3 of them in the woods; each of the nine
