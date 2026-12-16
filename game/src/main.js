@@ -564,7 +564,7 @@ async function startFriend(id, { carryOn = false } = {}) {
   let loc = { type: 'path', place: home };
   if (carryOn && f.stopped?.place && W.place[f.stopped.place]) loc = { type: 'path', place: f.stopped.place };
   const morning = !carryOn || loc.place === home;
-  G.leadIn = null; G.talkedToday = {}; G.leftHome = false; host.queue.length = 0;
+  G.leadIn = null; G.talkedToday = {}; G.leftHome = false; host.queue.length = 0; G.toBed = null;
   f.started = true; saved();
   G.screen = 'play';
   cam.stillShot(null);
@@ -580,15 +580,23 @@ async function startFriend(id, { carryOn = false } = {}) {
     G.knackPulse = 1.8;
   }
 }
+// Bed: "And so to bed." over tonight's screen first; only once the card is done does the night go by (a fade) and
+// the morning come, with its light and its weather (a snowy morning is never seen under the bedtime card).
 function morning() {
-  G.visit = visitOf(newVisit({ seed: (Date.now() ^ 0x5bd1e995) >>> 0, friend: G.friend }));
-  G.screens = 0; G.lightName = null;
-  fs().day = (fs().day || 1) + 1; saved();
-  G.leadIn = null; G.talkedToday = {}; G.leftHome = false;
-  clearCache();
-  host.queue.push({ card: 'And so to bed.', sub: host.homeLine('bed') || '' });
-  tales.onMorning();
-  return enter({ type: 'path', place: homeOf() }, null);
+  if (G.toBed) return G.toBed;
+  return (G.toBed = new Promise((resolve) => {
+    UI.hideBubble(); G.lines = [];
+    host.queue.push({ card: 'And so to bed.', sub: host.homeLine('bed') || '' }, { fn: () => {
+      G.visit = visitOf(newVisit({ seed: (Date.now() ^ 0x5bd1e995) >>> 0, friend: G.friend }));
+      G.screens = 0; G.lightName = null;
+      fs().day = (fs().day || 1) + 1; saved();
+      G.leadIn = null; G.talkedToday = {}; G.leftHome = false;
+      clearCache();
+      // (the morning's own beats, its card and lead-in, wait in the queue until the new screen is in)
+      tales.onMorning();
+      startTransition({ type: 'path', place: homeOf() }, null, '', () => { G.toBed = null; resolve(); });
+    } });
+  }));
 }
 
 // ---------------------------------------------------------------- exits
@@ -1450,6 +1458,12 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ---------------------------------------------------------------- the debug hook
+async function bedSteps() {
+  let done = false; const p = morning().then(() => { done = true; });
+  for (let i = 0; i < 1800 && !done && G.frozen; i++) { update(1 / 60); if (G.trans?.phase === 'wait') await new Promise((r) => setTimeout(r, 20)); }
+  await p;
+  if (!G.quiet) render();
+}
 function frictionless(fn) { return (...a) => fn(...a); }
 window.__game = {
   state: () => ({
@@ -1499,7 +1513,8 @@ window.__game = {
   // step until the tale's beats (lines, staged moments, cards, moves) are all over, pressing Do for each line
   beats: async (max = 60, pauseAt = 0) => { G.frozen = true; for (let i = 0; i < max * 60; i++) { if (pauseAt && host.staging.active && host.staging.t >= Math.min(pauseAt, host.staging.dur * 0.6) && G.pausedStage !== host.staging.name + host.staging.dur) { G.pausedStage = host.staging.name + host.staging.dur; render(); return { ...window.__game.state(), paused: host.staging.name }; } if (UI.bubbleOpen() && i % 20 === 0) input.press('do'); update(1 / 60); if (G.trans?.phase === 'wait') await new Promise((r) => setTimeout(r, 20)); if (!host.busy && !UI.bubbleOpen() && !G.trans && !G.lines.length) break; } if (!G.quiet) render(); return window.__game.state(); },
   doAt: (stand) => { const s = G.layout.stands[stand]; if (!s) return null; window.__game.walkTo(s[0], s[1] + 0.12); return window.__game.do(); },
-  morning: async () => { await morning(); return window.__game.state(); },
+  // (a morning plays out by steps when the play-test holds the clock: the bedtime card, the fade, the new screen)
+  morning: async () => { await bedSteps(); return window.__game.state(); },
   // a screen's worth of footprints (the cap), for the budget and frame-time checks in the snow
   fillPrints: (n = 400) => { if (!G.prints) return 0; const sh = ['pooh', 'piglet', 'tigger', 'robin', 'kanga']; for (let i = 0; i < n; i++) G.prints.add({ x: Math.random() * 2.4 - 1.2, z: Math.random() * 1.6 - 0.8, rot: Math.random() * 6.3, shape: sh[i % 5], size: 0.05, kept: false, t: i }); return G.prints.list.length; },
   // the weather: 'snow' or null (a Forest-wide state, as a morning sets it; the stage cache is cleared), and a
@@ -1512,7 +1527,7 @@ window.__game = {
   },
   // the shared school-bag; schoolbag({ find: [ids] }) puts things in this friend's pocket as if found here
   schoolbag: (o = {}) => { const sb = G.save.schoolbag; for (const id of o.find || []) { if (!sb.found[id]) { sb.found[id] = G.friend; (fs().pocket ||= []).push(id); } } if (o.find) { saved(); placeFinds(); } return { ...sb, pocket: [...(fs().pocket || [])] }; },
-  snowMorning: async () => { const sd = (fs().snowDays ||= {}); sd.from = (fs().day || 1) + 1 - 5 * 1; delete sd.morning; await morning(); return { weather: fs().weather, state: window.__game.state() }; },
+  snowMorning: async () => { const sd = (fs().snowDays ||= {}); sd.from = (fs().day || 1) + 1 - 5 * 1; delete sd.morning; await bedSteps(); return { weather: fs().weather, state: window.__game.state() }; },
   // renderer.info for this screen: counted across the whole frame (the lens's passes included), once without the
   // shadow pass and once with it, beside the models.json sum for what's on the stage
   budget: () => {
