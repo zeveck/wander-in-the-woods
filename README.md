@@ -16,7 +16,9 @@ More about how it was planned: the [design](https://synapticnoise.com/plans/wand
 
 Seven friends to wander as, each with a home, a way of moving, a **knack** and twelve things of their own to find: Pooh thinks (and finds his honey pots), Piglet squeezes through gaps (haycorns), Eeyore plods on regardless through streams and thickets (thistles), Owl flies (letters), Rabbit digs (carrots, and his Relations), Roo hops out of Kanga's pouch to explore on his own (Roo's Interesting Things), and Tigger bounces (Things to Try, to find out what Tiggers like).
 
-The Forest has 28 hand-made places from the books, and between them the woods: made fresh on every visit, in eight moods, with twenty curiosities to come across. There are 17 tales, "In Which" chapters after the books, from Poohsticks and the Heffalump Trap to Piglet entirely surrounded by water and the Enchanted Place at the top of the Forest.
+The Forest has 28 hand-made places from the books, and between them the woods: made fresh on every visit, in eight moods, with twenty curiosities to come across. There are 20 tales, "In Which" chapters after the books, from Poohsticks and the Heffalump Trap to Piglet entirely surrounded by water and the Enchanted Place at the top of the Forest.
+
+One morning it snows. On the winter day the whole Forest lies under snow, every friend leaves footprints, Pooh and Piglet track a Woozle round the spinney (and find whose footprints they really are), and the others hear Pooh's Snowy Hum and end up round Christopher Robin's fire. Christopher Robin's school-bag has a hole in it, and twelve of his treasures are lost about the Forest, a pencil and a marble and a little boat among them; any friend can find them and bring them back to his gate, and they all share the journal's School-bag page. And Piglet gets a tale of his own: the Heffalump, it turns out, has heard of Piglets, and is just as frightened of them.
 
 | | |
 |---|---|
@@ -27,7 +29,11 @@ The Forest has 28 hand-made places from the books, and between them the woods: m
 | ![Eeyore and Piglet at the Gloomy Place](media/screenshots/gloomy-place.jpg) | ![Piglet meets Eeyore in a woods screen by a little stream](media/screenshots/woods.jpg) |
 | **Eeyore's Gloomy Place.** "They do keep coming." | **The woods.** Wander off the paths and you might meet anyone. |
 | ![Pooh floats up to the bee tree on a blue balloon](media/screenshots/tale-moment.jpg) | ![The journal's map of the places Pooh has visited](media/screenshots/journal.jpg) |
-| **The tales.** Pooh goes after honey with a balloon. | **The journal** keeps your finds, tales, places (a map drawn as you go), curiosities and friends. |
+| **The tales.** Pooh goes after honey with a balloon. | **The journal** keeps your finds, tales, places (a map drawn as you go), curiosities, friends and the school-bag. |
+| ![Piglet and Christopher Robin, in his muffler, at the snowy larch spinney](media/screenshots/snowy-spinney.jpg) | ![Christopher Robin counts his twelve treasures laid out in the snow by his gate](media/screenshots/school-bag.jpg) |
+| **The winter day.** Round and round the spinney, until Christopher Robin calls down from his branch. | **The school-bag.** "...ten, eleven, twelve. All of them!" |
+| ![The Heffalump sits outside Piglet's house holding up a haycorn in its trunk](media/screenshots/heffalump-tea.jpg) | |
+| **Piglet's Heffalump**, who has heard that Piglets are Fierce, comes to tea. | |
 
 ![On a phone: Rabbit sets off on a busy day, with the Dig and Do buttons](media/screenshots/phone.jpg)
 
@@ -73,7 +79,11 @@ Then, to rename it:
 
 > A Wander in the Woods makes more sense? It's called the 100 Acre Woods, and that has better alliteration?
 
-which gave the game its name, *A Wander in the Woods*.
+which gave the game its name, *A Wander in the Woods*. Then, after gamegen's report suggested three ideas:
+
+> Add the three proposals.
+
+which added the snowy winter day, Christopher Robin's school-bag of twelve treasures for all the friends to fill, and Piglet's tale of the Heffalump who has heard of Piglets, with their new clay models, winter backdrops, music and sounds.
 
 gamegen designed the game, had review agents polish the design, made the art, animation, music and sound with these plugins, built it, and play-tested it:
 
@@ -98,9 +108,10 @@ The play-test's tools are in `tools/`. The first three run in Node (18 or later)
 - `node tools/tale-check.mjs` proves every tale can be finished by every friend it's for, by running the game's own tale engine: from New Game to the finale following only the where-next hints, out of order, one tale at a time and all at once, and with the save written and read back along the way (`--friend pooh` for one friend).
 - `node tools/wander-sim.mjs` runs the getting-lost-and-found rules 10,000 times per friend and checks the tuning (how long you stay lost, that three steps South always bring you home).
 
-Two need the game served and a browser ([playwright-cli](https://www.npmjs.com/package/@playwright/cli)):
+These need the game served and a browser ([playwright-cli](https://www.npmjs.com/package/@playwright/cli)):
 
-- `node tools/budget.mjs --url http://127.0.0.1:8000/` (with the game served, see below) measures the triangles and draw calls on every place, in every variant and light, and on 50 woods screens (`--phone` for the phone budget).
+- `node tools/budget.mjs --url http://127.0.0.1:8000/` (with the game served, see below) measures the triangles and draw calls on every place, in every variant and light, and on 50 woods screens (`--phone` for the phone budget, `--snow` for every screen on the snowy day with a full screen of footprints).
+- `node tools/frametime.mjs --url http://127.0.0.1:8000/` times every place as a phone would draw it against a small bench scene, and checks none is more than 1.5 times slower (`--snow` for the snowy day).
 - `tools/solve/play-friend.sh <friend> [seed]` plays every one of a friend's tales from New Game by real inputs, following the where-next thought, and screenshots each staged moment. Open the game in a playwright-cli session first, then run it:
 
       playwright-cli -s=tales open http://127.0.0.1:8000/
