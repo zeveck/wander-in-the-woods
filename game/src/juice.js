@@ -149,9 +149,13 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
           x.m.position.set(x.cx + Math.cos(a) * x.rad, x.cy + Math.sin(a * 2.1) * 0.04, x.cz + Math.sin(a) * x.rad * 0.8);
           x.m.rotation.y = -a;
         } else if (x.kind === 'flakes') {
+          // (with Reduce motion the few flakes hang still, set once: snow in the air, nothing moving)
+          const still = reduce();
+          if (still && x.placed) continue;
+          x.placed = true;
           const M4 = new THREE.Matrix4(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), P = new THREE.Vector3();
           x.flakes.forEach((d, i) => {
-            d[1] -= x.fall * dt * d[4]; d[3] += 0.35;
+            if (!still) { d[1] -= x.fall * dt * d[4]; d[3] += 0.35; }
             if (d[1] < 0) { d[1] += 1.5; d[0] = (Math.random() - 0.5) * 4; }
             P.set(d[0] + Math.sin(d[3]) * x.sway, d[1], d[2] + Math.cos(d[3] * 0.7) * x.sway * 0.5);
             S.setScalar(x.size * (0.7 + 0.3 * d[4]));
