@@ -12,6 +12,11 @@ stage owl-waits
 stage wolery
 stage owl-writes
 stage birthday
+stage owl-snow-notice
+stage snowy-hum
+stage roo-npc-drift
+stage tigger-npc-flump
+stage fireside
 stage build-stick
 stage eeyore-arrives
 stage umbrella-open
@@ -44,6 +49,18 @@ null:null morning owls-house
 5:write do pooh-house
 5:give do gloomy-place
 5:give do gloomy-place
+null:null morning hundred-acre-wood
+17:home do hundred-acre-wood
+17:hum enter gloomy-place
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk christopher-robins
+17:warm talk christopher-robins
+17:fire enter christopher-robins
+null:null morning hundred-acre-wood
 6:think enter pooh-corner
 6:build source pine-wood
 6:build source pine-wood
@@ -70,6 +87,7 @@ null:null morning owls-house
 6:build do pooh-corner
 6:build do pooh-corner
 null:null morning hundred-acre-wood
+null:null morning hundred-acre-wood
 7:piglet enter piglets-house
 7:robin talk christopher-robins
 7:robin talk christopher-robins
@@ -78,6 +96,7 @@ null:null morning hundred-acre-wood
 8:up enter tall-pine
 8:robin talk christopher-robins
 8:robin talk christopher-robins
+8:jump do tall-pine
 8:jump do tall-pine
 8:jump do tall-pine
 11:search enter rabbits-house

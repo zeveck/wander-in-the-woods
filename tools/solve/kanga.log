@@ -13,14 +13,18 @@ stage more-tracks
 stage robin-branch
 stage woozle-peek
 stage birthday
+stage roo-drift
+stage snowy-hum
+stage rabbit-npc-dig
+stage small-found
+stage small-home
+stage fireside
 stage build-stick
 stage eeyore-arrives
 stage umbrella-open
 stage umbrella-boat
 stage roo-climbs
 stage tunic-jump-kanga
-stage small-found
-stage small-home
 stage roo-falls-in
 stage pole-rescue-kanga
 stage enchanted
@@ -59,6 +63,24 @@ stage enchanted
 5:give source kangas-house
 5:give do gloomy-place
 5:give do gloomy-place
+null:null morning kangas-house
+17:home do kangas-house
+17:hum enter gloomy-place
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk christopher-robins
+17:warm talk christopher-robins
+17:warm talk rabbits-house
+17:warm talk rabbits-house
+17:warm talk rabbits-house
+11:find do bramble-hollow
+11:home talk rabbits-house
+11:home talk rabbits-house
+11:home talk rabbits-house
+17:warm talk owls-house
+17:warm talk owls-house
+17:fire enter christopher-robins
+null:null morning kangas-house
 6:think enter pooh-corner
 6:build source pine-wood
 6:build source pine-wood
@@ -85,6 +107,7 @@ stage enchanted
 6:build do pooh-corner
 6:build do pooh-corner
 null:null morning kangas-house
+null:null morning kangas-house
 7:bottle do floody-place
 7:bottle do floody-place
 7:robin talk christopher-robins
@@ -97,11 +120,7 @@ null:null morning kangas-house
 8:robin talk christopher-robins
 8:jump do tall-pine
 8:jump do tall-pine
-11:search enter rabbits-house
-11:find do bramble-hollow
-11:home talk rabbits-house
-11:home talk rabbits-house
-11:home talk rabbits-house
+8:jump do tall-pine
 12:swim enter north-pole
 12:pole do north-pole
 12:rescue do north-pole

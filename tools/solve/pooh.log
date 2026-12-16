@@ -8,8 +8,11 @@ stage tail-nailed
 stage bait-in
 stage heffalump-caught
 stage more-tracks
-stage robin-branch
+stage piglet-joins
+stage snow-tracks
+stage robin-branch-snow
 stage woozle-peek
+stage pooh-lunch
 stage pooh-eats
 stage birthday
 stage build-stick
@@ -49,10 +52,13 @@ stage enchanted
 2:caught away heffalump-trap
 2:caught away heffalump-trap
 2:caught enter heffalump-trap
-3:tracks enter spinney
-3:round ring spinney
-3:round ring spinney
-5:give source pooh-house
+null:null morning pooh-house
+3S:fresh enter spinney
+3S:tracks ring spinney
+3S:round ring spinney
+3S:round ring spinney
+3S:lunch do pooh-house
+3S:lunch do pooh-house
 5:give source pooh-house
 5:give do gloomy-place
 5:give do gloomy-place
@@ -83,6 +89,7 @@ stage enchanted
 6:build do pooh-corner
 6:build do pooh-corner
 null:null morning pooh-house
+null:null morning pooh-house
 7:step do pooh-house
 7:float do pooh-house
 7:robin talk christopher-robins
@@ -91,6 +98,7 @@ null:null morning pooh-house
 8:up enter tall-pine
 8:robin talk christopher-robins
 8:robin talk christopher-robins
+8:jump do tall-pine
 8:jump do tall-pine
 8:jump do tall-pine
 11:search enter rabbits-house

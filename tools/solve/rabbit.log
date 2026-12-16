@@ -12,9 +12,14 @@ stage woozle-peek
 stage mist-rolls
 stage tigger-finds-you
 stage birthday
+stage small-on-back
+stage rabbit-digs-out
+stage snowy-hum
+stage roo-npc-drift
+stage tigger-npc-flump
+stage fireside
 stage build-stick
 stage eeyore-arrives
-stage small-on-back
 stage umbrella-open
 stage umbrella-boat
 stage tunic-jump
@@ -60,6 +65,21 @@ stage enchanted
 5:give source rabbits-house
 5:give do gloomy-place
 5:give do gloomy-place
+11:tell talk gloomy-place
+11:pooh talk pooh-house
+11:pooh talk pooh-house
+null:null morning rabbits-house
+17:home knack rabbits-house
+17:hum enter gloomy-place
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk kangas-house
+17:warm talk christopher-robins
+17:warm talk christopher-robins
+17:fire enter christopher-robins
+null:null morning rabbits-house
 6:think enter pooh-corner
 6:build source pine-wood
 6:build source pine-wood
@@ -85,10 +105,7 @@ stage enchanted
 6:build source pine-wood
 6:build do pooh-corner
 6:build do pooh-corner
-11:tell talk owls-house
-11:tell talk owls-house
-11:pooh talk pooh-house
-11:pooh talk pooh-house
+null:null morning rabbits-house
 null:null morning rabbits-house
 7:bottle do floody-place
 7:bottle do floody-place
@@ -99,6 +116,7 @@ null:null morning rabbits-house
 8:up enter tall-pine
 8:robin talk christopher-robins
 8:robin talk christopher-robins
+8:jump do tall-pine
 8:jump do tall-pine
 8:jump do tall-pine
 12:swim enter north-pole
