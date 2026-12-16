@@ -9,7 +9,12 @@
   "ground": "sand",
   "edges": {},
   "start": [-0.3, -0.1],
-  "standNames": {"bath": "The tin bath, by the washing line.", "cupboard": "Kanga's cupboard, by the bench.", "roo-box": "Roo's box of Interesting Things, by the bank."},
+  "standNames": {
+    "bath": "The tin bath, by the washing line.",
+    "cupboard": "Kanga's cupboard, by the bench.",
+    "roo-box": "Roo's box of Interesting Things, by the bank.",
+    "drift": "The snowdrift by the door."
+  },
   "stands": {
     "door": [-0.4, -0.25],
     "cupboard": [0.42, -0.38],
@@ -18,7 +23,9 @@
     "washing": [0.7, -0.35],
     "friend-a": [0.35, 0.05],
     "robin": [0.5, 0.35],
-    "visitor": [-0.1, 0.14]
+    "visitor": [-0.1, 0.14],
+    "drift": [-0.55, 0.32],
+    "snow-branch": [-0.15, 0.22]
   },
   "walls": [{"kind": "bank", "height": 0.18, "poly": [[-1.4, 0.35], [-0.7, 0.35], [-0.7, 0.6], [-1.4, 0.6]]}],
   "pieces": [

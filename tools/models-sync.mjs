@@ -14,6 +14,7 @@ const file = path.join(GAME, 'data/models.json');
 const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 const M = data.models;
 
+const SHOWN_AS_MADE = (id) => /^cr-/.test(id) || id === 'gold-star' || id === 'snow-clump';
 const meta = {};
 if (fs.existsSync(META)) for (const f of fs.readdirSync(META).filter((f) => f.endsWith('.json'))) {
   try { const j = JSON.parse(fs.readFileSync(path.join(META, f), 'utf8')); for (const m of Array.isArray(j) ? j : j.models || []) if (m.id) meta[m.id] = m; }
@@ -60,7 +61,8 @@ for (const g of glbs) {
   // Finds are shown about 0.15 m across their longest side (the design's "Seeing small things"): a flat or long
   // find (a stick, a feather, a button) is sized by its length, never by its thin height.
   const longest = mt.size ? Math.max(mt.size.width, mt.size.height, mt.size.depth) : m.height;
-  if (m.kind === 'find' && longest < 0.15) m.show = +(0.15 / longest).toFixed(3); else delete m.show;
+  // (the twelve school-bag treasures, the gold star and the snow clump are sculpted at the size they're shown)
+  if (m.kind === 'find' && longest < 0.15 && !SHOWN_AS_MADE(id)) m.show = +(0.15 / longest).toFixed(3); else delete m.show;
   if (mt.notes) m.notes = mt.notes;
 }
 for (const [id, m] of Object.entries(M)) if (m.status === 'ready' && !glbs.includes(m.file)) { m.status = 'standin'; console.log(`missing again: ${id}`); }

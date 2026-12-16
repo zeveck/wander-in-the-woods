@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "last": "kanga",
+ "settings": {
+  "music": 0.8,
+  "sounds": 0.9,
+  "mute": false,
+  "vibration": true,
+  "textSize": "normal",
+  "reduceMotion": false
+ },
+ "friends": {
+  "kanga": {
+   "started": true,
+   "finds": [],
+   "woodsFinds": 0,
+   "tales": {
+    "1": {
+     "state": "done",
+     "step": 6,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet",
+     "since": 0,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "2": {
+     "state": "open",
+     "step": 1,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet",
+     "since": 2,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "16": {
+     "state": "done",
+     "step": 3,
+     "by": "rabbit",
+     "n": {},
+     "partner": null,
+     "since": 0,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    }
+   },
+   "current": "2",
+   "flags": {},
+   "variants": {},
+   "home": null,
+   "visited": [
+    "sandy-pit",
+    "christopher-robins",
+    "kangas-house",
+    "relations",
+    "gloomy-place",
+    "poohsticks-bridge",
+    "pine-wood",
+    "pooh-corner",
+    "pooh-house",
+    "bee-tree",
+    "heffalump-trap",
+    "six-pines"
+   ],
+   "curiosities": [],
+   "poohsticks": {
+    "played": 2,
+    "won": 0
+   },
+   "stopped": null,
+   "bag": [],
+   "day": 1
+  }
+ }
+}

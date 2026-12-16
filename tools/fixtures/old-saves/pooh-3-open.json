@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "last": "pooh",
+ "settings": {
+  "music": 0.8,
+  "sounds": 0.9,
+  "mute": false,
+  "vibration": true,
+  "textSize": "normal",
+  "reduceMotion": false
+ },
+ "friends": {
+  "pooh": {
+   "started": true,
+   "finds": [
+    "pooh-honey-gorse"
+   ],
+   "woodsFinds": 0,
+   "tales": {
+    "1": {
+     "state": "done",
+     "step": 6,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet",
+     "since": 0,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "2": {
+     "state": "done",
+     "step": 2,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet",
+     "since": 8,
+     "woods": 6,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "3": {
+     "state": "open",
+     "step": 0,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet"
+    },
+    "4": {
+     "state": "done",
+     "step": 2,
+     "by": "piglet",
+     "n": {},
+     "partner": null,
+     "since": 7,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "9": {
+     "state": "done",
+     "step": 1,
+     "by": "piglet",
+     "n": {},
+     "partner": null,
+     "since": 1,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    }
+   },
+   "current": "3",
+   "flags": {
+    "balloon": true,
+    "tail": true
+   },
+   "variants": {},
+   "home": null,
+   "visited": [
+    "pooh-corner",
+    "pine-wood",
+    "poohsticks-bridge",
+    "gloomy-place",
+    "relations",
+    "kangas-house",
+    "sandy-pit",
+    "christopher-robins",
+    "bee-tree",
+    "hundred-acre-wood",
+    "owls-house",
+    "six-pines",
+    "heffalump-trap",
+    "pooh-house"
+   ],
+   "curiosities": [],
+   "poohsticks": {
+    "played": 2,
+    "won": 1
+   },
+   "stopped": null,
+   "bag": [],
+   "day": 1
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "last": "eeyore",
+ "settings": {
+  "music": 0.8,
+  "sounds": 0.9,
+  "mute": false,
+  "vibration": true,
+  "textSize": "normal",
+  "reduceMotion": false
+ },
+ "friends": {
+  "eeyore": {
+   "started": true,
+   "finds": [],
+   "woodsFinds": 0,
+   "tales": {
+    "1": {
+     "state": "done",
+     "step": 6,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet",
+     "since": 0,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "2": {
+     "state": "open",
+     "step": 1,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet",
+     "since": 2,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "4E": {
+     "state": "done",
+     "step": 1,
+     "by": null,
+     "n": {},
+     "partner": null,
+     "since": 2,
+     "visited": [],
+     "woods": 0,
+     "talked": [],
+     "ring": null
+    }
+   },
+   "current": "2",
+   "flags": {
+    "tail": true
+   },
+   "variants": {},
+   "home": null,
+   "visited": [
+    "poohsticks-bridge",
+    "gloomy-place",
+    "pine-wood",
+    "pooh-corner",
+    "pooh-house",
+    "piglets-house",
+    "spinney",
+    "owls-house",
+    "hundred-acre-wood",
+    "bee-tree",
+    "heffalump-trap",
+    "six-pines"
+   ],
+   "curiosities": [],
+   "poohsticks": {
+    "played": 2,
+    "won": 0
+   },
+   "stopped": null,
+   "bag": [],
+   "day": 1
+  }
+ }
+}

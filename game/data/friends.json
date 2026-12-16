@@ -34,6 +34,11 @@
    "firstMorning": [
     "It was a fine morning, and Pooh thought he would see what was about.",
     "There was a smell of honey somewhere."
+   ],
+   "snowHum": [
+    "sfx/snowy-hum-1",
+    "sfx/snowy-hum-2",
+    "sfx/snowy-hum-3"
    ]
   },
   "piglet": {
@@ -64,7 +69,13 @@
     "It was a bright, brave sort of morning, and Piglet felt Quite Brave about it.",
     "Something small and round was tucked under the root by his door."
    ],
-   "gait": "run"
+   "gait": "run",
+   "hide": [
+    "scarf"
+   ],
+   "snowShow": [
+    "scarf"
+   ]
   },
   "eeyore": {
    "name": "Eeyore",
@@ -254,7 +265,36 @@
    "colour": "#7f9b7a",
    "pip": "recorder",
    "home": "christopher-robins",
-   "stand": "step"
+   "stand": "step",
+   "hide": [
+    "muffler",
+    "bootL",
+    "bootR",
+    "bootFootL",
+    "bootFootR"
+   ],
+   "snowShow": [
+    "muffler",
+    "bootL",
+    "bootR",
+    "bootFootL",
+    "bootFootR"
+   ],
+   "snowHide": [
+    "sandalL",
+    "sandalR"
+   ]
+  },
+  "heffalump": {
+   "name": "Heffalump",
+   "model": "heffalump",
+   "height": 0.75,
+   "radius": 0.16,
+   "colour": "#8c98a8",
+   "pip": "tuba",
+   "pipRate": 0.8,
+   "home": null,
+   "stand": "heffalump"
   }
  },
  "maxClipRate": 1.6,

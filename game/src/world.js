@@ -3,7 +3,7 @@
 
 import { DIRS, OPP } from './util.js';
 
-const DATA_FILES = ['places', 'links', 'friends', 'woods', 'finds', 'curiosities', 'tales', 'talk', 'camera', 'models', 'audio'];
+const DATA_FILES = ['places', 'links', 'friends', 'woods', 'finds', 'curiosities', 'tales', 'talk', 'camera', 'models', 'audio', 'weather'];
 
 // Loads every data file with getJson(path) (fetch in the browser, fs in node).
 export async function loadData(getJson) {

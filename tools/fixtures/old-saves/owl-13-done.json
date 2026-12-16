@@ -1,0 +1,207 @@
+{
+ "v": 1,
+ "last": "owl",
+ "settings": {
+  "music": 0.8,
+  "sounds": 0.9,
+  "mute": false,
+  "vibration": true,
+  "textSize": "normal",
+  "reduceMotion": false
+ },
+ "friends": {
+  "owl": {
+   "started": true,
+   "finds": [
+    "owl-letter-hipy"
+   ],
+   "woodsFinds": 0,
+   "tales": {
+    "1": {
+     "state": "done",
+     "step": 6,
+     "by": "pooh",
+     "n": {},
+     "partner": "pooh",
+     "since": 0,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "3": {
+     "state": "done",
+     "step": 1,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet",
+     "since": 2,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": {
+      "last": 0,
+      "dir": 1,
+      "passed": 0,
+      "laps": 3
+     }
+    },
+    "4": {
+     "state": "done",
+     "step": 2,
+     "by": "piglet",
+     "n": {},
+     "partner": null,
+     "since": 7,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "5": {
+     "state": "done",
+     "step": 1,
+     "by": "pooh",
+     "n": {},
+     "partner": null,
+     "since": 4,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "6": {
+     "state": "done",
+     "step": 2,
+     "by": "pooh",
+     "n": {
+      "sticks": 6
+     },
+     "partner": null,
+     "since": 0,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "7": {
+     "state": "done",
+     "step": 2,
+     "by": null,
+     "n": {},
+     "partner": null,
+     "since": 4,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "8": {
+     "state": "done",
+     "step": 2,
+     "by": "kanga",
+     "n": {},
+     "partner": null,
+     "since": 2,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "11": {
+     "state": "done",
+     "step": 2,
+     "by": "rabbit",
+     "n": {},
+     "partner": null,
+     "since": 5,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "12": {
+     "state": "done",
+     "step": 2,
+     "by": "pooh",
+     "n": {},
+     "partner": null,
+     "since": 0,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "13": {
+     "state": "done",
+     "step": 1,
+     "by": "pooh",
+     "n": {},
+     "partner": null,
+     "since": 2,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "14": {
+     "state": "done",
+     "step": 2,
+     "by": null,
+     "n": {},
+     "partner": null,
+     "since": 1,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    }
+   },
+   "current": null,
+   "flags": {
+    "tail": true,
+    "rainbow": true
+   },
+   "variants": {
+    "owls-house": "fallen",
+    "hundred-acre-wood": "wolery",
+    "pooh-corner": "eeyore-house",
+    "pine-wood": "no-house",
+    "north-pole": "pole"
+   },
+   "home": "hundred-acre-wood",
+   "visited": [
+    "hundred-acre-wood",
+    "bee-tree",
+    "pooh-house",
+    "pooh-corner",
+    "pine-wood",
+    "poohsticks-bridge",
+    "gloomy-place",
+    "relations",
+    "kangas-house",
+    "sandy-pit",
+    "christopher-robins",
+    "owls-house",
+    "piglets-house",
+    "spinney",
+    "floody-place",
+    "heffalump-trap",
+    "six-pines",
+    "tall-pine",
+    "north-pole",
+    "stream-head",
+    "rabbits-house",
+    "enchanted-place"
+   ],
+   "curiosities": [],
+   "poohsticks": {
+    "played": 2,
+    "won": 0
+   },
+   "stopped": null,
+   "bag": [],
+   "day": 3
+  }
+ }
+}

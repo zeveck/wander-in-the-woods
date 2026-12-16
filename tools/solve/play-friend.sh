@@ -15,7 +15,7 @@ ev() { $PW eval "async () => { const g = window.__game; try { return JSON.string
 $PW eval "() => { $(cat "$ROOT/tools/solve/solver.js")
  return 1; }" >/dev/null
 ev "g.clearSave(); g.quiet(true); g.seed($SEED); await g.setFriend('$F'); return 1" >/dev/null
-TALES=$(node -e "const T=require('$ROOT/game/data/tales.json');console.log(JSON.stringify(T.orders['$F'].filter(id=>T.tales[id]&&(T.tales[id].for==='all'||T.tales[id].for.includes('$F')))))")
+TALES=$(node --input-type=module -e "import { resolvedOrder } from '$ROOT/game/src/tales.js'; import fs from 'fs'; const T=JSON.parse(fs.readFileSync('$ROOT/game/data/tales.json','utf8')); console.log(JSON.stringify(resolvedOrder(T,'$F',null).filter(id=>T.tales[id]&&(T.tales[id].for==='all'||T.tales[id].for.includes('$F')))))")
 n=0; : > "$ROOT/tools/solve/$F.log"
 for i in $(seq 1 120); do
   r=$(ev "const r = await __solve.run({ tales: $TALES, max: 400, pause: $PAUSE }); return r")

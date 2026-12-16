@@ -9,6 +9,7 @@ import { placeLayout, exitPoint, isOpenKind } from '../game/src/layout.js';
 import { walkMask, reachable, COLS, crossingCode } from '../game/src/grid.js';
 import { cameraPose, project, followOffset } from '../game/src/camera-math.js';
 import { DIRS, OPP, GRID_VEC } from '../game/src/util.js';
+import { resolvedOrder } from '../game/src/tales.js';
 
 const GAME = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'game');
 const VERBOSE = process.argv.includes('--verbose');
@@ -146,8 +147,12 @@ for (const [tid, t] of Object.entries(T.tales)) {
   if (t.place && !W.place[t.place]) err(`tale ${tid}: no place ${t.place}`);
   for (const fr of forList(t)) {
     if (!W.friends[fr]) { err(`tale ${tid}: for unknown friend ${fr}`); continue; }
-    const steps = stepsFor(t, fr);
-    steps.forEach((s, i) => {
+    // (and each older version, ifStarted, as tales.js steps() builds it)
+    const alts = Object.values(t.ifStarted || {}).map((alt) => {
+      const av = alt.variants?.[fr], base = stepsFor(t, fr);
+      return base.map((s) => (av?.replace?.[s.id] ? { ...av.replace[s.id], id: s.id } : alt.replace?.[s.id] ? { ...alt.replace[s.id], id: s.id } : s));
+    });
+    for (const steps of [stepsFor(t, fr), ...alts]) steps.forEach((s, i) => {
       stepsChecked++;
       const tr = s.trigger || {};
       const ps = placesFor(tr.place, fr);
@@ -187,8 +192,14 @@ for (const [id, st] of Object.entries(T.stages || {})) {
 for (const [fr, src] of Object.entries(T.homeSources || {})) {
   for (const p of placesFor(src.place || '@home', fr)) if (W.place[p] && src.stand && !(W.place[p].stands || {})[src.stand]) err(`home source for ${fr}: no stand ${src.stand} at ${p}`);
 }
-// talk: speakers exist, places named in when.place exist, tales named exist
+// talk: speakers exist, places named in when.place exist, tales named exist, every when key is one the game knows
 const TK = D.talk || {};
+const TALK_WHEN = ['time', 'place', 'tale', 'first', 'weather', 'again', 'schoolbag'];
+const PROP_WHEN = ['friend', 'notFriend', 'flag', 'notFlag', 'open', 'done', 'notDone', 'notBag', 'bag', 'step', 'count', 'weather', 'schoolbagFull'];
+const TOY_WHEN = ['done', 'notDone', 'flag', 'weather'];
+for (const l of TK.lines || []) for (const k of Object.keys(l.when || {})) if (!TALK_WHEN.includes(k)) err(`talk "${l.line.slice(0, 30)}": unknown when key "${k}"`);
+for (const p of T.props || []) for (const k of Object.keys(p.when || {})) if (!PROP_WHEN.includes(k)) err(`prop ${p.model} at ${p.place}: unknown when key "${k}"`);
+for (const t of T.toys || []) for (const k of Object.keys(t.when || {})) if (!TOY_WHEN.includes(k)) err(`toy at ${t.place}: unknown when key "${k}"`);
 for (const l of TK.lines || []) {
   if (l.when?.place && !['home', 'away', 'woods'].includes(l.when.place) && !W.place[l.when.place]) err(`talk "${l.line.slice(0, 30)}": no place ${l.when.place}`);
   if (l.when?.tale && !T.tales[String(l.when.tale).split(':')[0]]) err(`talk "${l.line.slice(0, 30)}": no tale ${l.when.tale}`);
@@ -256,6 +267,92 @@ for (const [w, h] of cam.check.sizes) {
   table.push(row);
 }
 notes.push(`camera: worst exit marker at ±${worst.toFixed(3)} (limit ±${lim})`);
+
+// ---- tale orders: every friend's order as the game resolves it (new game, and old-save shapes), needsDone pointing
+// back along it, no two weather tales side by side, 3S only where 3 isn't, and the bonus 3S after 3
+const isWx = (id) => !!T.tales[id]?.weather;
+// node names in a model's GLB (its JSON chunk)
+const glbNodes = {};
+const nodesOf = (model) => {
+  if (glbNodes[model]) return glbNodes[model];
+  const f = path.join(GAME, 'assets/models', models[model]?.file || model + '.glb');
+  if (!fs.existsSync(f)) return (glbNodes[model] = []);
+  const b = fs.readFileSync(f), len = b.readUInt32LE(12);
+  const j = JSON.parse(b.subarray(20, 20 + len).toString('utf8'));
+  return (glbNodes[model] = (j.nodes || []).map((n) => n.name).filter(Boolean));
+};
+const shapes = { new: {}, '3 open': { 3: { state: 'open' } }, '3 done': { 3: { state: 'done' } }, '3 and 3S done': { 3: { state: 'done' }, '3S': { state: 'done' } } };
+for (const fr of D.friends.playable) {
+  for (const [shape, tales] of Object.entries(shapes)) {
+    const ord = resolvedOrder(T, fr, { tales });
+    if (new Set(ord).size !== ord.length) err(`order ${fr} (${shape}): a tale twice (${ord.join(' ')})`);
+    for (const id of ord) {
+      const t = T.tales[id];
+      if (!t) { err(`order ${fr}: no tale ${id}`); continue; }
+      if (t.for !== 'all' && !t.for.includes(fr)) err(`order ${fr}: tale ${id} isn't for ${fr}`);
+      for (const n of t.needsDone || []) if (ord.includes(n) && ord.indexOf(n) > ord.indexOf(id)) err(`order ${fr} (${shape}): ${id} needs ${n}, which comes after it`);
+    }
+    ord.forEach((id, i) => { if (i && isWx(id) && isWx(ord[i - 1]) && shape === 'new') err(`order ${fr}: weather tales ${ord[i - 1]} and ${id} side by side`); });
+    if (T.orders[fr].includes('3S')) {
+      if (shape === 'new' && ord.includes('3')) err(`order ${fr}: tale 3 in a new game beside 3S`);
+      if (shape === '3 open' && ord.includes('3S')) err(`order ${fr}: 3S while 3 is open`);
+      if (shape === '3 done' && ord[ord.indexOf('3') + 1] !== '3S') err(`order ${fr}: the bonus 3S isn't straight after 3`);
+    }
+    if (T.tales['13']?.requiresAllDone && ord[ord.length - 1] !== '13') err(`order ${fr}: the finale isn't last`);
+  }
+  for (const id of ['17', '6']) if (T.orders[fr].includes('17') && T.orders[fr].indexOf('6') !== T.orders[fr].indexOf('17') + 1) err(`order ${fr}: 17 isn't directly before 6`);
+}
+const co = T.conflictOrder || [];
+for (const id of Object.keys(T.tales)) if (!co.includes(id)) err(`conflictOrder: tale ${id} missing`);
+
+// ---- weather.json: the cards, models, backdrops and sounds exist; the dusting allow-list; no summer left on in snow
+const WX = D.weather?.snow;
+if (!WX) err('weather.json: no snow');
+else {
+  for (const k of ['card', 'againCard', 'stillCard', 'meltCard']) if (!WX[k]) err(`weather.json: snow.${k} missing`);
+  const okKinds = ['tree', 'set', 'undergrowth'];
+  for (const k of WX.dust?.kinds || []) if (!okKinds.includes(k)) err(`weather.json: dusting kind "${k}" isn't tree, set or undergrowth`);
+  for (const [from, to] of Object.entries(WX.swap || {})) { if (!models[from]) err(`weather.json swap: no model ${from}`); if (!models[to]) err(`weather.json swap: no model ${to}`); }
+  if (WX.cover?.add && !models[WX.cover.add]) err(`weather.json cover: no model ${WX.cover.add}`);
+  if (WX.attach?.model && !models[WX.attach.model]) err(`weather.json attach: no model ${WX.attach.model}`);
+  for (const [, card] of Object.entries(WX.backdrops || {})) if (!fs.existsSync(path.join(GAME, `assets/img/backdrop-${card}.jpg`))) err(`weather.json: no backdrop-${card}.jpg`);
+  const moodsBd = new Set([...Object.values(D.woods.moods).map((m) => m.backdrop), ...places.map((id) => W.place[id].backdrop).filter(Boolean)]);
+  for (const b of moodsBd) if (!WX.backdrops?.[b]) err(`weather.json: no winter card for backdrop ${b}`);
+  const audioHas = (n) => fs.existsSync(path.join(GAME, `assets/audio/${n}.mp3`));
+  for (const m of Object.values(WX.music || {})) if (!audioHas('music/' + m)) err(`weather.json: no music/${m}.mp3`);
+  for (const a of Object.values(WX.ambience || {})) if (!audioHas('ambience/' + a)) err(`weather.json: no ambience/${a}.mp3`);
+  for (const c of WX.footsteps?.crunch || []) if (!audioHas('sfx/' + c)) err(`weather.json: no sfx/${c}.mp3`);
+  const SUMMER = ['bees', 'boggy-frogs', 'evening-crickets', 'birdsong-morning', 'summer-woods', 'rain', 'blustery-wind'];
+  for (const a of SUMMER) if (!WX.ambience?.[a] || SUMMER.includes(WX.ambience[a])) err(`weather.json: ambience ${a} isn't replaced in snow`);
+  for (const m of Object.values(D.woods.moods)) if (m.ambience && !WX.ambience?.[m.ambience]) err(`weather.json: mood ambience ${m.ambience} has no snowy entry`);
+  for (const w of ['butterflies', 'rainbow', 'fireflies']) if (!WX.wonders?.off?.includes(w)) err(`weather.json: wonder ${w} left on in snow`);
+  for (const l of ['bees', 'fly', 'fireflies']) if (!WX.life?.off?.includes(l)) err(`weather.json: juice life ${l} left on in snow`);
+  for (const [n, v] of Object.entries(WX.npcs || {})) for (const part of v.show || []) if (!nodesOf(W.friends[n]?.model || W.npcs?.[n]?.model).includes(part)) err(`weather.json npcs.${n}: no node ${part} on its puppet`);
+  notes.push('weather: snow cards, ' + Object.keys(WX.backdrops || {}).length + ' winter cards, ambience map, allow-list ' + (WX.dust?.kinds || []).join('/'));
+}
+// shown and hidden parts name real nodes
+for (const [id, f] of Object.entries({ ...W.friends, ...(W.npcs || {}) })) {
+  const nodes = nodesOf(f.model);
+  for (const k of ['hide', 'snowShow', 'snowHide']) for (const part of f[k] || []) if (!nodes.includes(part)) err(`friends.json ${id}.${k}: no node ${part} on ${f.model}`);
+}
+
+// ---- triangle targets for Change 1's models (by kind, as the design sets them), with the ones accepted over target
+// at the art review listed with their counts (a model that grows past its listed count fails)
+const C1_TARGET = { treasure: 2000, 'school-bag': 3000, 'gold-star': 1000, drift: 1500, 'snow-clump': 1500 };
+const C1_OVER = { 'log-snowy': 2688, 'cr-pencil': 2024, 'cr-string': 2280, 'cr-hanky': 2344, 'cr-marble': 2488, 'cr-boat': 2852, 'cr-copybook': 3288, 'cr-top': 3424, 'cr-ruler': 3472, 'school-bag': 4820, 'gold-star': 1084, 'signpost-snowy': 5664 };
+let triChecked = 0, treasureTris = 0;
+for (const [id, m] of Object.entries(models)) {
+  let target = null;
+  if (/^cr-/.test(id)) { target = C1_TARGET.treasure; treasureTris += m.triangles || 0; }
+  else if (C1_TARGET[id]) target = C1_TARGET[id];
+  else if (/-snowy$/.test(id)) { const base = models[id.replace(/-snowy$/, '')]; target = base?.triangles ? Math.round(base.triangles * 1.5) : 3000; }
+  if (target == null || m.triangles == null) continue;
+  triChecked++;
+  const cap = Math.max(target, C1_OVER[id] || 0);
+  if (m.triangles > cap) err(`model ${id}: ${m.triangles} triangles, over its target of ${cap}`);
+}
+if (treasureTris > 30000) err(`the twelve treasures: ${treasureTris} triangles, over 30,000`);
+notes.push(`triangles: ${triChecked} Change 1 models within their targets (${Object.keys(C1_OVER).length} accepted over at the art review); treasures ${treasureTris}`);
 
 // ---- models
 let gl = 0;

@@ -212,6 +212,8 @@ export function makeTaleHost(X) {
     if (w.open && st(w.open)?.state !== 'open') return false;
     if (w.done && st(w.done)?.state !== 'done') return false;
     if (w.notDone && st(w.notDone)?.state === 'done') return false;
+    if (w.weather !== undefined && (w.weather === 'snow') !== tales.snowing()) return false;
+    if (w.schoolbagFull !== undefined && !!G.save.schoolbag?.full !== !!w.schoolbagFull) return false;
     if (w.notBag && f.bag.includes(w.notBag)) return false;
     if (w.bag && !f.bag.includes(w.bag)) return false;
     if (w.step) {
@@ -326,6 +328,15 @@ export function makeTaleHost(X) {
       if (done ? s?.state !== 'done' : s?.state !== 'open') return -1; score += 2;
     }
     if (w.first) { if ((G.talkedToday ||= {})[npc]) return -1; score++; }
+    // the weather ("snow", or "none"); again: a snowy day by the rhythm, not a tale's
+    if (w.weather !== undefined) { if ((w.weather === 'snow') !== tales.snowing()) return -1; score += 2; }
+    if (w.again !== undefined) { const ag = tales.snowing() && !tales.weather()?.tale; if (!!w.again !== ag) return -1; score++; }
+    // the school-bag: "none" found yet, "some" in, "full"
+    if (w.schoolbag) {
+      const sb = G.save.schoolbag || {}, any = Object.keys(sb.found || {}).length > 0;
+      const now = sb.full ? 'full' : (sb.given || []).length ? 'some' : any ? 'found' : 'none';
+      if (w.schoolbag !== now && !(w.schoolbag === 'some' && now === 'found')) return -1; score += 2;
+    }
     return score;
   }
   // Is Roo here to be spoken to: out hopping, in your pouch (playing Kanga), on the screen, or in Kanga's pouch

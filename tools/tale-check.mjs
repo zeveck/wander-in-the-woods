@@ -9,14 +9,18 @@
 //   2. Out of order: random wandering, Do-ing, talking and resting first (many seeds), then the hints to the end.
 //   3. Each tale alone, from a fresh Forest; every pair of a friend's tales open at once; all of them open at once.
 //   4. Interrupted: the save is written and read back (a new engine, nothing kept in memory) every few moves.
+//   5. The weather: never two at once; snow keyed on the day (a resume at home without a night changes nothing);
+//      needsDone never broken; the snow rhythm skips 12 and 13.
+//   6. Old saves (tools/fixtures/old-saves, made by the game before Change 1): each loads through fillSave and plays
+//      on to the end of its friend's resolved order, with the right next tale.
 // A tale that can't be finished, a hint that leads nowhere, or a run that goes round in circles is an error.
 //   node tools/tale-check.mjs [--verbose] [--seeds N] [--friend id]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadData } from '../game/src/world.js';
-import { makeTales } from '../game/src/tales.js';
-import { freshFriend, freshSave } from '../game/src/save.js';
+import { makeTales, resolvedOrder, isBonus } from '../game/src/tales.js';
+import { freshFriend, freshSave, fillSave } from '../game/src/save.js';
 import { DIRS, makeRng } from '../game/src/util.js';
 
 const GAME = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'game');
@@ -52,6 +56,13 @@ function makeGame(friend, seed, save = null) {
     },
   };
   g.T = makeTales(W, G);
+  // needsDone is never broken, by a lead-in or an arrival (a tale opened by hand in the checks below is let off)
+  g.T.on('open', (id) => {
+    if (g.forced) return;
+    const ord = resolvedOrder(T, friend, g.fs());
+    const miss = (T.tales[id]?.needsDone || []).filter((n) => ord.includes(n) && g.fs().tales[n]?.state !== 'done');
+    if (miss.length) err(`${friend}: tale ${id} opened before ${miss.join(', ')} was done`);
+  });
   g.rng = rng;
   g.G = G;
   return g;
@@ -67,7 +78,7 @@ const here = (g) => (g.loc?.type === 'path' ? g.loc.place : null);
 const stand = (place, s) => W.place[place]?.stands?.[s];
 // Can the friend walk the links from a to b (in the current variants)? Following someone closes what they can't cross.
 function pathFrom(g, from, to) {
-  const f = g.friend, fo = g.T.flags().follow;
+  const f = g.friend, fo = g.T.flags().followWithin ? null : g.T.flags().follow;
   const prev = { [from]: null }, q = [from];
   while (q.length) {
     const id = q.shift(); if (id === to) break;
@@ -225,8 +236,20 @@ function rooDo(g, tid) {
   }
   return false;
 }
-const doneAll = (g, ids) => ids.every((id) => g.fs().tales[id]?.state === 'done');
-const forFriend = (f) => T.orders[f].filter((id) => T.tales[id] && (T.tales[id].for === 'all' || T.tales[id].for.includes(f)));
+const idsOf = (g, ids) => (typeof ids === 'function' ? ids(g) : ids);
+const doneAll = (g, ids) => idsOf(g, ids).every((id) => g.fs().tales[id]?.state === 'done');
+// a friend's tales, from the same resolvedOrder the game uses (for a new game, or for this save)
+const forFriend = (f, fsv = null) => resolvedOrder(T, f, fsv).filter((id) => T.tales[id] && (T.tales[id].for === 'all' || T.tales[id].for.includes(f)));
+const mineNow = (g) => forFriend(g.friend, g.fs());
+const isWx = (id) => !!T.tales[id]?.weather;
+// never two weathers at once: one weather tale open at a time, and no rain or wind tale open while snow lies
+function weatherOK(g, label) {
+  const open = g.T.openIds().filter(isWx);
+  const w = g.fs().weather;
+  const kinds = new Set(open.map((id) => T.tales[id].weather.kind || 'variant'));
+  if (w?.kind === 'snow') kinds.add('snow');
+  if (open.length > 1 || kinds.size > 1) err(`${label}: ${g.friend} has two weathers at once (open ${open.join(', ')}, snow ${w ? JSON.stringify(w) : 'none'})`);
+}
 // Follow the hints until the given tales are done. opts: { reloadEvery, max, switchCurrent }
 function finish(g, ids, label, opts = {}) {
   const max = opts.max || 1500;
@@ -234,6 +257,7 @@ function finish(g, ids, label, opts = {}) {
   for (let i = 0; i < max; i++) {
     if (doneAll(g, ids)) return g;
     if (opts.reloadEvery && i % opts.reloadEvery === opts.reloadEvery - 1) g = reload(g);
+    if (opts.natural) weatherOK(g, label);
     if (opts.switchCurrent && g.rng() < 0.3) { const open = g.T.openIds(); if (open.length) g.fs().current = open[Math.floor(g.rng() * open.length)]; }
     g.T.setPerched(!!(here(g) && g.T.perchFor(here(g))));
     const cur = g.T.current(), s = cur && g.T.stepOf(cur);
@@ -247,7 +271,7 @@ function finish(g, ids, label, opts = {}) {
     if (key === lastKey) { if (++stuck > 40) { err(`${label}: ${g.friend} goes round in circles at tale ${cur} step ${s?.id}: "${g.T.whereNext(g.loc)}"`); return g; } }
     else { stuck = 0; lastKey = key; }
   }
-  if (!doneAll(g, ids)) err(`${label}: ${g.friend} didn't finish ${ids.filter((id) => g.fs().tales[id]?.state !== 'done').join(', ')} in ${max} moves`);
+  if (!doneAll(g, ids)) err(`${label}: ${g.friend} didn't finish ${idsOf(g, ids).filter((id) => g.fs().tales[id]?.state !== 'done').join(', ')} in ${max} moves`);
   return g;
 }
 function start(friend, seed) {
@@ -280,7 +304,7 @@ for (const f of FRIENDS) {
   // 1. New Game to the finale, by the hints
   {
     let g = start(f, 1);
-    g = finish(g, mine, 'new game', { max: 3000 });
+    g = finish(g, mineNow, 'new game', { max: 3000, natural: true });
     runs++;
     notes.push(`${f}: new game to the finale in ${g.moves} moves, ${g.fs().day} days (${mine.length} tales)`);
     if (VERBOSE) console.log(`${f} new game: ${g.log.filter((x, i, a) => x !== a[i - 1]).slice(0, 400).join(' | ')}`);
@@ -289,13 +313,14 @@ for (const f of FRIENDS) {
   for (let s = 0; s < SEEDS; s++) {
     let g = start(f, 1000 + s);
     wander(g, 30 + s * 5);
-    g = finish(g, mine, `out of order (seed ${s})`, { max: 3000, reloadEvery: 7 + (s % 5), switchCurrent: s % 2 === 1 });
+    g = finish(g, mineNow, `out of order (seed ${s})`, { max: 3000, reloadEvery: 7 + (s % 5), switchCurrent: s % 2 === 1, natural: true });
     runs++;
   }
   // 3. Each tale alone (opened straight away, from a fresh Forest), each pair, all at once
   const plain = mine.filter((id) => !T.tales[id].requiresAllDone);
   for (const id of plain) {
     let g = start(f, 7);
+    g.forced = true;
     for (const o of plain) if (o !== id && g.fs().tales[o]?.state === 'open') delete g.fs().tales[o];   // only this one open
     g.fs().current = null;
     for (const [p] of Object.entries(g.fs().variants)) delete g.fs().variants[p];
@@ -306,7 +331,7 @@ for (const f of FRIENDS) {
   for (let i = 0; i < plain.length; i++) for (let j = i + 1; j < plain.length; j++) {
     let g = start(f, 31 + i * 17 + j);
     for (const o of Object.keys(g.fs().tales)) delete g.fs().tales[o];
-    g.fs().variants = {}; g.fs().current = null;
+    g.fs().variants = {}; g.fs().current = null; g.fs().weather = null; g.forced = true;
     g.T.open(plain[i], null); g.T.open(plain[j], null);
     g = finish(g, [plain[i], plain[j]], `tales ${plain[i]} and ${plain[j]} at once`, { max: 1200, switchCurrent: true, reloadEvery: 9 });
     runs++;
@@ -314,15 +339,98 @@ for (const f of FRIENDS) {
   {
     let g = start(f, 99);
     for (const o of Object.keys(g.fs().tales)) delete g.fs().tales[o];
-    g.fs().variants = {}; g.fs().current = null;
+    g.fs().variants = {}; g.fs().current = null; g.fs().weather = null; g.forced = true;
     for (const id of plain) g.T.open(id, null);
     g = finish(g, plain, 'all open at once', { max: 4000, switchCurrent: true, reloadEvery: 11 });
     runs++;
     // and then the finale, by its lead-in
-    if (doneAll(g, plain)) { morning(g); g = finish(g, mine, 'finale after all at once', { max: 400 }); }
+    if (doneAll(g, plain)) { morning(g); g = finish(g, mineNow, 'finale after all at once', { max: 400 }); }
+  }
+  // 5. The weather, keyed on the day: a resume at home (onMorning without a night) never changes it
+  for (const id of mine.filter((x) => T.tales[x].weather?.kind === 'snow')) {
+    let g = start(f, 61);
+    g.forced = true;
+    for (const o of Object.keys(g.fs().tales)) delete g.fs().tales[o];
+    for (const o of mine) if (o !== id && mine.indexOf(o) < mine.indexOf(id)) g.fs().tales[o] = { state: 'done', step: 0, n: {} };
+    g.forced = false;
+    morning(g);
+    if (g.fs().tales[id]?.state !== 'open') err(`${f}: snowy tale ${id} didn't open on the morning after the tales before it`);
+    const w0 = JSON.stringify(g.fs().weather);
+    if (g.fs().weather?.kind !== 'snow') err(`${f}: tale ${id} opened without snow`);
+    g.T.onMorning(); g = reload(g); g.T.onMorning();
+    if (JSON.stringify(g.fs().weather) !== w0) err(`${f}: a resume at home changed the weather (${w0} -> ${JSON.stringify(g.fs().weather)})`);
+    g = finish(g, [id], `snowy tale ${id}`, { max: 800, natural: true, reloadEvery: 5 });
+    const until = T.tales[id].snowUntil;
+    if (until && mine.includes(until)) {
+      if (g.fs().weather?.kind !== 'snow') err(`${f}: the snow of ${id} melted before ${until}`);
+      morning(g);
+      if (g.fs().tales[until]?.state !== 'open') err(`${f}: tale ${until} didn't come on the morning after ${id}`);
+      if (g.fs().weather?.kind !== 'snow') err(`${f}: no snow for tale ${until} after ${id}`);
+      g = finish(g, [until], `tale ${until} in the snow`, { max: 800, natural: true });
+    }
+    morning(g);
+    if (g.fs().weather) err(`${f}: the snow didn't melt on the morning after ${until || id} (${JSON.stringify(g.fs().weather)})`);
+    // the rhythm: snow every fifth morning, but never while 12 or 13 is open or next
+    let snowy = 0, bad = 0;
+    // first with 12 next (no snow by the rhythm), then with everything done (snow every fifth morning)
+    g.forced = true;
+    for (const o of mine) if (!['12', '13'].includes(o)) g.fs().tales[o] = { state: 'done', step: 0, n: {} }; else delete g.fs().tales[o];
+    g.fs().current = null;
+    for (let d = 0; d < 12; d++) { morning(g); if (g.fs().weather?.kind === 'snow' && !g.fs().weather.tale) bad++; for (const o of ['12', '13']) delete g.fs().tales[o]; }
+    for (const o of mine) g.fs().tales[o] = { state: 'done', step: 0, n: {} };
+    for (let d = 0; d < 30; d++) {
+      morning(g);
+      if (g.fs().weather?.kind === 'snow' && !g.fs().weather.tale) { snowy++; if (['12', '13'].some((x) => g.fs().tales[x]?.state === 'open' || g.T.nextClosed() === x)) bad++; }
+      weatherOK(g, `rhythm after ${id}`);
+    }
+    if (bad) err(`${f}: rhythm snow fell while 12 or 13 was open or next`);
+    if (snowy < 5 || snowy > 7) err(`${f}: ${snowy} rhythm snows in 30 mornings (every fifth morning wanted)`);
+    runs++;
+    if (VERBOSE) console.log(`${f} ${id}: ${snowy} rhythm snows in 30 mornings`);
   }
   if (!VERBOSE) process.stdout.write(`${f} ok (${((Date.now() - t0) / 1000).toFixed(1)} s)\n`);
 }
+// 6. Old saves, from the game before Change 1
+const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'old-saves');
+const want = {   // what the next tale must be (or be among the open ones) after the first morning
+  'pooh-3-open': { pooh: { order: ['3'], not: ['3S'] } },
+  'pooh-3-done': { pooh: { order: ['3', '3S'] } },
+  'piglet-3-done': { piglet: { order: ['3', '3S'], next: '18' } },
+  'piglet-all-but-13': { piglet: { next: '18' } },
+  'owl-13-done': { owl: { next: '17', alt: '6' } },
+  'eeyore-6-done': { eeyore: { next: '17', alt: '6' } },
+  'eeyore-6-open': { eeyore: { next: '17', alt: '6' } },
+  'pooh-walkthrough-finished': { pooh: { order: ['3', '3S'], next: '3S' } },
+};
+let fixtures = 0;
+for (const file of fs.existsSync(FIX) ? fs.readdirSync(FIX).filter((x) => x.endsWith('.json')).sort() : []) {
+  const name = file.replace(/\.json$/, '');
+  const raw = JSON.parse(fs.readFileSync(path.join(FIX, file), 'utf8'));
+  for (const f of Object.keys(raw.friends || {})) {
+    if (ONLY && f !== ONLY) continue;
+    const save = fillSave(JSON.parse(JSON.stringify(raw)));
+    const before = raw.friends[f];
+    let g = makeGame(f, 500 + fixtures, save);
+    const fsv = g.fs();
+    if (!Array.isArray(fsv.pocket) || fsv.weather !== null || !save.schoolbag?.found) err(`old save ${name} (${f}): fields not filled`);
+    if (fsv.finds.length !== before.finds.length || Object.keys(fsv.tales).length !== Object.keys(before.tales).length) err(`old save ${name} (${f}): lost finds or tales`);
+    const w = want[name]?.[f] || {};
+    const ord = forFriend(f, fsv);
+    for (const id of w.order || []) if (!ord.includes(id)) err(`old save ${name} (${f}): ${id} not in the resolved order (${ord.join(' ')})`);
+    for (const id of w.not || []) if (ord.includes(id)) err(`old save ${name} (${f}): ${id} shouldn't be in the resolved order`);
+    if (w.order?.length === 2 && ord.indexOf(w.order[1]) !== ord.indexOf(w.order[0]) + 1) err(`old save ${name} (${f}): ${w.order[1]} doesn't come straight after ${w.order[0]}`);
+    // carry on: where they stopped (the woods: home), a morning, then play on to the end
+    g.loc = { type: 'path', place: g.G.home() };
+    g.T.npcsAt(g.loc);
+    morning(g);
+    if (w.next && !g.fs().tales[w.next]) err(`old save ${name} (${f}): expected tale ${w.next} next, opened ${g.T.openIds().join(', ')}`);
+    if (w.alt && g.fs().tales[w.next]?.alt !== w.alt) err(`old save ${name} (${f}): tale ${w.next} should play its older version`);
+    g = finish(g, mineNow, `old save ${name}`, { max: 3000, natural: true, reloadEvery: 13 });
+    if (T.orders[f].includes('3S') && isBonus(T, g.fs(), '3S') && T.tales['13'] && g.fs().tales['13']?.state === 'done' && g.fs().tales['3S']?.state !== 'done') err(`old save ${name} (${f}): bonus 3S not played`);
+    fixtures++; runs++;
+  }
+}
+notes.push(`${fixtures} old-save friends played on to the end`);
 for (const n of notes) console.log('  ' + n);
 for (const e of [...new Set(errors)].slice(0, 60)) console.log('ERROR ' + e);
 console.log(errors.length ? `\nFAIL: ${new Set(errors).size} errors in ${runs} runs` : `\nPASS: ${runs} runs (every tale for every friend it's for: new game, out of order, interrupted, alone, in pairs, all at once)`);

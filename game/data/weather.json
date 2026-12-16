@@ -1,0 +1,138 @@
+{
+  "note": "The snowy Forest (Change 1). snow: the cards, the rhythm (every fifth morning once the friend's own snowy tale is done, skipped while a weather tale or 12 or 13 is open or next), the light, the look (ground, dusting allow-list, backdrops, swapped models, cover, flakes, prints, breath, ice, arrows), the summer things turned off, the music and ambience map, footsteps and each friend's snowy moment at home.",
+  "snow": {
+    "card": "It snowed in the night, and in the morning it went on snowing, softly, all over the Forest.",
+    "againCard": "It had snowed again in the night.",
+    "stillCard": "It was still snowing.",
+    "meltCard": "In the night the snow went away, the way it does.",
+    "rhythm": {"every": 5, "skipWhile": ["12", "13"]},
+    "light": {
+      "morning": {
+        "key": "#f4f2ec",
+        "keyI": 2.7,
+        "fillSky": "#dfe7f2",
+        "fillGround": "#d8d4cc",
+        "fillI": 1.75,
+        "rim": "#d4e0f0",
+        "rimI": 1,
+        "exposure": 0.9
+      },
+      "studio": {
+        "key": "#f6f2ea",
+        "keyI": 2.8,
+        "fillSky": "#e2e9f2",
+        "fillGround": "#dad6ce",
+        "fillI": 1.8,
+        "rim": "#d8e2ee",
+        "rimI": 1,
+        "exposure": 0.9
+      },
+      "golden": {
+        "key": "#f6dcc0",
+        "keyI": 2.7,
+        "fillSky": "#dde3ee",
+        "fillGround": "#d6cfc4",
+        "fillI": 1.5,
+        "rim": "#e8d8c8",
+        "rimI": 1.1,
+        "exposure": 0.9
+      },
+      "evening": {
+        "key": "#b8c0cc",
+        "keyI": 1.6,
+        "fillSky": "#9aa6b8",
+        "fillGround": "#8e8c90",
+        "fillI": 1.1,
+        "rim": "#a8b4c8",
+        "rimI": 0.8,
+        "exposure": 0.88
+      }
+    },
+    "sky": "#dfe5ea",
+    "arrow": "#b8552e",
+    "dust": {
+      "kinds": ["tree", "set", "undergrowth"],
+      "far": true,
+      "threshold": 0.55,
+      "colour": "#eef0f2",
+      "edge": 0.12,
+      "lighten": 0.12,
+      "greenDrop": 0.1
+    },
+    "ground": {
+      "snow": "#dcdcd4",
+      "lip": "#e2ddd2",
+      "trodden": "#c4c4c0",
+      "under": 0.6,
+      "path": 0.35,
+      "open": 1,
+      "water": 0.08
+    },
+    "attach": {"model": "snow-clump", "pooh": "HeadTop", "eeyore": "Back", "tigger": "HeadTop"},
+    "backdrops": {
+      "beech": "winter-woods",
+      "bluebell": "winter-woods",
+      "mossy": "winter-woods",
+      "misty": "winter-woods",
+      "pine": "winter-pine",
+      "forest-top": "winter-top",
+      "stream-valley": "winter-stream",
+      "stream": "winter-stream",
+      "birch": "winter-birch",
+      "heath": "winter-heath"
+    },
+    "swap": {"stump": "stump-snowy", "log": "log-snowy", "signpost": "signpost-snowy"},
+    "cover": {
+      "drop": ["bluebells", "foxglove", "daisies", "toadstool"],
+      "thin": {"fern": 0.5, "bracken-frond": 0.5},
+      "add": "drift",
+      "drifts": [6, 10]
+    },
+    "flakes": {"desktop": 160, "phone": 90, "reduced": 40, "fall": 0.09, "sway": 0.04, "size": 0.012},
+    "prints": {"cap": 260, "merge": 0.02, "colour": "#a9b2bf", "rim": "#eef0f2", "size": 1},
+    "breath": {"every": [2.5, 3.5], "balls": 3, "size": 0.018, "life": 1.2},
+    "ice": {"width": 0.05, "colour": "#dce8f0", "ripple": 0.5},
+    "wonders": {"off": ["butterflies", "rainbow", "fireflies"], "add": ["snow-flump", "tracks"]},
+    "life": {"off": ["bees", "fly", "fireflies", "leaves"]},
+    "music": {"paths": "snow", "woods": "snow-woods", "fire": "fireside"},
+    "ambience": {
+      "bees": "snow-hush",
+      "boggy-frogs": "snow-hush",
+      "evening-crickets": "snow-hush",
+      "birdsong-morning": "snow-hush",
+      "summer-woods": "snow-hush",
+      "rain": "snow-hush",
+      "blustery-wind": "snow-hush",
+      "stream": "stream",
+      "heath-wind": "heath-wind", "mist-hush": "snow-hush"
+    },
+    "ambienceGain": {"stream": 0.5},
+    "flump": {"every": [18, 40], "gain": 0.55},
+    "footsteps": {
+      "crunch": ["snow-crunch-1", "snow-crunch-2", "snow-crunch-3"],
+      "db": -10,
+      "rate": {
+        "pooh": 1,
+        "piglet": 1.25,
+        "eeyore": 0.9,
+        "owl": 1.05,
+        "rabbit": 1.1,
+        "kanga": 0.92,
+        "roo": 1.3,
+        "tigger": 1,
+        "robin": 0.95,
+        "heffalump": 0.7
+      }
+    },
+    "npcs": {
+      "pooh": {"stand": "door", "attach": "HeadTop", "clip": "idle"},
+      "piglet": {"stand": "door", "show": ["scarf"], "clip": "sweep"},
+      "eeyore": {"attach": "Back", "clip": "idle"},
+      "owl": {"stand": "door"},
+      "rabbit": {"stand": "patch", "clip": "dig"},
+      "kanga": {"stand": "friend-a"},
+      "tigger": {"stand": "snow-branch"},
+      "robin": {"stand": "school-bag", "show": ["muffler", "bootL", "bootR", "bootFootL", "bootFootR"]}
+    }
+  }
+}

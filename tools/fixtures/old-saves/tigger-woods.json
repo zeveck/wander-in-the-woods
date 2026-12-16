@@ -1,0 +1,82 @@
+{
+ "v": 1,
+ "last": "tigger",
+ "settings": {
+  "music": 0.8,
+  "sounds": 0.9,
+  "mute": false,
+  "vibration": true,
+  "textSize": "normal",
+  "reduceMotion": false
+ },
+ "friends": {
+  "tigger": {
+   "started": true,
+   "finds": [
+    "tigger-beechnut-first",
+    "tigger-honey",
+    "tigger-haycorns",
+    "tigger-malt"
+   ],
+   "woodsFinds": 0,
+   "tales": {
+    "1": {
+     "state": "done",
+     "step": 6,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet",
+     "since": 0,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    },
+    "2": {
+     "state": "open",
+     "step": 0,
+     "by": "piglet",
+     "n": {},
+     "partner": "piglet"
+    },
+    "10": {
+     "state": "done",
+     "step": 1,
+     "by": "kanga",
+     "n": {},
+     "partner": null,
+     "since": 5,
+     "woods": 0,
+     "talked": [],
+     "visited": [],
+     "ring": null
+    }
+   },
+   "current": "2",
+   "flags": {},
+   "variants": {},
+   "home": null,
+   "visited": [
+    "sandy-pit",
+    "christopher-robins",
+    "bee-tree",
+    "pooh-house",
+    "piglets-house",
+    "kangas-house",
+    "relations",
+    "gloomy-place",
+    "poohsticks-bridge"
+   ],
+   "curiosities": [],
+   "poohsticks": {
+    "played": 2,
+    "won": 0
+   },
+   "stopped": {
+    "place": "six-pines"
+   },
+   "bag": [],
+   "day": 1
+  }
+ }
+}

@@ -3,6 +3,7 @@
 // hint), Places (the map), Curiosities (the twenty woods things) and Friends (who you've met, a line each, their
 // sprite). Also the icons for the bag and for a find flying into the journal, and who you've met.
 
+import { isBonus } from './tales.js';
 const ICONS = 'assets/img/icons/', FRIEND_IMG = 'assets/img/friends/';
 export const iconOf = (model) => (model ? ICONS + model + '.webp' : null);
 export const silOf = (model) => (model ? ICONS + model + '-sil.webp' : null);
@@ -50,9 +51,11 @@ export function makeJournal({ W, G, fs, tales, mapSVG, stamps, UI }) {
     return `<p class="count">${n} of 12 ${esc(fr.collects.name)}${more}.</p><ul class="cards">${items.join('')}</ul>${relHtml}`;
   }
   function talesPage(f) {
-    const list = (W.data.tales.orders[G.friend] || []).filter((id) => W.data.tales.tales[id]).map((id) => {
+    // the friend's order as tales.js resolves it (3S in place of 3, or after it as a snowy extra in an old save)
+    const list = tales.order().filter((id) => W.data.tales.tales[id]).map((id) => {
       const s = f.tales[id], t = W.data.tales.tales[id];
-      return `<li class="${s?.state === 'done' ? 'found' : s ? 'open' : 'missing'}">${s ? esc(t.title) : '...'}</li>`;
+      const extra = isBonus(W.data.tales, f, id) ? ' <small class="extra">a snowy day, extra</small>' : '';
+      return `<li class="${s?.state === 'done' ? 'found' : s ? 'open' : 'missing'}">${s ? esc(t.title) : '...'}${extra}</li>`;
     }).join('');
     return `<p class="hint">${esc(tales.whereNext(G.loc))}</p><ul class="tales">${list}</ul><p class="lost">If you're ever lost, go South three times, thinking of home.</p>`;
   }

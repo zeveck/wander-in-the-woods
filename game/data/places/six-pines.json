@@ -19,5 +19,6 @@
     {"id": "pooh-pine-ring", "knack": "think", "at": [-0.45, -0.5], "find": "pooh-honey-pines"}
   ],
   "arrival": {"default": ""},
-  "stands": {"friend-a": [0, 0.1]}
+  "stands": {"friend-a": [0, 0.1], "hide": [0.16, 0.2], "meet": [-0.12, 0.32]},
+  "standNames": {"meet": "In front of the pines, where the Heffalump can see."}
 }

@@ -10,7 +10,7 @@
 import { DIRS, DIR_NAME, fill } from './util.js';
 
 const FRIENDS = ['pooh', 'piglet', 'eeyore', 'owl', 'rabbit', 'kanga', 'tigger'];
-const NPCS = [...FRIENDS, 'roo', 'robin'];
+const NPCS = [...FRIENDS, 'roo', 'robin', 'heffalump'];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const REACH = 0.3;
 // a count said in a friend's own words ("Two more Things to Try"), never as a figure
@@ -28,6 +28,28 @@ export function taleFinds(T) {
   return out;
 }
 
+// The order a friend really has, from their listed order (tales.json orders) and their save. A tale that takes
+// another's place (insteadOf: Pooh's and Piglet's snowy Woozle hunt, 3S, instead of tale 3) gives the place back
+// when the save already has that tale (open or done); once that one is done, it comes straight after it as a
+// bonus. Everything that walks a friend's tales (tales.js, journal.js, play-tales.js, tale-check, data-check)
+// reads this, never orders or for directly.
+export function resolvedOrder(T, friend, f) {
+  const has = f?.tales || {};
+  const out = [];
+  for (const id of T.orders?.[friend] || []) {
+    const inst = T.tales?.[id]?.insteadOf;
+    if (inst && has[inst]) {
+      out.push(inst);
+      if (has[inst].state === 'done' || has[id]) out.push(id);
+      continue;
+    }
+    out.push(id);
+  }
+  return out;
+}
+// A bonus tale: one that came back after the tale it stood in for (never waited for by the finale).
+export const isBonus = (T, f, id) => { const inst = T.tales?.[id]?.insteadOf; return !!(inst && f?.tales?.[inst]); };
+
 export function makeTales(W, G) {
   const T = W.data.tales;
   const FR = W.friends;
@@ -35,7 +57,7 @@ export function makeTales(W, G) {
   const emit = (ev, ...a) => (listeners[ev] || []).forEach((f) => { try { f(...a); } catch (e) { console.error(e); } });
   const me = () => G.friend();
   const fs = () => G.fs();
-  const order = () => T.orders[me()] || [];
+  const order = () => resolvedOrder(T, me(), fs());
   const tale = (id) => T.tales[id];
   const st = (id) => fs().tales[id];
   const forMe = (t) => t && (t.for === 'all' || (Array.isArray(t.for) && t.for.includes(me())));
@@ -43,6 +65,63 @@ export function makeTales(W, G) {
   const nameOf = (id) => FR[id]?.name || W.npcs[id]?.name || id;
   const placeName = (p) => W.place[p]?.name || p;
   const flags = () => fs().flags || (fs().flags = {});
+  // ---------------------------------------------------------------- the weather (snow is a Forest-wide state)
+  const WX = () => W.data.weather?.snow || {};
+  const isWeather = (id) => !!tale(id)?.weather;
+  const isSnowTale = (id) => tale(id)?.weather?.kind === 'snow';
+  const weather = () => fs().weather || null;
+  const snowing = () => weather()?.kind === 'snow';
+  const days = () => (fs().snowDays ||= {});
+  // The friend's own snowy tale is done (3S, 17, or tale 3 where 3S stood in an old save): the snow comes back now and then.
+  const ownSnowDone = () => order().some((id) => (isSnowTale(id) || Object.values(T.tales).some((t) => t.insteadOf === id && t.weather?.kind === 'snow')) && isDone(id));
+  // A weather tale waits while another is open, while snow lies for a tale (17 through 6), on a snowy day of the
+  // rhythm, and on the morning the snow melted.
+  function weatherWaits(id) {
+    if (!isWeather(id)) return false;
+    if (openIds().some((o) => o !== id && isWeather(o))) return true;
+    const w = weather(), d = fs().day || 1;
+    if (w && w.until === 'tale' && w.tale !== id) return true;
+    if (w && !w.tale && w.day === d) return true;
+    return days().melt === d;
+  }
+  const openWeather = () => openIds().find(isWeather) || (weather()?.until === 'tale' ? weather().tale : null);
+  // Snow from a snowy tale: until that tale (or its snowUntil) is done, then until the next morning.
+  function setSnow(id) {
+    const t = tale(id), alt = st(id)?.alt && t.ifStarted?.[st(id).alt];
+    const until = alt ? (alt.snowUntil ?? id) : (t.snowUntil || id);
+    fs().weather = { kind: 'snow', until: 'tale', tale: isDone(until) ? id : until, day: fs().day || 1 };
+  }
+  // Snow every fifth morning, once the friend's own snowy tale is done, unless a weather tale (or tale 12 or 13)
+  // is open or next.
+  function rhythmDue(d) {
+    if (!ownSnowDone()) return false;
+    const sd = days(), R = WX().rhythm || {};
+    if (sd.from == null) { sd.from = d; return false; }
+    if (d <= sd.from || (d - sd.from) % (R.every || 5)) return false;
+    const nc = nextClosed();
+    if (openIds().some(isWeather) || (nc && isWeather(nc))) return false;
+    if ((R.skipWhile || ['12', '13']).some((x) => st(x)?.state === 'open' || nc === x)) return false;
+    return true;
+  }
+  // The weather of a new day (only once a day: a reload, or carrying on at home, changes nothing). -> { card } | null
+  function weatherMorning() {
+    const f = fs(), d = f.day || 1, sd = days();
+    if (sd.morning === d) return null;
+    sd.morning = d;
+    const w = f.weather;
+    if (w && w.day !== d) {
+      if (w.until === 'morning') { f.weather = null; sd.melt = d; G.saved(); emit('weather', null); return { card: WX().meltCard, melt: true }; }
+      w.day = d; G.saved(); return { card: WX().stillCard, still: true };
+    }
+    if (!w && rhythmDue(d)) { f.weather = { kind: 'snow', until: 'morning', tale: null, day: d }; sd.last = d; G.saved(); emit('weather', 'snow'); return { card: WX().againCard, again: true }; }
+    return null;
+  }
+  // A tale done: snow lying for it can melt on the next morning; a snowy tale starts the rhythm.
+  function weatherDone(id) {
+    const w = weather();
+    if (w && w.until === 'tale' && w.tale === id) w.until = 'morning';
+    if (isSnowTale(id) && days().from == null) days().from = fs().day || 1;
+  }
   // {at_pooh} and the like: where that friend really is just now (the placement rule may have moved them)
   const vars = (extra = {}) => {
     const v = { you: nameOf(me()), home: placeName(G.home()), owlhome: placeName(npcHome('owl')) };
@@ -54,8 +133,10 @@ export function makeTales(W, G) {
   // ---------------------------------------------------------------- steps, places
   function steps(id) {
     const t = tale(id), v = t?.variants?.[me()];
-    const base = v?.steps || t?.steps || [];
-    return base.map((s) => (v?.replace?.[s.id] ? { ...v.replace[s.id], id: s.id } : s));
+    const alt = st(id)?.alt && t?.ifStarted?.[st(id).alt];
+    const av = alt?.variants?.[me()];
+    const base = av?.steps || v?.steps || t?.steps || [];
+    return base.map((s) => (av?.replace?.[s.id] ? { ...av.replace[s.id], id: s.id } : alt?.replace?.[s.id] ? { ...alt.replace[s.id], id: s.id } : v?.replace?.[s.id] ? { ...v.replace[s.id], id: s.id } : s));
   }
   const stepOf = (id) => { const s = st(id); return s?.state === 'open' ? steps(id)[s.step] || null : null; };
   // The home of an NPC in this Forest: a place whose current variant says they live there, else their own.
@@ -86,12 +167,14 @@ export function makeTales(W, G) {
   }
 
   // ---------------------------------------------------------------- tale states
+  // needsDone: ids that must be done first (ids not in this friend's order are ignored)
+  const needsMet = (id, ord = order()) => (tale(id)?.needsDone || []).every((n) => !ord.includes(n) || isDone(n));
   const nextClosed = () => {
     const ord = order();
     return ord.find((id) => {
       const t = tale(id);
-      if (!t || !forMe(t) || st(id) || t.stub) return false;
-      if (t.requiresAllDone) return ord.every((o) => o === id || !tale(o) || !forMe(tale(o)) || isDone(o));
+      if (!t || !forMe(t) || st(id) || t.stub || !needsMet(id, ord)) return false;
+      if (t.requiresAllDone) return ord.every((o) => o === id || !tale(o) || !forMe(tale(o)) || isDone(o) || isBonus(T, fs(), o));
       return true;
     }) || null;
   };
@@ -168,7 +251,9 @@ export function makeTales(W, G) {
     const pk = flags().parked;
     if (pk) claim('roo', pk, 'parked', pk.tale);
     const fo = flags().follow;
-    if (fo) claim(fo, { at: '@here', stand: 'follow' }, 'following', current());
+    // (a follower only within one place, like Piglet round the spinney, waits there if you walk off)
+    const fw = flags().followWithin;
+    if (fo) claim(fo, fw && H.here !== fw ? { at: fw, stand: flags().followStand || 'follow' } : { at: '@here', stand: 'follow' }, 'following', current());
     const pri = priority();
     // a lead-in visitor stays at your door until you set off
     if (H.visitor) claim(H.visitor.by, { at: G.home(), stand: 'visitor' }, 'lead-in', H.visitor.tale);
@@ -192,6 +277,7 @@ export function makeTales(W, G) {
     for (const n of NPCS) {
       if (at[n] || !isNpc(n)) continue;
       if (n === 'roo') continue;  // in the pouch, wherever Kanga is
+      if (!npcHome(n)) continue;  // the Heffalump lives nowhere in particular
       at[n] = { place: npcHome(n), stand: W.npcs[n]?.stand || 'door', why: 'at home', home: true };
     }
     // Roo goes where Kanga goes, unless a tale has him
@@ -211,6 +297,7 @@ export function makeTales(W, G) {
   const sayLines = (id, lines, extra = {}) => (lines || []).map((l) => {
     let who = l.who;
     let text = l.for && me() in l.for ? l.for[me()] : l.line;
+    if (snowing() && (l.snow != null || l.snowFor?.[me()] !== undefined)) text = l.snowFor && me() in l.snowFor ? l.snowFor[me()] : l.snow ?? text;
     if (text == null) return null;
     if (who === '@npc') who = extra.npc;
     if (who === '@partner') { who = partnerOf(id); if (!who) { who = me(); if (l.alone) text = l.alone; } }
@@ -223,6 +310,10 @@ export function makeTales(W, G) {
     if (f.tales[id]) return;
     f.tales[id] = { state: 'open', step: 0, by, n: {} };
     const t = tale(id);
+    // an older version, when a tale it leads to is already under way (17's Hum at Pooh Corner, where 6 is started)
+    const alt = Object.keys(t.ifStarted || {}).find((k) => f.tales[k]);
+    if (alt) f.tales[id].alt = alt;
+    if (t.weather?.kind === 'snow') { setSnow(id); emit('weather', 'snow'); }
     f.tales[id].partner = choosePartner(id, by, new Set(Object.keys(placement().at).filter((n) => placement().at[n].tale && placement().at[n].tale !== id)));
     for (const [p, v] of Object.entries(t.weather?.variants || {})) G.setVariant(p, v);
     for (const a of t.onOpen || []) applyAction(id, a, []);
@@ -244,8 +335,8 @@ export function makeTales(W, G) {
     if (a.variant) G.setVariant(a.variant.place, a.variant.to ?? null);
     if (a.weatherEnd) { for (const p of Object.keys(tale(id).weather?.variants || {})) G.setVariant(p, (tale(id).weather.after || {})[p] ?? null); }
     if (a.home) f.home = a.home;
-    if (a.follow) flags().follow = a.follow;
-    if (a.unfollow) delete flags().follow;
+    if (a.follow) { flags().follow = a.follow; if (a.within) { flags().followWithin = a.within; flags().followStand = a.stand || null; } }
+    if (a.unfollow) { delete flags().follow; delete flags().followWithin; delete flags().followStand; }
     if (a.park) flags().parked = { ...a.park, tale: id };
     if (a.unpark) delete flags().parked;
     if (a.stage) beats.push({ stage: a.stage, vars: { ...ctx, tale: id } });
@@ -271,18 +362,20 @@ export function makeTales(W, G) {
     if (lines) beats.push({ say: sayLines(id, lines, ctx) });
     const finished = step.actions?.some((a) => a.done);
     if (finished) {
-      s.state = 'done'; fs().current = null;
+      s.state = 'done'; fs().current = null; weatherDone(id);
       beats.push({ card: tale(id).title, cue: 'tale-stamp' });
       emit('done', id);
       // what's next: the next lead-in, said by the last speaker
       const nc = nextClosed();
       const lastWho = [...beats].reverse().find((b) => b.say?.length)?.say.slice(-1)[0]?.who;
-      if (nc) leadInBeats(nc, lastWho, true, beats);
+      // (a tale that ends at night, like 17 at the fire: what's next waits for the morning)
+      if (tale(id).nextOnMorning) fs().restDay = fs().day || 1;
+      else if (nc) leadInBeats(nc, lastWho, true, beats);
     } else if (!repeat) {
       const list = steps(id);
       s.step = step.next ? list.findIndex((x) => x.id === step.next) : s.step + 1;
       s.since = 0; s.woods = 0; s.talked = []; s.visited = []; s.ring = null;
-      if (s.step < 0 || s.step >= list.length) { s.state = 'done'; fs().current = null; }
+      if (s.step < 0 || s.step >= list.length) { s.state = 'done'; fs().current = null; weatherDone(id); }
     }
     G.saved();
     const nxt = stepOf(id);
@@ -293,7 +386,7 @@ export function makeTales(W, G) {
   // The lead-in for a tale as beats: weather tales wait for a morning at home; others open now.
   function leadInBeats(id, speaker, after, beats) {
     const t = tale(id), li = leadIn(id);
-    if (t.weather) { beats.push({ say: [{ who: me(), text: W.data.talk.thoughts.restForWeather, thought: true }] }); return beats; }
+    if (t.weather) { beats.push({ say: [{ who: me(), text: weatherWaits(id) ? waitWeatherLine() : W.data.talk.thoughts.restForWeather, thought: true }] }); return beats; }
     if (!li) return beats;
     const by = li.by && li.by !== me() ? li.by : null;
     let who = by && placement().at[by]?.place === H.here ? by : null;
@@ -320,6 +413,12 @@ export function makeTales(W, G) {
     return null;
   }
   const waitLine = (b) => `${nameOf(b.npc)} is at ${placeName(b.place)} just now.`;
+  // the weather tale that has to finish first ("Tale 17's snow first"), said in the friend's words
+  function waitWeatherLine() {
+    const o = openWeather();
+    const tt = W.data.talk.thoughts;
+    return fill(tt.weatherWaits || 'The {weather} first, I think. Then perhaps another morning.', vars({ weather: o && isSnowTale(o) || snowing() ? 'snow' : 'weather', tale: o ? tale(o).title : '' }));
+  }
   function trigPlace(id, s) { return resolvePlace(s?.trigger?.place); }
   // A screen was entered. loc: { type: 'path', place } | { type: 'woods' }; as: 'roo' when Roo is alone.
   function onEnter(loc, as = null) {
@@ -374,7 +473,7 @@ export function makeTales(W, G) {
     if (!beats.length && place) {
       for (const id of order()) {
         const t = tale(id);
-        if (!t || st(id) || !forMe(t) || t.stub || (t.place !== place)) continue;
+        if (!t || st(id) || !forMe(t) || t.stub || (t.place !== place) || !needsMet(id) || fs().restDay === (fs().day || 1)) continue;
         if (t.weather || t.requiresAllDone) { if (t.notYet) beats.push({ say: [{ who: me(), text: fill(t.notYet, vars({})), thought: true }] }); break; }
         const offer = offerOf(id);
         if (offer) { H.offered = { id, place }; beats.push({ say: [{ who: me(), text: fill(offer, vars()), thought: true }] }); offered = true; }
@@ -485,7 +584,7 @@ export function makeTales(W, G) {
     return out;
   }
   function toys() {
-    return (T.toys || []).filter((t) => (!t.friend || t.friend === me()) && (!t.when?.done || isDone(t.when.done)) && (!t.when?.flag || flags()[t.when.flag])).map((t) => ({ ...t, place: resolvePlace(t.place) }));
+    return (T.toys || []).filter((t) => (!t.friend || t.friend === me()) && (!t.when?.done || isDone(t.when.done)) && (!t.when?.notDone || !isDone(t.when.notDone)) && (!t.when?.flag || flags()[t.when.flag]) && (t.when?.weather === undefined || (t.when.weather === 'snow') === snowing())).map((t) => ({ ...t, place: resolvePlace(t.place) }));
   }
   function playToy(t) {
     const beats = [];
@@ -580,7 +679,10 @@ export function makeTales(W, G) {
         G.saved();
         if (r.laps >= tr.laps) return run(id, s);
         const lap = (s.laps || [])[r.laps - 1];
-        G.play([...(lap?.stage ? [{ stage: lap.stage, vars: { lap: r.laps, tale: id } }] : []), { say: sayLines(id, lap?.say || []) }]);
+        const lb = [];
+        for (const a of lap?.actions || []) applyAction(id, a, lb, { lap: r.laps });
+        G.saved();
+        G.play([...lb, ...(lap?.stage ? [{ stage: lap.stage, vars: { lap: r.laps, tale: id } }] : []), { say: sayLines(id, lap?.say || []) }]);
         return true;
       }
       G.saved();
@@ -594,29 +696,33 @@ export function makeTales(W, G) {
   function onMorning() {
     const beats = [];
     H.visitor = null; H.linger = null;
-    for (const id of priority()) { const s = stepOf(id); if (s?.trigger?.type === 'morning') { run(id, s); return {}; } }
+    const wx = weatherMorning();
+    const wxBeats = wx?.card ? [{ card: wx.card, sub: '' }] : [];
+    for (const id of priority()) { const s = stepOf(id); if (s?.trigger?.type === 'morning') { run(id, s, wxBeats); return { weather: wx }; } }
     const nc = nextClosed();
-    if (!nc) return {};
+    if (!nc || (isWeather(nc) && weatherWaits(nc))) { if (wxBeats.length) G.play(wxBeats); return { weather: wx }; }
     const t = tale(nc), li = leadIn(nc);
     if (t.weather) {
       open(nc, li?.by && li.by !== me() ? li.by : null, { silent: true });
       if (li?.by && li.by !== me()) H.visitor = { by: li.by, tale: nc };
-      beats.push({ card: t.weather.card, sub: '' });
+      const card = t.weather.cards?.[me()] || t.weather.card;
+      beats.push({ card, sub: '' });
       if (li) beats.push({ say: [li.by && li.by !== me() ? { who: li.by, text: fill(li.line, vars()) } : { who: me(), text: fill(li.line, vars()), thought: true }] });
       const s = stepOf(nc);
       if (s?.trigger?.type === 'auto') runBeats(nc, s, beats);
       G.play(beats);
-      return { card: t.weather.card };
+      return { card };
     }
-    if (!li) return {};
+    if (!li) { if (wxBeats.length) G.play(wxBeats); return { weather: wx }; }
     const by = li.by && li.by !== me() ? li.by : null;
     open(nc, by, { silent: true });
     if (by) H.visitor = { by, tale: nc };
-    const beats2 = [{ say: [by ? { who: by, text: fill(li.line, vars()) } : { who: me(), text: fill(li.line, vars()), thought: true }] }];
+    const text = snowing() && li.snow ? li.snow : li.line;
+    const beats2 = [...wxBeats, { say: [by ? { who: by, text: fill(text, vars()) } : { who: me(), text: fill(text, vars()), thought: true }] }];
     const s = stepOf(nc);
     if (s?.trigger?.type === 'auto') runBeats(nc, s, beats2);
     G.play(beats2);
-    return { visitor: by };
+    return { visitor: by, weather: wx };
   }
   // Perching: a step that holds the friend up a tree or in a fallen house (no walking; Do and Knack still work).
   function perchFor(place) {
@@ -709,7 +815,8 @@ export function makeTales(W, G) {
       }
     } else {
       const nc = nextClosed();
-      if (nc && tale(nc).weather) { text = W.data.talk.thoughts.restForWeather; place = G.home(); action = { type: 'morning' }; waiting = true; }
+      if (nc && tale(nc).weather) { text = weatherWaits(nc) && openWeather() ? waitWeatherLine() : W.data.talk.thoughts.restForWeather; place = G.home(); action = { type: 'morning' }; waiting = true; }
+      else if (nc && fs().restDay === (fs().day || 1)) { text = W.data.talk.thoughts.restTonight || W.data.talk.thoughts.morningNext; place = G.home(); action = { type: 'morning' }; waiting = true; }
       else if (nc) { text = W.data.talk.thoughts.morningNext || 'Perhaps I\'ll go home and have a rest, and see what the morning brings.'; place = G.home(); action = { type: 'morning' }; waiting = true; }
       else {
         const unseen = W.data.places.places.filter((p) => !fs().visited.includes(p));
@@ -726,7 +833,7 @@ export function makeTales(W, G) {
 
   return {
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); },
-    emit, open, current, nextClosed, leadIn, offerOf, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
+    emit, open, current, nextClosed, leadIn, offerOf, order, needsMet, weatherWaits, weather, snowing, isWeather, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
     whereNext, whereNextInfo, npcsAt, placement, whereIs, npcHome, stepOf, openIds, tale, steps, perchFor, sources, toys,
     partner: partnerOf, isDone, flags, resolvePlace, itemOf,
     route,

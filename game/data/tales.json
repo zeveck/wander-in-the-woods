@@ -1,14 +1,35 @@
 {
   "orders": {
-    "pooh": ["1", "9", "4", "2", "3", "5", "6", "7", "8", "11", "12", "13"],
-    "piglet": ["1", "2", "16", "4", "3", "5", "14", "6", "7", "8", "11", "12", "13"],
-    "eeyore": ["1", "4E", "2", "3", "5", "6", "7", "8", "11", "12", "13"],
-    "owl": ["1", "4", "3", "14", "5", "6", "7", "8", "11", "12", "13"],
-    "rabbit": ["1", "11", "2", "4", "3", "15", "5", "6", "7", "8", "12", "13"],
-    "kanga": ["16", "1", "2", "4", "3", "5", "6", "7", "8", "11", "12", "13"],
-    "tigger": ["10", "1", "2", "4", "3", "15", "5", "6", "7", "8", "11", "12", "13"]
+    "pooh": ["1", "9", "4", "2", "3S", "5", "6", "7", "8", "11", "12", "13"],
+    "piglet": ["1", "2", "16", "4", "18", "3S", "5", "14", "6", "7", "8", "11", "12", "13"],
+    "eeyore": ["1", "4E", "2", "3", "5", "17", "6", "7", "8", "11", "12", "13"],
+    "owl": ["1", "4", "3", "14", "5", "17", "6", "7", "8", "11", "12", "13"],
+    "rabbit": ["1", "11", "2", "4", "3", "15", "5", "17", "6", "7", "8", "12", "13"],
+    "kanga": ["16", "1", "2", "4", "3", "5", "17", "6", "7", "8", "11", "12", "13"],
+    "tigger": ["10", "1", "2", "4", "3", "15", "5", "17", "6", "7", "8", "11", "12", "13"]
   },
-  "conflictOrder": ["7", "14", "8", "12", "16", "15", "2", "6", "4", "4E", "5", "11", "9", "10", "3", "1", "13"],
+  "conflictOrder": [
+    "7",
+    "14",
+    "3S",
+    "17",
+    "8",
+    "12",
+    "16",
+    "15",
+    "2",
+    "18",
+    "6",
+    "4",
+    "4E",
+    "5",
+    "11",
+    "9",
+    "10",
+    "3",
+    "1",
+    "13"
+  ],
   "items": {
     "poohstick": {"name": "Poohstick", "model": "stick", "need": "A stick first, from the pile by the bridge."},
     "fir-cone": {"name": "Fir cone", "model": "fir-cone", "need": "A fir cone first, from the pile by the bridge."},
@@ -769,7 +790,10 @@
           "after": "And speaking of which, it was Eeyore's birthday. Not that anybody knew. Away for a bit, then back to the Gloomy Place."
         }
       },
-      "offer": {"default": "Eeyore is looking at himself in the water, and sighing. Perhaps later.", "eeyore": "Me, in the water. Pathetic. That's what it is. Pathetic. Perhaps later."},
+      "offer": {
+        "default": "Eeyore is looking at himself in the water, and sighing. Perhaps later.",
+        "eeyore": "Me, in the water. Pathetic. That's what it is. Pathetic. Perhaps later."
+      },
       "gifts": {
         "piglet": {
           "item": "red-balloon",
@@ -951,20 +975,26 @@
         "default": {
           "by": "pooh",
           "line": "{you}, Piglet and I have been Thinking, at Pooh Corner. About Eeyore. Come and help!",
-          "after": "Speaking of which, {you}: Piglet and I have been Thinking, at Pooh Corner. About Eeyore."
+          "after": "Speaking of which, {you}: Piglet and I have been Thinking, at Pooh Corner. About Eeyore.",
+          "snow": "{you}, Eeyore is out in all this snow, and he has no house. Piglet and I have been Thinking, at Pooh Corner. Come and help!"
         },
         "pooh": {
           "by": "piglet",
           "line": "Pooh, I've been thinking about Eeyore. He hasn't a house. Come and think at Pooh Corner.",
-          "after": "Speaking of which, Pooh: Eeyore has no house. Shall we think about it, at Pooh Corner?"
+          "after": "Speaking of which, Pooh: Eeyore has no house. Shall we think about it, at Pooh Corner?",
+          "snow": "Pooh, it's snowing, and Eeyore has no house. Come and think at Pooh Corner."
         },
         "eeyore": {
           "by": null,
           "line": "Eeyore had built himself a house of sticks in the Little Pine Wood, South of Pooh Corner. He thought he would go and look at it.",
-          "after": "And speaking of houses: Eeyore had built himself one, in the Little Pine Wood. He thought he would go and look at it."
+          "after": "And speaking of houses: Eeyore had built himself one, in the Little Pine Wood. He thought he would go and look at it.",
+          "snow": "It was still snowing. Eeyore thought he would go and look at his house of sticks in the Little Pine Wood, South of Pooh Corner, and see whether the snow had got into it."
         }
       },
-      "offer": {"default": "A good corner for a house, this. Somebody might want one. Perhaps later.", "eeyore": "Somebody will want a house here, I expect. Somebody always does. Perhaps later."},
+      "offer": {
+        "default": "A good corner for a house, this. Somebody might want one. Perhaps later.",
+        "eeyore": "Somebody will want a house here, I expect. Somebody always does. Perhaps later."
+      },
       "cast": {"pooh": {"at": "pooh-corner", "stand": "pooh"}, "piglet": {"at": "pooh-corner", "stand": "piglet"}},
       "sources": [
         {
@@ -983,7 +1013,8 @@
             {
               "who": "pooh",
               "line": "Eeyore has no house. So we'll build him one. Here, at Pooh Corner.",
-              "for": {"pooh": null}
+              "for": {"pooh": null},
+              "snow": "Eeyore has no house, and it's snowing. So we'll build him one. Here, at Pooh Corner."
             },
             {
               "who": "piglet",
@@ -1033,7 +1064,8 @@
           "say": [
             {
               "who": "eeyore",
-              "line": "My house has gone from the Little Pine Wood. And here is one. Better than ever. The wind must have blown it."
+              "line": "My house has gone from the Little Pine Wood. And here is one. Better than ever. The wind must have blown it.",
+              "snow": "\"It's snowing still,\" said Eeyore gloomily. \"And freezing. However, we haven't had an earthquake lately.\" My house has gone from the Little Pine Wood. And here is one. Better than ever. The wind must have blown it."
             },
             {"who": "robin", "line": "That's it, Eeyore. The wind."},
             {
@@ -1066,6 +1098,11 @@
               "trigger": {"type": "talk", "npc": "robin", "place": "christopher-robins"},
               "say": [
                 {
+                  "who": "@you",
+                  "line": null,
+                  "snow": "It's snowing still. And freezing. However, we haven't had an earthquake lately. And my house has gone."
+                },
+                {
                   "who": "robin",
                   "line": "Gone? Let's look at Pooh Corner, Eeyore. Pooh and Piglet were building something there."
                 },
@@ -1089,7 +1126,8 @@
             }
           ]
         }
-      }
+      },
+      "needsDone": ["17"]
     },
     "7": {
       "title": "In Which Piglet Is Entirely Surrounded by Water",
@@ -1336,7 +1374,10 @@
           "after": "Speaking of which, Tigger: can Tiggers climb trees? Let's go to the Tall Pine!"
         }
       },
-      "offer": {"default": "A very tall pine. The sort of tree a Tigger might go up. Perhaps later.", "tigger": "A very tall pine. Tiggers can climb trees. Very high ones. Probably. Perhaps later."},
+      "offer": {
+        "default": "A very tall pine. The sort of tree a Tigger might go up. Perhaps later.",
+        "tigger": "A very tall pine. Tiggers can climb trees. Very high ones. Probably. Perhaps later."
+      },
       "cast": {
         "tigger": {"at": "tall-pine", "stand": "branches", "y": 0.8, "clip": "cling"},
         "roo": {"at": "tall-pine", "stand": "branch-b", "y": 0.72, "clip": "cling"}
@@ -1582,7 +1623,10 @@
           "after": "And speaking of which: SMALL IS LOST, said the notice on Rabbit's door. A Search must be Organized."
         }
       },
-      "offer": {"default": "Rabbit is pacing up and down with a list. Perhaps later.", "rabbit": "There ought to be a List about something. I ought to be making it. Perhaps later."},
+      "offer": {
+        "default": "Rabbit is pacing up and down with a list. Perhaps later.",
+        "rabbit": "There ought to be a List about something. I ought to be making it. Perhaps later."
+      },
       "steps": [
         {
           "id": "search",
@@ -1673,27 +1717,45 @@
                 "lines": {
                   "piglet": [
                     {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
-                    {"who": "@npc", "line": "Small? Lost? Oh d-dear. I shall look. Somewhere not too big, I think."}
+                    {
+                      "who": "@npc",
+                      "line": "Small? Lost? Oh d-dear. I shall look. Somewhere not too big, I think."
+                    }
                   ],
                   "eeyore": [
                     {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
-                    {"who": "@npc", "line": "Lost. Small. Well, that's what happens. Nobody tells me anything, but I'll look. Under a thistle, I expect."}
+                    {
+                      "who": "@npc",
+                      "line": "Lost. Small. Well, that's what happens. Nobody tells me anything, but I'll look. Under a thistle, I expect."
+                    }
                   ],
                   "owl": [
                     {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
-                    {"who": "@npc", "line": "Lost? Ah. A Search. My Uncle Robert once lost a Very Small Relation... but I shall look. From above, naturally."}
+                    {
+                      "who": "@npc",
+                      "line": "Lost? Ah. A Search. My Uncle Robert once lost a Very Small Relation... but I shall look. From above, naturally."
+                    }
                   ],
                   "kanga": [
                     {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
-                    {"who": "@npc", "line": "Oh, the poor little thing. I'll look on the way home, Rabbit dear. Small things are always somewhere."}
+                    {
+                      "who": "@npc",
+                      "line": "Oh, the poor little thing. I'll look on the way home, Rabbit dear. Small things are always somewhere."
+                    }
                   ],
                   "tigger": [
                     {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
-                    {"who": "@npc", "line": "Small? Finding things is what Tiggers do best! Hoo-hoo! I'll bounce about and look everywhere!"}
+                    {
+                      "who": "@npc",
+                      "line": "Small? Finding things is what Tiggers do best! Hoo-hoo! I'll bounce about and look everywhere!"
+                    }
                   ],
                   "robin": [
                     {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
-                    {"who": "@npc", "line": "Small? I'll look under things. That's where small things mostly get to."}
+                    {
+                      "who": "@npc",
+                      "line": "Small? I'll look under things. That's where small things mostly get to."
+                    }
                   ],
                   "default": [
                     {"who": "@you", "line": "Small is lost! A Search! You look about, and I Organize."},
@@ -1892,27 +1954,29 @@
           "trigger": {"type": "do", "place": "enchanted-place", "spot": "sit"},
           "label": "Sit down",
           "actions": [
-            {"say": [
             {
-              "who": "robin",
-              "line": "Pooh, promise you won't forget about me, ever.",
-              "for": {"pooh": "Pooh, promise you won't forget about me, ever. Not even when I'm a hundred."}
+              "say": [
+                {
+                  "who": "robin",
+                  "line": "Pooh, promise you won't forget about me, ever.",
+                  "for": {"pooh": "Pooh, promise you won't forget about me, ever. Not even when I'm a hundred."}
+                },
+                {"who": "pooh", "line": "I promise.", "for": {"pooh": null}},
+                {
+                  "who": "@you",
+                  "line": "I promise.",
+                  "for": {
+                    "pooh": "I promise, Christopher Robin.",
+                    "piglet": null,
+                    "eeyore": null,
+                    "owl": null,
+                    "rabbit": null,
+                    "kanga": null,
+                    "tigger": null
+                  }
+                }
+              ]
             },
-            {"who": "pooh", "line": "I promise.", "for": {"pooh": null}},
-            {
-              "who": "@you",
-              "line": "I promise.",
-              "for": {
-                "pooh": "I promise, Christopher Robin.",
-                "piglet": null,
-                "eeyore": null,
-                "owl": null,
-                "rabbit": null,
-                "kanga": null,
-                "tigger": null
-              }
-            }
-          ]},
             {"stage": "enchanted"},
             {"done": true}
           ]
@@ -2322,6 +2386,758 @@
         }
       }
     },
+    "17": {
+      "title": "In Which It Snows, Tiddely Pom",
+      "for": ["eeyore", "owl", "rabbit", "kanga", "tigger"],
+      "place": "gloomy-place",
+      "snowUntil": "6",
+      "nextOnMorning": true,
+      "weather": {
+        "kind": "snow",
+        "card": "It snowed in the night, and in the morning it went on snowing, softly, all over the Forest."
+      },
+      "leadIn": {
+        "default": {
+          "by": "pooh",
+          "line": "Good morning, {you}. I've made up a Hum. It's a Snowy Hum, the sort that is Hummed Hopefully to Others. I'm going to sing it to Eeyore, at the Gloomy Place, because he's out in all this snow."
+        },
+        "eeyore": {
+          "by": null,
+          "line": "It snowed in the night. Eeyore noticed, because a good deal of it was on him. He stood in it, at the Gloomy Place, under some snow."
+        }
+      },
+      "offer": "Snow, and nobody humming about it. Perhaps on a snowy day.",
+      "steps": [
+        {
+          "id": "home",
+          "trigger": {"type": "do", "place": "@home", "spot": "door"},
+          "label": "Write a notice",
+          "hint": "A notice about the snow, by my door.",
+          "actions": [{"stage": "owl-snow-notice"}],
+          "say": [
+            {
+              "who": "@you",
+              "line": "PLES WIPE YOR FEET. SNOE. There. Now everybody will know what it is. To the Gloomy Place, for this Hum."
+            }
+          ]
+        },
+        {
+          "id": "hum",
+          "trigger": {"type": "enter", "place": "gloomy-place"},
+          "cast": {
+            "pooh": {"at": "gloomy-place", "stand": "friend-a"},
+            "piglet": {"at": "gloomy-place", "stand": "friend-b"},
+            "eeyore": {"at": "gloomy-place", "stand": "eeyore"}
+          },
+          "hint": "Pooh's Hum, for Eeyore, at the Gloomy Place.",
+          "actions": [{"stage": "snowy-hum"}],
+          "say": [
+            {
+              "who": "pooh",
+              "line": "The more it snows (Tiddely pom), / The more it goes (Tiddely pom), / The more it goes (Tiddely pom) / On snowing."
+            },
+            {
+              "who": "pooh",
+              "line": "And nobody knows (Tiddely pom), / How cold my toes (Tiddely pom), / How cold my toes (Tiddely pom) / Are growing."
+            },
+            {
+              "who": "eeyore",
+              "line": "Very nice. And how many people heard it? Three. That's a great many, for a Tuesday.",
+              "for": {"eeyore": null}
+            },
+            {"who": "pooh", "line": "Is it Tuesday?"},
+            {"who": "eeyore", "line": "It might be. You never know, with snow.", "for": {"eeyore": null}},
+            {
+              "who": "piglet",
+              "line": "Somebody ought to see that everybody's warm. Everybody in the Forest."
+            },
+            {
+              "who": "pooh",
+              "line": "{you} could. Three friends, wherever they are. Their footprints will say where. And then Christopher Robin's house, to get warm ourselves."
+            }
+          ]
+        },
+        {
+          "id": "warm",
+          "trigger": {
+            "type": "talks",
+            "n": 3,
+            "npcs": ["owl", "rabbit", "kanga", "tigger", "robin"],
+            "lines": {
+              "rabbit": [
+                {"who": "@you", "line": "Warm, Rabbit?"},
+                {"who": "@npc", "line": "Warm? I'm far too busy to be cold."}
+              ],
+              "tigger": [
+                {"who": "@you", "line": "Warm, Tigger?"},
+                {"who": "@npc", "line": "Tiggers are always warm. It's the bouncing."}
+              ],
+              "owl": [
+                {"who": "@you", "line": "Warm, Owl?"},
+                {"who": "@npc", "line": "Warm, yes. One's feathers, you know."}
+              ],
+              "kanga": [
+                {"who": "@you", "line": "Warm, Kanga?"},
+                {"who": "@npc", "line": "Quite warm, dear. Roo's mostly snow, but he's warm underneath."}
+              ],
+              "robin": [
+                {"who": "@you", "line": "Warm, Christopher Robin?"},
+                {
+                  "who": "@npc",
+                  "line": "I've got my muffler. Come round to my house when you've seen everyone."
+                }
+              ],
+              "default": [{"who": "@you", "line": "Warm?"}, {"who": "@npc", "line": "Quite warm, thank you."}]
+            }
+          },
+          "trails": true,
+          "hint": "{who}'s footprints, at {place}.",
+          "progress": "{left} more to see that they're warm.",
+          "say": [
+            {
+              "who": "@you",
+              "line": "Everybody's warm. Now Christopher Robin's house, to get warm ourselves.",
+              "thought": true
+            }
+          ]
+        },
+        {
+          "id": "fire",
+          "trigger": {"type": "enter", "place": "christopher-robins"},
+          "cast": {
+            "robin": {"at": "christopher-robins", "stand": "step"},
+            "pooh": {"at": "christopher-robins", "stand": "friend-a"},
+            "piglet": {"at": "christopher-robins", "stand": "friend-b"}
+          },
+          "actions": [{"stage": "fireside"}, {"done": true}],
+          "say": [
+            {
+              "who": "pooh",
+              "line": "Piglet, I've been thinking. Eeyore has nowhere to go out of the snow. Tomorrow we'll build him a house. At Pooh Corner."
+            },
+            {"who": "piglet", "line": "Tomorrow. Yes. When our toes are warm."}
+          ]
+        }
+      ],
+      "variants": {
+        "rabbit": {
+          "replace": {
+            "home": {
+              "id": "home",
+              "trigger": {"type": "knack", "place": "@home", "spot": "patch"},
+              "label": "Dig out the carrots",
+              "hint": "Dig the carrots out of the snow, at my patch.",
+              "actions": [{"stage": "rabbit-digs-out"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "All present and correct. Under the snow, but correct. Now, the Gloomy Place. Briskly."
+                }
+              ]
+            }
+          }
+        },
+        "kanga": {
+          "replace": {
+            "home": {
+              "id": "home",
+              "trigger": {"type": "do", "place": "@home", "spot": "drift"},
+              "label": "Roo, out of the drift",
+              "hint": "Roo is in a snowdrift, by our door.",
+              "actions": [{"stage": "roo-drift"}],
+              "say": [{"who": "@you", "line": "A snowdrift that will want a bath, dear. After the Gloomy Place."}]
+            }
+          }
+        },
+        "tigger": {
+          "replace": {
+            "home": {
+              "id": "home",
+              "trigger": {"type": "knack", "place": "@home", "spot": "snow-branch"},
+              "label": "Bounce under the beech",
+              "hint": "A bounce, under the snowy beech at home.",
+              "actions": [{"stage": "tigger-flump"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Tiggers don't like snow down their necks. The Gloomy Place! Hoo-hoo!"
+                }
+              ]
+            }
+          }
+        },
+        "eeyore": {
+          "steps": [
+            {
+              "id": "home",
+              "trigger": {"type": "knack", "place": "gloomy-place", "spot": "eeyore"},
+              "label": "Plod",
+              "hint": "Plod, here at the Gloomy Place, and see if the snow comes off.",
+              "actions": [{"stage": "eeyore-shakes"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "There. Now I'm only cold. Pooh said something about a Hum. I'd better stay here, at the Gloomy Place, in case."
+                }
+              ]
+            },
+            {
+              "id": "hum",
+              "trigger": {"type": "auto"},
+              "cast": {
+                "pooh": {"at": "gloomy-place", "stand": "friend-a"},
+                "piglet": {"at": "gloomy-place", "stand": "friend-b"}
+              },
+              "actions": [{"stage": "snowy-hum"}],
+              "say": [
+                {
+                  "who": "pooh",
+                  "line": "The more it snows (Tiddely pom), / The more it goes (Tiddely pom), / The more it goes (Tiddely pom) / On snowing."
+                },
+                {
+                  "who": "pooh",
+                  "line": "And nobody knows (Tiddely pom), / How cold my toes (Tiddely pom), / How cold my toes (Tiddely pom) / Are growing."
+                },
+                {
+                  "who": "@you",
+                  "line": "A Hum. For me. In the snow. I expect it was the snow they were thinking of, mostly."
+                },
+                {
+                  "who": "piglet",
+                  "line": "Somebody ought to see that everybody's warm. Everybody in the Forest."
+                },
+                {
+                  "who": "pooh",
+                  "line": "You could, Eeyore. Three friends, wherever they are. Their footprints will say where. And then Christopher Robin's house, to get warm."
+                },
+                {"who": "@you", "line": "Me. Seeing to people. Well, somebody has to."}
+              ]
+            },
+            {
+              "id": "warm",
+              "trigger": {
+                "type": "talks",
+                "n": 3,
+                "npcs": ["owl", "rabbit", "kanga", "tigger", "robin"],
+                "lines": {
+                  "rabbit": [
+                    {"who": "@you", "line": "Warm, Rabbit?"},
+                    {"who": "@npc", "line": "Warm? I'm far too busy to be cold."}
+                  ],
+                  "tigger": [
+                    {"who": "@you", "line": "Warm, Tigger?"},
+                    {"who": "@npc", "line": "Tiggers are always warm. It's the bouncing."}
+                  ],
+                  "owl": [
+                    {"who": "@you", "line": "Warm, Owl?"},
+                    {"who": "@npc", "line": "Warm, yes. One's feathers, you know."}
+                  ],
+                  "kanga": [
+                    {"who": "@you", "line": "Warm, Kanga?"},
+                    {"who": "@npc", "line": "Quite warm, dear. Roo's mostly snow, but he's warm underneath."}
+                  ],
+                  "robin": [
+                    {"who": "@you", "line": "Warm, Christopher Robin?"},
+                    {
+                      "who": "@npc",
+                      "line": "I've got my muffler. Come round to my house when you've seen everyone."
+                    }
+                  ],
+                  "default": [{"who": "@you", "line": "Warm?"}, {"who": "@npc", "line": "Quite warm, thank you."}]
+                }
+              },
+              "trails": true,
+              "hint": "{who}'s footprints, at {place}.",
+              "progress": "{left} more to see that they're warm.",
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Everybody's warm. Now Christopher Robin's house, to get warm ourselves.",
+                  "thought": true
+                }
+              ]
+            },
+            {
+              "id": "fire",
+              "trigger": {"type": "enter", "place": "christopher-robins"},
+              "cast": {
+                "robin": {"at": "christopher-robins", "stand": "step"},
+                "pooh": {"at": "christopher-robins", "stand": "friend-a"},
+                "piglet": {"at": "christopher-robins", "stand": "friend-b"}
+              },
+              "actions": [{"stage": "fireside"}, {"done": true}],
+              "say": [
+                {
+                  "who": "pooh",
+                  "line": "Piglet, I've been thinking. Eeyore has nowhere to go out of the snow. Tomorrow we'll build him a house. At Pooh Corner. Shh. He's asleep."
+                },
+                {"who": "@you", "line": "I wasn't, as it happens. But I shan't say so.", "thought": true}
+              ]
+            }
+          ]
+        }
+      },
+      "ifStarted": {
+        "6": {
+          "place": "pooh-corner",
+          "snowUntil": "17",
+          "replace": {
+            "home": {
+              "id": "home",
+              "trigger": {"type": "do", "place": "@home", "spot": "door"},
+              "label": "Write a notice",
+              "hint": "A notice about the snow, by my door.",
+              "actions": [{"stage": "owl-snow-notice"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "PLES WIPE YOR FEET. SNOE. There. Now everybody will know what it is. To Pooh Corner, for this Hum."
+                }
+              ]
+            },
+            "hum": {
+              "id": "hum",
+              "trigger": {"type": "enter", "place": "pooh-corner"},
+              "cast": {
+                "pooh": {"at": "pooh-corner", "stand": "pooh"},
+                "piglet": {"at": "pooh-corner", "stand": "piglet"},
+                "eeyore": {"at": "pooh-corner", "stand": "eeyore"}
+              },
+              "hint": "Pooh's Hum, at Pooh Corner.",
+              "actions": [{"stage": "snowy-hum"}],
+              "say": [
+                {
+                  "who": "pooh",
+                  "line": "The more it snows (Tiddely pom), / The more it goes (Tiddely pom), / The more it goes (Tiddely pom) / On snowing."
+                },
+                {
+                  "who": "pooh",
+                  "line": "And nobody knows (Tiddely pom), / How cold my toes (Tiddely pom), / How cold my toes (Tiddely pom) / Are growing."
+                },
+                {
+                  "who": "eeyore",
+                  "line": "Very nice. And how many people heard it? Three. That's a great many, for a Tuesday.",
+                  "for": {"eeyore": null}
+                },
+                {"who": "pooh", "line": "Is it Tuesday?"},
+                {"who": "eeyore", "line": "It might be. You never know, with snow.", "for": {"eeyore": null}},
+                {
+                  "who": "piglet",
+                  "line": "Somebody ought to see that everybody's warm. Everybody in the Forest."
+                },
+                {
+                  "who": "pooh",
+                  "line": "{you} could. Three friends, wherever they are. Their footprints will say where. And then Christopher Robin's house, to get warm ourselves."
+                }
+              ]
+            },
+            "fire": {
+              "id": "fire",
+              "trigger": {"type": "enter", "place": "christopher-robins"},
+              "cast": {
+                "robin": {"at": "christopher-robins", "stand": "step"},
+                "pooh": {"at": "christopher-robins", "stand": "friend-a"},
+                "piglet": {"at": "christopher-robins", "stand": "friend-b"}
+              },
+              "actions": [{"stage": "fireside"}, {"done": true}],
+              "say": [
+                {"who": "pooh", "line": "That was a good Hum, Piglet. It went better by the fire."},
+                {"who": "piglet", "line": "Everything does, Pooh."}
+              ]
+            }
+          },
+          "variants": {
+            "rabbit": {
+              "replace": {
+                "home": {
+                  "id": "home",
+                  "trigger": {"type": "knack", "place": "@home", "spot": "patch"},
+                  "label": "Dig out the carrots",
+                  "hint": "Dig the carrots out of the snow, at my patch.",
+                  "actions": [{"stage": "rabbit-digs-out"}],
+                  "say": [
+                    {
+                      "who": "@you",
+                      "line": "All present and correct. Under the snow, but correct. Now, Pooh Corner. Briskly."
+                    }
+                  ]
+                },
+                "hum": {
+                  "id": "hum",
+                  "trigger": {"type": "enter", "place": "pooh-corner"},
+                  "cast": {
+                    "pooh": {"at": "pooh-corner", "stand": "pooh"},
+                    "piglet": {"at": "pooh-corner", "stand": "piglet"},
+                    "eeyore": {"at": "pooh-corner", "stand": "eeyore"}
+                  },
+                  "hint": "Pooh's Hum, at Pooh Corner.",
+                  "actions": [{"stage": "snowy-hum"}],
+                  "say": [
+                    {
+                      "who": "pooh",
+                      "line": "The more it snows (Tiddely pom), / The more it goes (Tiddely pom), / The more it goes (Tiddely pom) / On snowing."
+                    },
+                    {
+                      "who": "pooh",
+                      "line": "And nobody knows (Tiddely pom), / How cold my toes (Tiddely pom), / How cold my toes (Tiddely pom) / Are growing."
+                    },
+                    {
+                      "who": "eeyore",
+                      "line": "Very nice. And how many people heard it? Three. That's a great many, for a Tuesday.",
+                      "for": {"eeyore": null}
+                    },
+                    {"who": "pooh", "line": "Is it Tuesday?"},
+                    {
+                      "who": "eeyore",
+                      "line": "It might be. You never know, with snow.",
+                      "for": {"eeyore": null}
+                    },
+                    {
+                      "who": "piglet",
+                      "line": "Somebody ought to see that everybody's warm. Everybody in the Forest."
+                    },
+                    {
+                      "who": "pooh",
+                      "line": "{you} could. Three friends, wherever they are. Their footprints will say where. And then Christopher Robin's house, to get warm ourselves."
+                    }
+                  ]
+                },
+                "fire": {
+                  "id": "fire",
+                  "trigger": {"type": "enter", "place": "christopher-robins"},
+                  "cast": {
+                    "robin": {"at": "christopher-robins", "stand": "step"},
+                    "pooh": {"at": "christopher-robins", "stand": "friend-a"},
+                    "piglet": {"at": "christopher-robins", "stand": "friend-b"}
+                  },
+                  "actions": [{"stage": "fireside"}, {"done": true}],
+                  "say": [
+                    {"who": "pooh", "line": "That was a good Hum, Piglet. It went better by the fire."},
+                    {"who": "piglet", "line": "Everything does, Pooh."}
+                  ]
+                }
+              }
+            },
+            "kanga": {
+              "replace": {
+                "home": {
+                  "id": "home",
+                  "trigger": {"type": "do", "place": "@home", "spot": "drift"},
+                  "label": "Roo, out of the drift",
+                  "hint": "Roo is in a snowdrift, by our door.",
+                  "actions": [{"stage": "roo-drift"}],
+                  "say": [{"who": "@you", "line": "A snowdrift that will want a bath, dear. After Pooh Corner."}]
+                },
+                "hum": {
+                  "id": "hum",
+                  "trigger": {"type": "enter", "place": "pooh-corner"},
+                  "cast": {
+                    "pooh": {"at": "pooh-corner", "stand": "pooh"},
+                    "piglet": {"at": "pooh-corner", "stand": "piglet"},
+                    "eeyore": {"at": "pooh-corner", "stand": "eeyore"}
+                  },
+                  "hint": "Pooh's Hum, at Pooh Corner.",
+                  "actions": [{"stage": "snowy-hum"}],
+                  "say": [
+                    {
+                      "who": "pooh",
+                      "line": "The more it snows (Tiddely pom), / The more it goes (Tiddely pom), / The more it goes (Tiddely pom) / On snowing."
+                    },
+                    {
+                      "who": "pooh",
+                      "line": "And nobody knows (Tiddely pom), / How cold my toes (Tiddely pom), / How cold my toes (Tiddely pom) / Are growing."
+                    },
+                    {
+                      "who": "eeyore",
+                      "line": "Very nice. And how many people heard it? Three. That's a great many, for a Tuesday.",
+                      "for": {"eeyore": null}
+                    },
+                    {"who": "pooh", "line": "Is it Tuesday?"},
+                    {
+                      "who": "eeyore",
+                      "line": "It might be. You never know, with snow.",
+                      "for": {"eeyore": null}
+                    },
+                    {
+                      "who": "piglet",
+                      "line": "Somebody ought to see that everybody's warm. Everybody in the Forest."
+                    },
+                    {
+                      "who": "pooh",
+                      "line": "{you} could. Three friends, wherever they are. Their footprints will say where. And then Christopher Robin's house, to get warm ourselves."
+                    }
+                  ]
+                },
+                "fire": {
+                  "id": "fire",
+                  "trigger": {"type": "enter", "place": "christopher-robins"},
+                  "cast": {
+                    "robin": {"at": "christopher-robins", "stand": "step"},
+                    "pooh": {"at": "christopher-robins", "stand": "friend-a"},
+                    "piglet": {"at": "christopher-robins", "stand": "friend-b"}
+                  },
+                  "actions": [{"stage": "fireside"}, {"done": true}],
+                  "say": [
+                    {"who": "pooh", "line": "That was a good Hum, Piglet. It went better by the fire."},
+                    {"who": "piglet", "line": "Everything does, Pooh."}
+                  ]
+                }
+              }
+            },
+            "tigger": {
+              "replace": {
+                "home": {
+                  "id": "home",
+                  "trigger": {"type": "knack", "place": "@home", "spot": "snow-branch"},
+                  "label": "Bounce under the beech",
+                  "hint": "A bounce, under the snowy beech at home.",
+                  "actions": [{"stage": "tigger-flump"}],
+                  "say": [
+                    {
+                      "who": "@you",
+                      "line": "Tiggers don't like snow down their necks. Pooh Corner! Hoo-hoo!"
+                    }
+                  ]
+                },
+                "hum": {
+                  "id": "hum",
+                  "trigger": {"type": "enter", "place": "pooh-corner"},
+                  "cast": {
+                    "pooh": {"at": "pooh-corner", "stand": "pooh"},
+                    "piglet": {"at": "pooh-corner", "stand": "piglet"},
+                    "eeyore": {"at": "pooh-corner", "stand": "eeyore"}
+                  },
+                  "hint": "Pooh's Hum, at Pooh Corner.",
+                  "actions": [{"stage": "snowy-hum"}],
+                  "say": [
+                    {
+                      "who": "pooh",
+                      "line": "The more it snows (Tiddely pom), / The more it goes (Tiddely pom), / The more it goes (Tiddely pom) / On snowing."
+                    },
+                    {
+                      "who": "pooh",
+                      "line": "And nobody knows (Tiddely pom), / How cold my toes (Tiddely pom), / How cold my toes (Tiddely pom) / Are growing."
+                    },
+                    {
+                      "who": "eeyore",
+                      "line": "Very nice. And how many people heard it? Three. That's a great many, for a Tuesday.",
+                      "for": {"eeyore": null}
+                    },
+                    {"who": "pooh", "line": "Is it Tuesday?"},
+                    {
+                      "who": "eeyore",
+                      "line": "It might be. You never know, with snow.",
+                      "for": {"eeyore": null}
+                    },
+                    {
+                      "who": "piglet",
+                      "line": "Somebody ought to see that everybody's warm. Everybody in the Forest."
+                    },
+                    {
+                      "who": "pooh",
+                      "line": "{you} could. Three friends, wherever they are. Their footprints will say where. And then Christopher Robin's house, to get warm ourselves."
+                    }
+                  ]
+                },
+                "fire": {
+                  "id": "fire",
+                  "trigger": {"type": "enter", "place": "christopher-robins"},
+                  "cast": {
+                    "robin": {"at": "christopher-robins", "stand": "step"},
+                    "pooh": {"at": "christopher-robins", "stand": "friend-a"},
+                    "piglet": {"at": "christopher-robins", "stand": "friend-b"}
+                  },
+                  "actions": [{"stage": "fireside"}, {"done": true}],
+                  "say": [
+                    {"who": "pooh", "line": "That was a good Hum, Piglet. It went better by the fire."},
+                    {"who": "piglet", "line": "Everything does, Pooh."}
+                  ]
+                }
+              }
+            },
+            "eeyore": {
+              "replace": {
+                "home": {
+                  "id": "home",
+                  "trigger": {"type": "knack", "place": "@home", "spot": "eeyore"},
+                  "label": "Plod",
+                  "hint": "Plod, and see if the snow comes off.",
+                  "actions": [{"stage": "eeyore-shakes"}],
+                  "say": [
+                    {
+                      "who": "@you",
+                      "line": "There. Now I'm only cold. Pooh said something about a Hum, at Pooh Corner, by my house. I'd better go, in case."
+                    }
+                  ]
+                },
+                "hum": {
+                  "id": "hum",
+                  "trigger": {"type": "enter", "place": "pooh-corner"},
+                  "cast": {
+                    "pooh": {"at": "pooh-corner", "stand": "pooh"},
+                    "piglet": {"at": "pooh-corner", "stand": "piglet"}
+                  },
+                  "hint": "Pooh's Hum, at Pooh Corner.",
+                  "actions": [{"stage": "snowy-hum"}],
+                  "say": [
+                    {
+                      "who": "pooh",
+                      "line": "The more it snows (Tiddely pom), / The more it goes (Tiddely pom), / The more it goes (Tiddely pom) / On snowing."
+                    },
+                    {
+                      "who": "pooh",
+                      "line": "And nobody knows (Tiddely pom), / How cold my toes (Tiddely pom), / How cold my toes (Tiddely pom) / Are growing."
+                    },
+                    {
+                      "who": "@you",
+                      "line": "A Hum. For me. In the snow, by my house. I expect it was the snow they were thinking of, mostly."
+                    },
+                    {
+                      "who": "piglet",
+                      "line": "Somebody ought to see that everybody's warm. Everybody in the Forest."
+                    },
+                    {
+                      "who": "pooh",
+                      "line": "You could, Eeyore. Three friends, wherever they are. Their footprints will say where. And then Christopher Robin's house, to get warm."
+                    }
+                  ]
+                },
+                "fire": {
+                  "id": "fire",
+                  "trigger": {"type": "enter", "place": "christopher-robins"},
+                  "cast": {
+                    "robin": {"at": "christopher-robins", "stand": "step"},
+                    "pooh": {"at": "christopher-robins", "stand": "friend-a"},
+                    "piglet": {"at": "christopher-robins", "stand": "friend-b"}
+                  },
+                  "actions": [{"stage": "fireside"}, {"done": true}],
+                  "say": [
+                    {"who": "pooh", "line": "That was a good Hum, Piglet. It went better by the fire."},
+                    {
+                      "who": "@you",
+                      "line": "It went on longer by the fire. But I didn't mind.",
+                      "thought": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "18": {
+      "title": "In Which Piglet Meets a Heffalump, Who Has Heard of Piglets",
+      "for": ["piglet"],
+      "place": "heffalump-trap",
+      "needsDone": ["2"],
+      "leadIn": {
+        "default": {
+          "by": null,
+          "line": "Piglet woke up thinking about the Heffalump he had seen between the trees. It had looked, he thought, rather Anxious. \"I shall go and see it,\" said Piglet, very bravely. \"At the Heffalump Trap. Just to look.\"",
+          "snow": "Piglet woke up thinking about the Heffalump he had seen between the trees. It had looked, he thought, rather Anxious, and now it was snowing on it. \"I shall go and see it,\" said Piglet, very bravely. \"At the Heffalump Trap. Just to look.\""
+        }
+      },
+      "offer": "Somebody very large has been sitting here, and sighing. Perhaps later.",
+      "steps": [
+        {
+          "id": "prints",
+          "trigger": {"type": "enter", "place": "heffalump-trap"},
+          "actions": [{"stage": "heffalump-prints"}],
+          "say": [
+            {
+              "who": "@you",
+              "line": "Footprints. Very big round ones. Going East, to the Six Pine Trees. Oh dear. I'm Quite Brave. Mostly."
+            }
+          ]
+        },
+        {
+          "id": "hiding",
+          "trigger": {"type": "enter", "place": "six-pines"},
+          "hint": "The big round footprints, going to the Six Pine Trees.",
+          "cast": {"heffalump": {"at": "six-pines", "stand": "hide", "clip": "tremble"}},
+          "actions": [{"stage": "heffalump-hides"}],
+          "say": [
+            {
+              "who": "@you",
+              "line": "There, behind one of the pines, was the Heffalump, trying very hard to be thinner than the pine.",
+              "thought": true
+            },
+            {"who": "heffalump", "line": "Oh! Oh dear. Are you... are you a Piglet?"},
+            {"who": "@you", "line": "Y-yes."},
+            {
+              "who": "heffalump",
+              "line": "I've heard about Piglets. They're very Fierce, and they jump out at you, and they dig Cunning Traps with sticks over."
+            },
+            {"who": "@you", "line": "I don't jump out. Hardly at all."},
+            {
+              "who": "heffalump",
+              "line": "Please don't catch me. I'm only a small Heffalump, for a Heffalump."
+            },
+            {
+              "who": "@you",
+              "line": "Then I shall be small too, so you needn't be frightened. Squeezing, here at the Six Pine Trees."
+            }
+          ]
+        },
+        {
+          "id": "small",
+          "trigger": {"type": "knack", "place": "six-pines", "spot": "meet"},
+          "hint": "Squeeze small, at the Six Pine Trees, so as to look less Fierce.",
+          "cast": {"heffalump": {"at": "six-pines", "stand": "hide", "clip": "sit"}},
+          "actions": [{"stage": "heffalump-small"}],
+          "say": [
+            {"who": "heffalump", "line": "Oh. You are rather small. Smaller than I'd heard."},
+            {"who": "@you", "line": "I was frightened of you, you know."},
+            {"who": "heffalump", "line": "Of ME?"},
+            {"who": "@you", "line": "Yes. Very."},
+            {
+              "who": "heffalump",
+              "line": "Nobody has ever been frightened of me. Except me, sometimes, in the night."
+            },
+            {"who": "@you", "line": "Me too. In the night."},
+            {"who": "heffalump", "line": "I ate the haycorn in the Pit. I'm sorry. It was a very good one."},
+            {"who": "@you", "line": "Would you like another? There are lots at my house."},
+            {"who": "heffalump", "line": "Are there Traps on the way?"},
+            {"who": "@you", "line": "Only the one, and I know where it is."},
+            {
+              "who": "heffalump",
+              "line": "Then I'll go the quiet way, round the back of the Forest, and meet you at your house."
+            },
+            {"who": "@you", "line": "A haycorn, then, from my jar. At Piglet's House.", "thought": true}
+          ]
+        },
+        {
+          "id": "tea",
+          "trigger": {"type": "talk", "npc": "heffalump", "place": "piglets-house", "carry": "@gift"},
+          "label": "Give the haycorn",
+          "hint": "The Heffalump, at Piglet's House, and a haycorn for it.",
+          "hintNeed": "A haycorn from the jar, at home.",
+          "cast": {"heffalump": {"at": "piglets-house", "stand": "heffalump", "clip": "sit"}},
+          "actions": [{"take": "@gift"}, {"stage": "haycorn-tea"}, {"flag": "heffalump-friend"}],
+          "say": [
+            {
+              "who": "heffalump",
+              "line": "That's a very good haycorn. I shall tell all the other Heffalumps that Piglets aren't Fierce at all."
+            },
+            {"who": "@you", "line": "Oh. Must you? Perhaps... a little fierce?"},
+            {"who": "heffalump", "line": "A little fierce, then. But kind."}
+          ]
+        },
+        {
+          "id": "goes",
+          "trigger": {"type": "auto"},
+          "actions": [{"stage": "heffalump-goes"}, {"done": true}],
+          "say": [
+            {
+              "who": "@you",
+              "line": "Piglet didn't tell anybody, not even Pooh. But after that, whenever he heard a Heffalump humming somewhere far off in the Forest, he felt Quite Brave, and hummed back, very small.",
+              "thought": true
+            }
+          ]
+        }
+      ]
+    },
     "4E": {
       "title": "In Which Eeyore Looks for His Own Tail",
       "for": ["eeyore"],
@@ -2377,6 +3193,230 @@
           ]
         }
       ]
+    },
+    "3S": {
+      "title": "In Which Pooh and Piglet Go Hunting and Nearly Catch a Woozle",
+      "for": ["pooh", "piglet"],
+      "place": "spinney",
+      "insteadOf": "3",
+      "bonus": true,
+      "needsDone": ["3"],
+      "weather": {
+        "kind": "snow",
+        "card": "It was a fine winter's day, and the snow lay all over the Forest, very quiet.",
+        "cards": {
+          "piglet": "One fine winter's day when Piglet was brushing away the snow in front of his house, he happened to look up, and there was Winnie-the-Pooh."
+        }
+      },
+      "leadIn": {
+        "default": {
+          "by": null,
+          "line": "Pooh thought he would go for a walk in the snow. Round the Larch Spinney, perhaps, where the snow would be fresh. West of Piglet's house."
+        },
+        "piglet": {
+          "by": null,
+          "line": "Pooh was walking round and round in a circle, thinking of something else. Piglet thought he had better sweep his step first, here at his door, and then ask."
+        }
+      },
+      "offer": "Fresh snow, all round the spinney, and nobody's walked in it. Perhaps on a snowy day.",
+      "steps": [
+        {
+          "id": "fresh",
+          "trigger": {"type": "enter", "place": "spinney"},
+          "fresh": "spinney",
+          "say": [
+            {
+              "who": "@you",
+              "line": "Nobody has walked here yet. Pooh thought he would go round the Larch Spinney, past the four stumps, and see if anybody had.",
+              "thought": true
+            }
+          ]
+        },
+        {
+          "id": "tracks",
+          "trigger": {
+            "type": "ring",
+            "place": "spinney",
+            "stands": ["stump-1", "stump-2", "stump-3", "stump-4"],
+            "laps": 1
+          },
+          "hint": "Round the Larch Spinney, past the four stumps.",
+          "actions": [{"stage": "more-tracks"}],
+          "say": [
+            {
+              "who": "@you",
+              "line": "Tracks! Somebody has been going round the Larch Spinney. A Woozle, perhaps. I shall track it, past the four stumps."
+            }
+          ]
+        },
+        {
+          "id": "round",
+          "trigger": {
+            "type": "ring",
+            "place": "spinney",
+            "stands": ["stump-1", "stump-2", "stump-3", "stump-4"],
+            "laps": 2
+          },
+          "hint": "Round the Larch Spinney again, past the four stumps, tracking.",
+          "laps": [
+            {
+              "stage": "piglet-joins",
+              "actions": [{"follow": "piglet", "within": "spinney", "stand": "log"}],
+              "say": [
+                {"who": "piglet", "line": "Hallo! What are you doing?"},
+                {"who": "pooh", "line": "Hunting."},
+                {"who": "piglet", "line": "Hunting what?"},
+                {"who": "pooh", "line": "Tracking something."},
+                {"who": "piglet", "line": "Tracking what?"},
+                {"who": "pooh", "line": "That's just what I ask myself. I ask myself, What?"},
+                {"who": "piglet", "line": "What do you think you'll answer?"},
+                {"who": "pooh", "line": "I shall have to wait until I catch up with it."},
+                {
+                  "who": "pooh",
+                  "line": "Would you mind coming with me, Piglet, in case they turn out to be Hostile Animals?"
+                },
+                {"who": "piglet", "line": "Not at all. Round past the four stumps, then."}
+              ]
+            }
+          ],
+          "actions": [
+            {"stage": "snow-tracks"},
+            {"unfollow": true},
+            {"stage": "robin-branch-snow"},
+            {"stage": "woozle-peek"}
+          ],
+          "say": [
+            {"who": "pooh", "line": "A third animal has joined the other two!"},
+            {
+              "who": "piglet",
+              "line": "I think that I have just remembered something. I have just remembered something that I forgot to do yesterday and shan't be able to do to-morrow. You'll be quite safe with Christopher Robin. Good-bye."
+            },
+            {
+              "who": "robin",
+              "line": "Silly old Bear, what were you doing? First you went round the spinney twice by yourself, and then Piglet ran after you and you went round again together, and then you were just going round a fourth time..."
+            },
+            {
+              "who": "pooh",
+              "line": "Wait a moment. I have been Foolish and Deluded, and I am a Bear of No Brain at All."
+            },
+            {"who": "robin", "line": "You're the Best Bear in All the World."},
+            {"who": "pooh", "line": "Am I? Anyhow, it is nearly Luncheon Time. At home, at Pooh's House."}
+          ]
+        },
+        {
+          "id": "lunch",
+          "trigger": {"type": "do", "place": "@home", "spot": "larder"},
+          "label": "Have some lunch",
+          "hint": "Lunch, at home. A snowy day needs a large one.",
+          "actions": [{"stage": "pooh-lunch"}, {"done": true}],
+          "say": [
+            {
+              "who": "@you",
+              "line": "And Pooh went home for his lunch, which was the right sort of lunch for a snowy day: a large one.",
+              "thought": true
+            }
+          ]
+        }
+      ],
+      "variants": {
+        "piglet": {
+          "steps": [
+            {
+              "id": "sweep",
+              "trigger": {"type": "do", "place": "@home", "spot": "door"},
+              "label": "Sweep the snow",
+              "hint": "Sweep the snow from the step, at home.",
+              "actions": [{"stage": "piglet-sweeps"}, {"stage": "pooh-goes-by"}],
+              "say": [
+                {"who": "piglet", "line": "Hallo! What are you doing?"},
+                {"who": "pooh", "line": "Hunting."},
+                {"who": "piglet", "line": "Hunting what?"},
+                {"who": "pooh", "line": "Tracking something."},
+                {"who": "piglet", "line": "Tracking what?"},
+                {"who": "pooh", "line": "That's just what I ask myself. I ask myself, What?"},
+                {
+                  "who": "pooh",
+                  "line": "Round the Larch Spinney, just West of here, is where I'm asking it."
+                }
+              ]
+            },
+            {
+              "id": "tracks",
+              "trigger": {"type": "enter", "place": "spinney"},
+              "fresh": "spinney",
+              "hint": "The Larch Spinney, just West of home, where Pooh is.",
+              "cast": {"pooh": {"at": "spinney", "stand": "stump-1"}},
+              "actions": [{"stage": "snow-tracks"}, {"follow": "pooh", "within": "spinney", "stand": "stump-1"}],
+              "say": [
+                {
+                  "who": "pooh",
+                  "line": "Would you mind coming with me, Piglet, in case they turn out to be Hostile Animals?"
+                },
+                {"who": "@you", "line": "I don't mind at all. Round past the four stumps, Pooh."}
+              ]
+            },
+            {
+              "id": "round",
+              "trigger": {
+                "type": "ring",
+                "place": "spinney",
+                "stands": ["stump-1", "stump-2", "stump-3", "stump-4"],
+                "laps": 3
+              },
+              "hint": "Round the Larch Spinney with Pooh, past the four stumps.",
+              "laps": [
+                {
+                  "stage": "snow-tracks",
+                  "say": [
+                    {
+                      "who": "pooh",
+                      "line": "A third animal has joined the other two! Once more round, Piglet."
+                    }
+                  ]
+                },
+                {
+                  "stage": "snow-tracks",
+                  "say": [
+                    {
+                      "who": "pooh",
+                      "line": "It is either Two Woozles and one, as it might be, Wizzle, or Two, as it might be, Wizzles and one, if so it is, Woozle. Round again."
+                    }
+                  ]
+                }
+              ],
+              "actions": [{"unfollow": true}, {"stage": "robin-branch-snow"}, {"stage": "woozle-peek"}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "I think that I have just remembered something. I have just remembered something that I forgot to do yesterday and shan't be able to do to-morrow."
+                },
+                {
+                  "who": "robin",
+                  "line": "Piglet, what were you doing? Round and round the spinney with Pooh, after your own tracks!"
+                },
+                {
+                  "who": "@you",
+                  "line": "Oh. Then I needn't have been frightened at all. I shall finish my sweeping. At home. Good-bye!"
+                }
+              ]
+            },
+            {
+              "id": "home",
+              "trigger": {"type": "do", "place": "@home", "spot": "door"},
+              "label": "Finish the sweeping",
+              "hint": "The sweeping, at home.",
+              "actions": [{"stage": "piglet-sweeps"}, {"done": true}],
+              "say": [
+                {
+                  "who": "@you",
+                  "line": "Piglet swept the last of the snow from his step, and thought that it had been, all things considered, a Brave sort of morning.",
+                  "thought": true
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   },
   "stages": {
@@ -3157,7 +4197,7 @@
       "ops": [
         {"t": 0, "who": "heff", "model": "heffalump", "at": [0.45, -0.98], "face": 1.57, "clip": "walk"},
         {"t": 0.05, "who": "heff", "to": [1.55, -1.02], "dur": 3.4, "clip": "walk"},
-        {"t": 0.3, "who": "@you", "face": [1.0, -1.0]},
+        {"t": 0.3, "who": "@you", "face": [1, -1]},
         {"t": 3.5, "who": "heff", "hide": true}
       ]
     },
@@ -3173,7 +4213,15 @@
       "shot": 0.45,
       "ops": [
         {"t": 0, "who": "pooh", "face": 0.5},
-        {"t": 0, "who": "small", "model": "beetle", "attach": "pooh", "node": "HeadTop", "off": [0.085, -0.075, -0.015], "clip": "wave"},
+        {
+          "t": 0,
+          "who": "small",
+          "model": "beetle",
+          "attach": "pooh",
+          "node": "HeadTop",
+          "off": [0.085, -0.075, -0.015],
+          "clip": "wave"
+        },
         {"t": 0.3, "who": "pooh", "clip": "talk"},
         {"t": 1.4, "who": "@you", "clip": "cheer"},
         {"t": 1.4, "cue": "find-chime"}
@@ -3405,11 +4453,19 @@
       "shot": 0,
       "ops": [
         {"t": 0, "who": "kanga", "node": "roo", "visible": false},
-        {"t": 0, "who": "roos", "model": "roo", "at": "by:kanga,0.03,0.06", "clip": "jump"},
+        {"t": 0, "who": "roos", "model": "roo", "at": "by:kanga, 0.03, 0.06", "clip": "jump"},
         {"t": 0.05, "who": "roos", "to": "stand:roo-jump", "hop": 0.12, "dur": 0.7, "walk": false},
         {"t": 0.05, "cue": "roo-hop-out"},
         {"t": 0.9, "who": "@you", "clip": "jump"},
-        {"t": 0.95, "who": "@you", "to": "by:kanga,0.04,0.06", "y2": 0.22, "hop": 0.12, "dur": 0.6, "walk": false},
+        {
+          "t": 0.95,
+          "who": "@you",
+          "to": "by:kanga,0.04,0.06",
+          "y2": 0.22,
+          "hop": 0.12,
+          "dur": 0.6,
+          "walk": false
+        },
         {"t": 1.6, "who": "@you", "hide": true},
         {"t": 1.6, "cue": "roo-hop-in"},
         {"t": 1.9, "who": "kanga", "to": [1.7, 0.2], "dur": 1.6, "hop": 0.08, "walk": false},
@@ -3428,6 +4484,241 @@
         {"t": 2.4, "who": "robin", "clip": "wave"}
       ]
     },
-    "bed": {"ops": []}
+    "bed": {"ops": []},
+    "piglet-joins": {
+      "ops": [
+        {"t": 0, "who": "piglet", "model": "piglet", "at": [-1.6, 0.35], "face": 1.57, "stay": true},
+        {"t": 0, "who": "piglet", "to": "by:@you, -0.22, 0.05", "dur": 2.2, "clip": "run"},
+        {"t": 0.2, "who": "@you", "face": [-1.2, 0.3]},
+        {"t": 2.3, "who": "piglet", "clip": "wave"}
+      ]
+    },
+    "snow-tracks": {
+      "ops": [
+        {"t": 0, "prints": "ring", "place": "spinney", "who": "pooh"},
+        {"t": 0, "who": "@you", "clip": "think"}
+      ]
+    },
+    "robin-branch-snow": {
+      "shot": 0.3,
+      "keepShot": false,
+      "ops": [
+        {
+          "t": 0,
+          "who": "robin",
+          "model": "robin",
+          "at": "stand:branch",
+          "y": 0.19,
+          "clip": "sit",
+          "stay": true,
+          "face": -0.5,
+          "show": ["muffler", "bootL", "bootR", "bootFootL", "bootFootR"]
+        },
+        {"t": 0.6, "who": "robin", "clip": "wave"},
+        {"t": 0.4, "who": "@you", "face": "stand:branch"},
+        {"t": 0.4, "who": "@partner", "face": "stand:branch"},
+        {"t": 2.4, "who": "robin", "clip": "sit"},
+        {"t": 0.1, "cue": "robin-whistle"}
+      ]
+    },
+    "piglet-sweeps": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "sweep"},
+        {"t": 0.1, "cue": "snow-sweep"},
+        {"t": 1.2, "cue": "snow-sweep"}
+      ]
+    },
+    "pooh-goes-by": {
+      "shot": 0.3,
+      "ops": [
+        {"t": 0, "who": "pooh", "model": "pooh", "at": [1.6, 0.25], "face": -1.57, "stay": true},
+        {"t": 0, "who": "pooh", "to": [0.35, 0.3], "dur": 2.6, "clip": "walk"},
+        {"t": 2.6, "who": "pooh", "to": [0.15, 0.05], "dur": 1, "clip": "walk"},
+        {"t": 3.6, "who": "pooh", "face": "stand:door", "clip": "think"},
+        {"t": 0.4, "who": "@you", "face": [1, 0.25]},
+        {"t": 5.5, "who": "pooh", "to": [-1.7, 0.1], "dur": 3.4, "clip": "walk"}
+      ]
+    },
+    "pooh-lunch": {"ops": [{"t": 0, "who": "@you", "clip": "lift"}, {"t": 0.2, "cue": "honey-glug"}]},
+    "snowy-hum": {
+      "shot": 0.3,
+      "ops": [
+        {"t": 0, "who": "pooh", "clip": "talk"},
+        {"t": 0.1, "cue": "snowy-hum-1"},
+        {"t": 0, "who": "piglet", "clip": "cheer"},
+        {"t": 2.4, "cue": "snowy-hum-2"},
+        {"t": 4.8, "cue": "snowy-hum-3"},
+        {"t": 5.2, "who": "eeyore", "clip": "sigh"}
+      ]
+    },
+    "eeyore-shakes": {
+      "ops": [
+        {
+          "t": 0,
+          "who": "clump",
+          "model": "snow-clump",
+          "attach": "@you",
+          "node": "Back",
+          "off": [0, 0.02, 0]
+        },
+        {"t": 0.5, "who": "@you", "clip": "shake"},
+        {"t": 0.55, "cue": "eeyore-shake"},
+        {"t": 0.7, "who": "clump", "hide": true},
+        {"t": 0.7, "puff": "@you"}
+      ]
+    },
+    "roo-drift": {
+      "ops": [
+        {"t": 0, "who": "drift", "model": "drift", "at": "stand:drift", "scale": 1.6},
+        {"t": 0, "who": "roo", "model": "roo", "at": "stand:drift", "y": -0.12, "face": 0.4},
+        {"t": 1, "who": "roo", "y2": 0, "dur": 0.4, "clip": "jump"},
+        {"t": 1, "cue": "roo-drift"},
+        {"t": 1, "puff": "stand:drift"},
+        {"t": 1.5, "who": "roo", "to": "by:@you, 0.18, 0.1", "dur": 0.8, "clip": "hop"},
+        {"t": 2.4, "who": "roo", "clip": "cheer"}
+      ]
+    },
+    "tigger-flump": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "bounce"},
+        {
+          "t": 0.4,
+          "who": "clump",
+          "model": "snow-clump",
+          "attach": "@you",
+          "node": "HeadTop",
+          "off": [0, 0.01, 0]
+        },
+        {"t": 0.4, "cue": "snow-flump"},
+        {"t": 0.4, "puff": "@you"},
+        {"t": 1.4, "who": "@you", "clip": "flinch"},
+        {"t": 1.6, "who": "clump", "hide": true}
+      ]
+    },
+    "rabbit-digs-out": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "dig"},
+        {"t": 0.2, "cue": "snow-sweep"},
+        {"t": 0.3, "puff": "stand:patch"},
+        {"t": 1.1, "who": "@you", "clip": "cheer"}
+      ]
+    },
+    "owl-snow-notice": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "read"},
+        {"t": 0.2, "cue": "pencil-write"},
+        {
+          "t": 0.4,
+          "who": "notice",
+          "model": "notice",
+          "at": "by:@you, -0.15, -0.1",
+          "sign": "PLES WIPE\nYOR FEET.\nSNOE.",
+          "scale": 1.4
+        }
+      ]
+    },
+    "fireside": {
+      "ops": [
+        {"t": 0, "music": "fireside"},
+        {
+          "t": 0.1,
+          "card": "And they all went in and sat round Christopher Robin's fire until their toes weren't cold at all, and Pooh sang his Snowy Hum again, only quieter."
+        },
+        {"t": 4.6, "uncard": true}
+      ]
+    },
+    "heffalump-prints": {
+      "ops": [
+        {"t": 0, "prints": "line", "who": "heffalump", "from": "stand:pit", "to": [1.7, 0.05]},
+        {"t": 0.3, "who": "@you", "face": [1, 0]},
+        {"t": 0.4, "who": "@you", "clip": "flinch"}
+      ]
+    },
+    "heffalump-hides": {
+      "shot": 0.4,
+      "ops": [
+        {"t": 0, "who": "heffalump", "clip": "tremble"},
+        {"t": 0, "cue": "heffalump-tremble"},
+        {"t": 0.3, "who": "@you", "face": "stand:hide"},
+        {"t": 0.6, "who": "@you", "clip": "flinch"}
+      ]
+    },
+    "heffalump-small": {
+      "shot": 0.4,
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "squeeze", "stay": true},
+        {"t": 0.1, "cue": "knack-squeeze"},
+        {"t": 0.9, "who": "heffalump", "clip": "sit"},
+        {"t": 1, "cue": "heffalump-step"},
+        {"t": 1.6, "who": "@you", "face": "stand:hide"}
+      ]
+    },
+    "haycorn-tea": {
+      "shot": 0.4,
+      "ops": [
+        {"t": 0, "who": "@you", "face": "stand:heffalump", "clip": "give"},
+        {
+          "t": 0.4,
+          "who": "nut",
+          "model": "haycorn",
+          "attach": "heffalump",
+          "node": "TrunkTip",
+          "off": [0, 0, 0]
+        },
+        {"t": 0.6, "who": "heffalump", "clip": "eat"},
+        {"t": 1.6, "cue": "haycorn-crunch"},
+        {"t": 1.7, "who": "nut", "hide": true},
+        {"t": 2.4, "who": "heffalump", "clip": "talk"}
+      ]
+    },
+    "heffalump-goes": {
+      "ops": [
+        {"t": 0, "who": "heffalump", "clip": "idle"},
+        {"t": 0.2, "cue": "heffalump-hum"},
+        {"t": 0.6, "who": "heffalump", "to": [0.7, 1.4], "dur": 3.2, "clip": "walk"},
+        {"t": 3.9, "who": "heffalump", "hide": true}
+      ]
+    },
+    "schoolbag-give": {
+      "ops": [
+        {"t": 0, "who": "@you", "clip": "give"},
+        {"t": 0.2, "cue": "satchel-buckle"},
+        {"t": 0.5, "cue": "find-chime"}
+      ]
+    },
+    "schoolbag-full": {
+      "shot": 0.35,
+      "ops": [
+        {
+          "t": 0,
+          "who": "robin",
+          "model": "robin",
+          "at": "stand:school-bag",
+          "face": 0,
+          "stay": true,
+          "show": ["muffler?"]
+        },
+        {"t": 0, "who": "bagpiece", "hidePiece": "school-bag"},
+        {
+          "t": 0,
+          "who": "bag",
+          "model": "school-bag",
+          "attach": "robin",
+          "node": "HandR",
+          "off": [0, -0.05, 0]
+        },
+        {"t": 0.5, "who": "robin", "to": "by:@you, 0.35, -0.12", "dur": 1.2, "clip": "walk"},
+        {"t": 1.8, "who": "robin", "clip": "tip"},
+        {"t": 2.2, "cue": "treasure-tumble"},
+        {"t": 2.3, "treasureRow": "by:robin, 0, 0.14"},
+        {"t": 3.8, "who": "robin", "say": "...ten, eleven, twelve. All of them!"},
+        {"t": 6.2, "who": "robin", "clip": "tie"},
+        {"t": 6.4, "cue": "string-tie"},
+        {"t": 7.6, "who": "bag", "node": "mend", "visible": true},
+        {"t": 8.6, "who": "robin", "clip": "cheer"},
+        {"t": 8.8, "cue": "gold-star"},
+        {"t": 8.8, "who": "star", "model": "gold-star", "at": "by:robin, 0, 0.1", "y": 0.45, "spin": 2}
+      ]
+    }
   }
 }
