@@ -62,9 +62,12 @@
     "ground": {
       "snow": "#e0ddd4",
       "lip": "#e6e0d4",
-      "trodden": "#c4c4c0",
+      "trodden": "#b8ada0",
+      "slush": "#a89a86",
+      "hollow": "#8f9096",
+      "hollowCover": 0.85,
       "under": 0.6,
-      "path": 0.35,
+      "path": 0.15,
       "open": 1,
       "water": 0.08
     },

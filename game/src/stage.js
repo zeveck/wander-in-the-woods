@@ -107,6 +107,7 @@ function groundMesh(L, field, wd, mood, snow = null) {
   // snow (weather.json snow.ground): soft off-white, warmer on the lip, thinner and greyer on the trodden paths,
   // patchy under the trees, bare at the water's edge
   const sg = snow?.ground, snowC = sg && C(sg.snow), snowLip = sg && C(sg.lip), snowTrod = sg && C(sg.trodden), sc = new THREE.Color();
+  const slush = sg?.slush ? C(sg.slush) : null, snowHollow = sg?.hollow ? C(sg.hollow) : null;
   const trees = sg ? (L.pieces || []).filter((p) => p.kind === 'tree' || p.kind === 'house').map((p) => [p.at[0], p.at[1], p.kind === 'house' ? 0.45 : 0.32]) : [];
   const c = new THREE.Color(), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
@@ -163,8 +164,21 @@ function groundMesh(L, field, wd, mood, snow = null) {
       const n3 = fbm(x * 5.5 + 3, z * 5.5, seed + 77);
       cover *= 0.9 + 0.2 * n3;
       sc.copy(snowC).lerp(snowLip, smooth(HD - 0.1, HD + 0.4, z) * 0.7).offsetHSL(0, 0, (n1 - 0.5) * 0.05 + (n2 - 0.5) * 0.02);
-      // the trodden paths: thinner, greyer snow
-      if (pd < 0.2) { const t = 1 - smooth(0.08, 0.18, pd + (noise2(x * 9, z * 9, seed + 5) - 0.5) * 0.05); sc.lerp(snowTrod, t * 0.75); cover = Math.min(cover, 1 - t * (1 - sg.path) * 0.5); }
+      // the trodden paths: a warm grey-brown slush, the path showing through a thin snow (so the way reads)
+      let tp = 0;
+      if (pd < 0.2) {
+        tp = 1 - smooth(0.08, 0.18, pd + (noise2(x * 9, z * 9, seed + 5) - 0.5) * 0.05);
+        sc.lerp(snowTrod, tp * 0.75);
+        if (slush) c.lerp(slush, tp * 0.6);
+        cover = cover * (1 - tp) + Math.min(cover, sg.path) * tp;
+      }
+      // pits keep their darker hollow: less snow down in them, and that in shadow
+      if (snowHollow) {
+        let hol = 0;
+        for (const w of pits) hol = Math.max(hol, smooth(0.05, -0.08, sdPoly(x, z, w.poly)));
+        if (field.sandPits.length) hol = Math.max(hol, smooth(-0.004, -0.05, field.pit(x, z)) * 0.85);
+        if (hol > 0) { sc.lerp(snowHollow, hol * 0.9); cover *= 1 - hol * (1 - (sg.hollowCover ?? 0.45)); }
+      }
       if (field.waters.length) { const d = field.sdWater(x, z); cover *= smooth(0.0, 0.1, d) * (1 - sg.water) + sg.water * smooth(-0.02, 0.02, d); }
       c.lerp(sc, Math.min(1, Math.max(0, cover)));
     }
