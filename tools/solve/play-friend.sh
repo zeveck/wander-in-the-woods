@@ -14,7 +14,7 @@ PW="playwright-cli -s=$SESSION --raw"
 ev() { $PW eval "async () => { const g = window.__game; try { return JSON.stringify(await (async () => { $1 })()); } catch (e) { return 'ERR ' + e.stack; } }" 2>&1; }
 $PW eval "() => { $(cat "$ROOT/tools/solve/solver.js")
  return 1; }" >/dev/null
-ev "g.clearSave(); g.quiet(true); g.seed($SEED); await g.setFriend('$F'); return 1" >/dev/null
+ev "g.clearSave(); g.three().G.offscreen = []; g.quiet(true); g.seed($SEED); await g.setFriend('$F'); return 1" >/dev/null
 TALES=$(node --input-type=module -e "import { resolvedOrder } from '$ROOT/game/src/tales.js'; import fs from 'fs'; const T=JSON.parse(fs.readFileSync('$ROOT/game/data/tales.json','utf8')); console.log(JSON.stringify(resolvedOrder(T,'$F',null).filter(id=>T.tales[id]&&(T.tales[id].for==='all'||T.tales[id].for.includes('$F')))))")
 NEEDS=$(node -e "const T=JSON.parse(require('fs').readFileSync('$ROOT/game/data/tales.json','utf8')); console.log(JSON.stringify(Object.fromEntries(Object.entries(T.tales).filter(([,t])=>t.needsDone).map(([k,t])=>[k,t.needsDone]))))")
 n=0; : > "$ROOT/tools/solve/$F.log"
@@ -38,5 +38,9 @@ for i in $(seq 1 120); do
   ev "return __solve.log" | python3 -c "import sys,json; print('\n'.join(json.loads(json.loads(sys.stdin.read()))))" >> "$ROOT/tools/solve/$F.log"
   echo "$F: $st after $i runs, $n stages, shortcuts $(cat "$TMP/sc.txt")"
   ev "const s = g.state(); return Object.fromEntries(Object.entries(s.tales).map(([k, v]) => [k, v.state + ':' + v.step]))"
+  # lines spoken by somebody not on the screen (the game's own log): there should be none
+  off=$(ev "return g.offscreen()")
+  echo "offscreen $off" >> "$ROOT/tools/solve/$F.log"
+  echo "$F: offscreen lines $off"
   break
 done
