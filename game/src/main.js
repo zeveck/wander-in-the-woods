@@ -340,8 +340,9 @@ function stagePrints(op, at) {
 async function treasureRow(at) {
   const ids = W.data.finds.finds.filter((f) => f.kind === 'treasure').map((f) => f.model);
   const objs = await Promise.all(ids.map((m) => instance(m)));
-  // (a little gap in the middle, so the south exit's peg never stands among them)
-  objs.forEach((o, i) => { o.position.set(at[0] + (i - (ids.length - 1) / 2) * 0.075 + (i < ids.length / 2 ? -0.04 : 0.04), (G.stage?.field?.h(at[0], at[1]) || 0) + 0.002, at[1] + (i % 2) * 0.03); o.rotation.y = (i % 3 - 1) * 0.3; });
+  // (a shallow arc on the grass at his feet, its ends a little nearer him, so all twelve sit in the picture with him)
+  const n = ids.length;
+  objs.forEach((o, i) => { const k = (i - (n - 1) / 2) / ((n - 1) / 2); o.position.set(at[0] + k * 0.42, (G.stage?.field?.h(at[0], at[1]) || 0) + 0.002, at[1] - k * k * 0.08 + (i % 2) * 0.025); o.rotation.y = (i % 3 - 1) * 0.3; });
   return objs;
 }
 function trackPrints() {
@@ -717,12 +718,14 @@ function doTarget() {
   const atDoor = G.loc.type === 'path' && G.loc.place === homeOf() && G.ctrl === 'player' && dist(G.layout.stands.door || G.layout.start, p) < 0.16;
   // (an offer is for the whole screen: a friend beside you is talked to instead, so a step's talk line for them,
   // like tale 17's "Warm, Rabbit?", wins over a lead-in; and talking to the offer's own friend takes it)
+  // (likewise the school-bag, when you stand at it)
+  const bagAt = G.loc.type === 'path' && G.loc.place === 'christopher-robins' && G.ctrl === 'player' && G.layout.stands['school-bag'];
+  const bagClose = !!bagAt && dist(bagAt, p) < 0.2 && ((fs().pocket || []).length > 0 || G.save.schoolbag.full);
   const npcClose = G.npcs.some((n) => dist(n.pos, p) < 0.42);
-  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t && !(atDoor && (t.kind === 'toy' || t.kind === 'offer')) && !(npcClose && t.kind === 'offer')) return { kind: 'tale', label: t.label || 'Do' }; }
+  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t && !(atDoor && (t.kind === 'toy' || t.kind === 'offer')) && !((npcClose || bagClose) && t.kind === 'offer')) return { kind: 'tale', label: t.label || 'Do' }; }
   if (atDoor) return { kind: 'bed', label: G.lightName === 'evening' ? 'Go to bed' : 'Have a rest' };
   // the school-bag on Christopher Robin's gate
-  const bagAt = G.loc.type === 'path' && G.loc.place === 'christopher-robins' && G.layout.stands['school-bag'];
-  if (bagAt && dist(bagAt, p) < 0.2 && !host.busy) {
+  if (bagClose && !host.busy) {
     if ((fs().pocket || []).length) return { kind: 'schoolbag', label: 'Put Christopher Robin\'s things in' };
     if (G.save.schoolbag.full) return { kind: 'schoolbag-look', label: 'Look in the school-bag' };
   }
@@ -755,7 +758,8 @@ function doAction() {
   if (t.kind === 'tale') { tales.onDo(G.loc.place, me().pos, G.ctrl === 'roo' ? 'roo' : null); return; }
   if (t.kind === 'find') { collect(t.find); return; }
   if (t.kind === 'schoolbag') { giveThings(); return; }
-  if (t.kind === 'schoolbag-look') { host.queue.push({ stage: 'schoolbag-full' }, { say: [{ who: 'robin', text: W.data.talk.thoughts.schoolbagLook || 'It doesn\'t have a hole in it any more. It has string in it instead, which is better.' }] }); return; }
+  // (a look in the mended bag: a short thought, not the full moment again)
+  if (t.kind === 'schoolbag-look') { think(W.data.talk.thoughts.schoolbagLook); return; }
   if (t.kind === 'needknack') { think(G.friend === 'kanga' ? 'Roo could get that, if he hopped out.' : 'I could get that with my knack, I think.'); return; }
   if (t.kind === 'bed') {
     audio.sfx('bed-chime');
@@ -788,7 +792,10 @@ function collect(f) {
   else audio.chime(G.ctrl === 'roo' ? 'roo' : G.friend);
   audio.sfx('pop-crumbs', { vol: 0.8 });
   const fp = f.obj?.position;
-  if (fp) { juice.crumbs([fp.x, fp.z], fp.y + 0.03); flyToJournal(toScreen([fp.x, fp.y + 0.05, fp.z]), f.treasure ? UI.el.bag : undefined, f.treasure ? `assets/img/icons/${f.model}.webp` : findIcon(W, G.friend, f)); }
+  // (a treasure flies into the pocket, which is put up first: on the first find there was none yet to fly to)
+  if (f.treasure) showBag();
+  const pocketEl = f.treasure ? UI.el.bag.querySelector('.item:last-child') : null;
+  if (fp) { juice.crumbs([fp.x, fp.z], fp.y + 0.03); flyToJournal(toScreen([fp.x, fp.y + 0.05, fp.z]), undefined, f.treasure ? `assets/img/icons/${f.model}.webp` : findIcon(W, G.friend, f), pocketEl); }
   rumble(G.save.settings.vibration, 0.35, 90);
   const clip = f.def?.verdict && me().puppet.has('taste') ? 'taste' : 'cheer';
   if (clip === 'taste') audio.sfx('tigger-taste');
@@ -811,6 +818,17 @@ function giveThings() {
   if (!here) host.queue.push({ say: [{ who: G.friend, text: W.data.talk.thoughts.treasureAway, thought: true }] });
   saved();
   if (moment) fullMoment();
+}
+// the bag at the top of the screen: the tale things carried, and the pocket of Christopher Robin's things
+function showBag() {
+  const pk = (fs().pocket || []).length;
+  UI.setBag([...fs().bag.map((it) => ({ id: it, name: W.data.tales.items?.[it]?.name || it, icon: itemIcon(W, it) })), ...(pk ? [{ id: 'cr-things:' + pk, name: `Christopher Robin's things (${pk})`, icon: 'assets/img/icons/school-bag-56.webp', count: pk }] : [])]);
+}
+// the school-bag's stand as a tap target, like a tale's stand (tapping the bag walks you to its front and does it)
+function bagSpot() {
+  const at = G.loc?.place === 'christopher-robins' && G.ctrl === 'player' && G.layout.stands['school-bag'];
+  if (!at || !((fs().pocket || []).length || G.save.schoolbag.full)) return [];
+  return [{ at, kind: 'schoolbag', label: 'School-bag', spot: 'school-bag' }];
 }
 // the twelfth in: he tips it out, counts them, mends it with the string, and a gold star for everybody
 function fullMoment() {
@@ -1025,7 +1043,7 @@ function onTap(x, y) {
 // ---------------------------------------------------------------- the play update
 function playUpdate(dt) {
   const w = me();
-  if (host.update(dt)) { input.take('do'); input.take('knackTap'); input.take('knackHold'); return; }
+  if (host.update(dt)) { input.take('do'); input.take('knackTap'); input.take('knackHold'); if (G.stage && G.layout) showMarkers(); return; }
   if (input.take('journal')) { openJournal(); return; }
   if (input.take('pause')) { openPause(); return; }
   if (input.take('back') && UI.bubbleOpen()) { G.lines = []; nextLine(); }
@@ -1086,8 +1104,10 @@ function showMarkers() {
     const lbl = exitLabel(d);
     // (a marker right in front of the friend, as on arriving by the south edge, would stand over them: it waits)
     const m = G.layout.markers[d], w = me(), over = !!w && m[1] > w.pos[1] && Math.hypot(m[0] - w.pos[0], m[1] - w.pos[1]) < 0.16;
-    G.stage.markers[d].visible = !!lbl && lbl !== 'Fly over' && !over;
-    if (G.stage.glints[d]) G.stage.glints[d].visible = G.layout.edges[d].kind === 'crossing' && !!lbl;
+    // (and none in a staged moment: it is a picture, not a way out)
+    const staged = host.staging.active;
+    G.stage.markers[d].visible = !!lbl && lbl !== 'Fly over' && !over && !staged;
+    if (G.stage.glints[d]) G.stage.glints[d].visible = G.layout.edges[d].kind === 'crossing' && !!lbl && !staged;
   }
 }
 // HTML over the 3D: exit label, bubble, prompts.
@@ -1112,8 +1132,9 @@ function overlays() {
   const menu = !!UI.topScreen();
   UI.el.prompts.style.visibility = menu ? 'hidden' : '';
   UI.el.touch.style.visibility = menu ? 'hidden' : '';
-  const pk = (fs().pocket || []).length;
-  UI.setBag([...fs().bag.map((it) => ({ id: it, name: W.data.tales.items?.[it]?.name || it, icon: itemIcon(W, it) })), ...(pk ? [{ id: 'cr-things:' + pk, name: `Christopher Robin's things (${pk})`, icon: 'assets/img/icons/school-bag-56.webp', count: pk }] : [])]);
+  showBag();
+  // (on a snowy screen the cream HUD text sits on paper pills: cream on snow doesn't read)
+  const sn = !!G.stage?.snow; if (sn !== G.snowHud) { G.snowHud = sn; document.body.classList.toggle('snowy', sn); }
   noteMet(fs(), G.npcs);
   UI.setStreak(G.visit.streak);
 }
@@ -1342,7 +1363,7 @@ function update(dt) {
       for (const n of G.npcs) n.puppet.tick(clock);
       host.tick(clock);
       G.stage?.tick(clock.frame);
-      marks.update(G.loc?.type === 'path' && G.layout && !host.busy ? tales.doSpots(G.loc.place, G.ctrl === 'roo' ? 'roo' : null) : [], clock.frame, G.layout?.grid.deckAt);
+      marks.update(G.loc?.type === 'path' && G.layout && !host.busy ? [...tales.doSpots(G.loc.place, G.ctrl === 'roo' ? 'roo' : null), ...bagSpot()] : [], clock.frame, G.layout?.grid.deckAt);
       juice.step(clock.t);
       trackPrints();
       landings();

@@ -110,6 +110,13 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 body.big { --ts: 1.2; }
 .bubble.side::after { display: none; }
 #btnDo.idle { opacity: 0.55; }
+/* snow: the cream HUD text on paper pills, and the idle Do button more solid (cream on snow is about 1:1) */
+body.snowy #prompts { background: rgba(243, 232, 207, 0.92); color: var(--ink); text-shadow: none; border: 1px solid var(--edge); border-radius: 999px; padding: 4px 14px 4px 6px; box-shadow: 0 1px 4px rgba(40, 30, 20, 0.25); }
+body.snowy #prompts:empty { display: none; }
+body.snowy #prompts .key { background: #fbf4e2; }
+body.snowy #skipHint { background: rgba(243, 232, 207, 0.92); color: var(--ink); text-shadow: none; border: 1px solid var(--edge); border-radius: 999px; padding: 3px 14px 4px; opacity: 1; box-shadow: 0 1px 4px rgba(40, 30, 20, 0.25); }
+body.snowy #skipHint .key { background: #fbf4e2; }
+body.snowy #btnDo.idle { opacity: 0.85; }
 /* juice: a find flying to the journal, the journal giving a wobble */
 .flyer { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: 0 0 10px 3px rgba(255, 230, 150, 0.8); pointer-events: none; z-index: 30; }
 .flyer.icon { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 0; box-shadow: none; background: center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(255, 236, 170, 0.95)); }
@@ -171,6 +178,7 @@ gh-feedback { font-family: 'Patrick Hand', sans-serif; }
 .journal .sbhead h3 { margin: 0; font-size: 1.15em; }
 .journal .sbhead p { margin: 2px 0; }
 .journal .sbhead .star { margin-left: auto; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 0.85em; max-width: 120px; }
+.journal .sbhead .star span { text-wrap: balance; }
 .journal .sbhead .star img { width: 72px; height: 72px; object-fit: contain; }
 .journal .minstar { width: 22px; height: 22px; vertical-align: -4px; margin-left: 6px; }
 .journal .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 4px 6px; }

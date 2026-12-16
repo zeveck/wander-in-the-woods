@@ -41,7 +41,10 @@ export function loadModel(id) {
         root.updateWorldMatrix(true, true);
         if (isPuppet(m)) applyClay(root, { unit: UNIT, ...CLAY_OPTS });
         else applyClay(root, { still: true, boil: 0, unit: UNIT, ...CLAY_OPTS });
-        if (dustKind(m.kind)) dustObject(root);   // snow on top, on a snowy day (uSnow)
+        // (models.json tint: [r, g, b] multiplied into the mid-tone materials only, so a buckle or a string keeps its
+        // colour: the school-bag's leather made darker and redder, to read against the gate and the snow)
+        if (m.tint) root.traverse((o) => { for (const mt of o.isMesh ? [].concat(o.material) : []) { const c = mt.color; if (c && !mt.userData.tinted && Math.max(c.r, c.g, c.b) > 0.1 && Math.max(c.r, c.g, c.b) < (m.tintMax ?? 0.6)) { c.r *= m.tint[0]; c.g *= m.tint[1]; c.b *= m.tint[2]; mt.userData.tinted = true; } } });
+        if (dustKind(m.kind) && !m.noDust) dustObject(root);   // snow on top, on a snowy day (uSnow)
         smallPartsNoShadow(root);
         return { root, clips: gltf.animations || [], standIn: false };
       } catch (e) { console.warn(`model ${id}: ${e.message}; using a stand-in`); }
@@ -49,7 +52,7 @@ export function loadModel(id) {
     const root = standIn(id, m);
     if (isPuppet(m)) applyClay(root, { still: false, ...CLAY_OPTS });
     else applyClay(root, { still: true, boil: 0, ...CLAY_OPTS });
-    if (m && dustKind(m.kind)) dustObject(root);
+    if (m && dustKind(m.kind) && !m.noDust) dustObject(root);
     return { root, clips: [], standIn: true };
   })();
   cache.set(id, p);

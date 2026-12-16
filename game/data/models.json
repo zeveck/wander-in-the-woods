@@ -3386,6 +3386,8 @@
   },
   "school-bag": {
    "file": "school-bag.glb",
+   "noDust": true,
+   "tint": [0.86, 0.62, 0.56],
    "kind": "set",
    "height": 0.16,
    "standIn": {

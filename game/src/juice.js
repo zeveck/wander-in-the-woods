@@ -190,8 +190,9 @@ export function makeJuice(scene, { phone = false, reduce = () => false } = {}) {
 }
 
 // The find flies up into the journal icon (HTML), and the icon gives a little wobble.
-export function flyToJournal(from, colour = '#e8c060', icon = null) {
-  const target = document.getElementById('btnJournal');
+export function flyToJournal(from, colour = '#e8c060', icon = null, to = null) {
+  // (to: another element to fly into, such as the pocket at the top of the screen)
+  const target = to || document.getElementById('btnJournal');
   if (!target || !from) return;
   const r = target.getBoundingClientRect();
   const el = document.createElement('div');
