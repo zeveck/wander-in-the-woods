@@ -1406,7 +1406,7 @@ function render() {
     { const w = me(), h = w.puppet.holder; const cast = host.staging.active ? host.staging.actors.filter((a) => a.puppet && a.walker !== w && a.obj?.parent).map((a) => ({ pos: a.pos, y: a.obj.position.y, h: a.puppet.info?.height || 0.3 })) : [];
       // (and while a bubble is up: the friend speaking, and a tale's cast on this screen)
       if (UI.bubbleOpen()) for (const n of G.npcs) if (n.id === G.speaking || n.tale) cast.push({ pos: n.pos, y: n.puppet.holder.position.y, h: n.height });
-      occluder.update(cam.camera, h.parent ? { pos: w.pos, y: h.position.y, h: w.def.height } : null, G.stage?.pieces, G.npcs, rdt, host.staging.active, cast); }
+      occluder.update(cam.camera, h.parent ? { pos: w.pos, y: h.position.y, h: w.def.height, holder: h } : null, G.stage?.pieces, G.npcs, rdt, host.staging.active, cast); }
     overlays();
   } else if (G.title) for (const p of G.title.cast) p.place(p.holder.position.x, p.holder.position.z);
   lens.render(clock.frame);

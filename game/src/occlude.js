@@ -1,5 +1,6 @@
 // occlude.js: anything taller that comes between the camera and the player's friend (a set piece, a tree, a
-// house, another friend) fades to 30% while it does, and back when it doesn't ("Screens and the stage").
+// house) fades to 30% while it does, and back when it doesn't ("Screens and the stage"). Other friends never fade;
+// the player's own friend fades, as one figure, when they hide the face of a friend a moment is about.
 // A faded thing gets its own see-through copies of its materials (the clay shader kept), swapped back once it is
 // solid again, so the set stays opaque (and cheap) the rest of the time.
 
@@ -62,7 +63,7 @@ export function makeOccluder() {
     }
   }
 
-  // camera: the play camera. who: { pos:[x,z], y, h } the player's friend. pieces: the stage's set pieces.
+  // camera: the play camera. who: { pos:[x,z], y, h, holder } the player's friend. pieces: the stage's set pieces.
   // npcs: [{ pos, height, puppet }]. dt: seconds since the last call.
   // staged: a staged moment is on (its own shot): then only a tree's crown may fade; a bridge, a house or any other
   // set piece stays solid, so the moment reads (Eeyore drifting out from under the bridge, not lying on a ghost of it)
@@ -118,18 +119,32 @@ export function makeOccluder() {
         if (staged && pc.kind !== 'tree') continue;
         if (blocks(o, true)) want.set(o, FADED);
       }
-      // (in a staged moment no friend is ever faded: they are what the moment is about)
-      if (!staged) for (const n of npcs || []) {
-        const o = n.puppet?.holder; if (!o || !o.parent) continue;
-        if (n.pos[1] < who.pos[1] + 0.03 || n.height < who.h * 0.6) continue;
-        if (blocks(o, false)) want.set(o, FADED);
+      // (no other friend is ever faded, anywhere: in a staged moment, waiting for a tale's step or met by chance,
+      // they are what you came to see; a see-through Heffalump at Piglet's door is a ghost)
+    }
+    // The one puppet that may fade is the player's friend, as a whole figure (the skinned depth twin): when they
+    // stand between the camera and the head of a friend the moment is about (a staged actor, or the one speaking)
+    if (who?.holder?.parent && cast.length) {
+      const eye = camera.getWorldPosition(new THREE.Vector3()), o = who.holder;
+      box.setFromObject(o, false);
+      for (const c of cast) {
+        if (who.pos[1] < c.pos[1] + 0.05) continue;   // only from in front (nearer the camera)
+        let hit = false;
+        for (const k of [0.75, 0.92]) {
+          const p = new THREE.Vector3(c.pos[0], c.y + c.h * k, c.pos[1]);
+          to.copy(p).sub(eye); const len = to.length(); to.divideScalar(len);
+          ray.set(eye, to); ray.far = len - 0.04;
+          if (!ray.ray.intersectsBox(box)) continue;
+          if (ray.intersectObject(o, true).some((h) => h.object.isMesh && !h.object.isSprite && h.object.visible && h.distance < len - 0.04)) { hit = true; break; }
+        }
+        if (hit) { want.set(o, 0.45); break; }
       }
     }
     // ease every faded thing toward what it should be now; anything gone from the screen is put back at once
     for (const o of want.keys()) if (!state.has(o)) state.set(o, { a: 1 });
     for (const [o, s] of state) {
       const target = want.get(o) ?? 1;
-      const gone = !o.parent || (!(pieces || []).includes(o) && !(npcs || []).some((n) => n.puppet?.holder === o));
+      const gone = !o.parent || (!(pieces || []).includes(o) && o !== who?.holder);
       const a = gone ? 1 : target < s.a ? Math.max(target, s.a - RATE * dt) : Math.min(target, s.a + RATE * dt);
       if (a !== s.a || gone) setOpacity(o, s, a);
       if (a >= 0.999) state.delete(o);
