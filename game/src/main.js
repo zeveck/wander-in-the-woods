@@ -485,8 +485,9 @@ function say(lines) {
 function think(text) { say([{ who: G.friend, text, thought: true }]); }
 function nextLine() {
   const l = G.lines.shift();
-  if (!l) { UI.hideBubble(); G.bubbleSince = null; return; }
+  if (!l) { UI.hideBubble(); G.bubbleSince = null; G.speaking = null; return; }
   const who = l.who;
+  G.speaking = l.thought ? null : who;
   const name = FR[who]?.name || W.npcs[who]?.name || '';
   if (!l.thought) audio.pip(FR[who]?.pip || W.npcs[who]?.pip || 'music-box');
   const speaker = () => {
@@ -1318,6 +1319,7 @@ function soundNote() {
   if (soundNoteEl) soundNoteEl.hidden = !show;
 }
 function update(dt) {
+  G.sinceRender = (G.sinceRender || 0) + dt;
   input.poll(dt);
   soundNote();
   if (input.take('mute')) { G.save.settings.mute = !G.save.settings.mute; writeSave(G.save); audio.setSettings(G.save.settings); muteIcon(); }
@@ -1368,8 +1370,14 @@ function render() {
   if (G.screen === 'play' && G.player) {
     G.player.draw(); G.roo?.draw();
     for (const n of G.npcs) n.puppet.place(n.pos[0], n.pos[1], G.layout.grid.deckAt(n.pos[0], n.pos[1]) + (n.y || 0));
-    cam.update(me().pos, 1 / 60, false, me().flying ? 0 : me().y || 0);
-    { const w = me(), h = w.puppet.holder; occluder.update(cam.camera, h.parent ? { pos: w.pos, y: h.position.y, h: w.def.height } : null, G.stage?.pieces, G.npcs, 1 / 60, host.staging.active); }
+    // (eased by the time since the last frame drawn: one a frame in play; the play-test's stepped frames, drawn once
+    // at the end, get the whole of it, so its screenshots show the tale shot and the fades as a player sees them)
+    const rdt = Math.min(1, G.sinceRender || 1 / 60); G.sinceRender = 0;
+    cam.update(me().pos, rdt, false, me().flying ? 0 : me().y || 0);
+    { const w = me(), h = w.puppet.holder; const cast = host.staging.active ? host.staging.actors.filter((a) => a.puppet && a.walker !== w && a.obj?.parent).map((a) => ({ pos: a.pos, y: a.obj.position.y, h: a.puppet.info?.height || 0.3 })) : [];
+      // (and while a bubble is up: the friend speaking, and a tale's cast on this screen)
+      if (UI.bubbleOpen()) for (const n of G.npcs) if (n.id === G.speaking || n.tale) cast.push({ pos: n.pos, y: n.puppet.holder.position.y, h: n.height });
+      occluder.update(cam.camera, h.parent ? { pos: w.pos, y: h.position.y, h: w.def.height } : null, G.stage?.pieces, G.npcs, rdt, host.staging.active, cast); }
     overlays();
   } else if (G.title) for (const p of G.title.cast) p.place(p.holder.position.x, p.holder.position.z);
   lens.render(clock.frame);

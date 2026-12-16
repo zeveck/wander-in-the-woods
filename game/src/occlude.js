@@ -66,8 +66,29 @@ export function makeOccluder() {
   // npcs: [{ pos, height, puppet }]. dt: seconds since the last call.
   // staged: a staged moment is on (its own shot): then only a tree's crown may fade; a bridge, a house or any other
   // set piece stays solid, so the moment reads (Eeyore drifting out from under the bridge, not lying on a ghost of it)
-  function update(camera, who, pieces, npcs, dt, staged = false) {
+  // cast: the other puppets a moment is about ({ pos, y, h }: a staged moment's actors, and a friend who is speaking):
+  // a tree's crown in front of one of their heads fades too (the Heffalump behind the pine at the Six Pine Trees,
+  // Christopher Robin on his branch); only trees, never a puppet or another piece.
+  function update(camera, who, pieces, npcs, dt, staged = false, cast = []) {
     const want = new Map();
+    if (cast.length) {
+      const eye = camera.getWorldPosition(new THREE.Vector3());
+      for (const c of cast) {
+        const pts = [0.55, 0.8, 0.95].map((k) => new THREE.Vector3(c.pos[0], c.y + c.h * k, c.pos[1]));
+        for (const o of pieces || []) {
+          const pc = o.userData.piece;
+          if (!o.visible || !pc || pc.dressing || pc.kind !== 'tree' || want.has(o) || pc.at[1] < c.pos[1] - 0.25) continue;
+          box.setFromObject(o, false);
+          if (box.max.y < c.y + c.h * 0.5) continue;
+          for (const p of pts) {
+            to.copy(p).sub(eye); const len = to.length(); to.divideScalar(len);
+            ray.set(eye, to); ray.far = len - 0.04;
+            if (!ray.ray.intersectsBox(box)) continue;
+            if (ray.intersectObject(o, true).some((h) => h.object.isMesh && !h.object.isSprite && h.distance < len - 0.04)) { want.set(o, FADED); break; }
+          }
+        }
+      }
+    }
     if (who) {
       const eye = camera.getWorldPosition(new THREE.Vector3());
       // aloft (floating, perched, flying): whatever he holds above him (a balloon) must be seen too, and a crown

@@ -3807,6 +3807,7 @@
       ]
     },
     "woozle-peek": {
+      "shot": 0,
       "ops": [
         {"t": 0.2, "who": "woozle", "model": "woozle", "at": [-0.45, -0.56], "clip": "sniff", "face": 0.5},
         {"t": 0.2, "who": "@you", "face": [-0.45, -0.56]},
