@@ -1,28 +1,28 @@
-enchanted-place e:1.5 s:3.5 w:2.1
-six-pines n:1.6 e:3.3 s:3.3 w:1.2
-heffalump-trap n:3.4 e:4.3 s:3.9 w:1.2
-big-stones e:1.4
-tall-pine n:2.2 e:1.5 s:4.0 w:1.9
+enchanted-place e:1.5 s:3.6 w:2.2
+six-pines n:1.7 e:3.4 s:3.4 w:1.6
+heffalump-trap n:3.4 e:4.3 s:3.8 w:1.2
+big-stones e:1.1
+tall-pine n:2.2 e:2.3 s:4.1 w:1.8
 north-pole n:3.3 s:3.5 w:1.8
-owls-house n:2.5 e:4.0 s:2.1 w:2.0
-hundred-acre-wood n:1.4 e:1.6 s:4.0 w:1.7
-bee-tree n:2.5 e:1.5 s:3.6 w:1.7
-christopher-robins n:1.0 e:4.2 s:3.1 w:1.8
-rabbits-house n:2.3 e:4.2 s:1.0 w:2.0
-stream-head n:3.0 s:3.6 w:1.2
-spinney n:1.7 e:4.3 s:1.0 w:1.2
-piglets-house n:2.7 e:4.1 s:1.0 w:1.9
-pooh-house n:3.1 e:5.0 s:4.2 w:1.8
-sandy-pit n:3.3 e:4.3 s:4.0 w:1.2
-kangas-house n:1.9 e:4.4 s:1.1 w:1.6
-stream-bend n:2.9 e:1.1 s:3.9 w:1.2
+owls-house n:2.5 e:3.9 s:3.6 w:2.0
+hundred-acre-wood n:1.5 e:1.1 s:3.9 w:1.8
+bee-tree n:2.4 e:4.3 s:3.5 w:1.7
+christopher-robins n:2.3 e:4.3 s:1.6 w:1.8
+rabbits-house n:2.3 e:4.1 s:4.7 w:2.0
+stream-head n:3.0 s:3.6 w:1.7
+spinney n:1.7 e:4.3 s:1.0 w:2.1
+piglets-house n:2.7 e:4.1 s:3.6 w:1.9
+pooh-house n:3.1 e:4.8 s:3.6 w:1.8
+sandy-pit n:3.3 e:4.3 s:4.1 w:2.1
+kangas-house n:1.9 e:4.5 s:3.5 w:1.6
+stream-bend n:2.8 e:1.1 s:3.9 w:1.9
 the-island w:1.1
 bramble-hollow n:1.3
-floody-place n:2.9 e:2.5 s:4.0 w:1.2
+floody-place n:2.8 e:2.4 s:4.1 w:2.0
 pooh-corner n:2.0 e:1.5 s:3.4 w:1.7
-gorse-bush n:1.8 e:1.4 s:4.0 w:1.9
-relations n:1.9 e:1.4 s:3.8 w:2.0
-pine-wood n:2.9 e:1.5 s:4.0 w:2.1
-poohsticks-bridge e:4.1 w:1.5
-gloomy-place n:3.3 e:1.5 s:1.0 w:1.8
-thistle-field w:3.1
+gorse-bush n:1.9 e:5.1 s:4.0 w:1.9
+relations n:2.0 e:5.1 s:3.8 w:2.0
+pine-wood n:2.9 e:4.2 s:4.0 w:2.1
+poohsticks-bridge e:5.9 w:1.6
+gloomy-place n:3.4 e:1.4 s:1.0 w:1.8
+thistle-field w:3.2

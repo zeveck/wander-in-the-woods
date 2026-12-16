@@ -6,10 +6,19 @@
 import * as THREE from 'three';
 
 const FADED = 0.3, RATE = 1 / 0.25;   // fade in a quarter of a second
-const DEPTH = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true });
-DEPTH.userData.shared = true;
 const ray = new THREE.Raycaster(), box = new THREE.Box3(), v = new THREE.Vector3(), to = new THREE.Vector3();
 
+// The depth-only twin's material: the clay material itself with colour off, so the clay shader moves its
+// vertices exactly as it moves the faded copy's (lumps, boil). A plain depth material sat a hair off the clay
+// surface, and the faded copy lost the depth test in patches: a friend drew as a scatter of shards.
+function depthMaterial(m) {
+  const d = m.clone();
+  d.onBeforeCompile = m.onBeforeCompile;
+  d.customProgramCacheKey = m.customProgramCacheKey;
+  d.userData = m.userData;
+  d.colorWrite = false; d.depthWrite = true; d.transparent = true; d.opacity = 1;
+  return d;
+}
 function fadeMaterial(m) {
   const f = m.clone();
   // clone() doesn't carry the clay shader hooks: keep them, so it still looks like clay
@@ -35,7 +44,12 @@ export function makeOccluder() {
         // a depth-only twin drawn first, so only the nearest surface of a faded thing shows (a crown of many
         // blobs fades as one, not as layers of thirty per cent)
         let twin = null;
-        if (!o.isSkinnedMesh) { twin = new THREE.Mesh(o.geometry, DEPTH); twin.renderOrder = 3; twin.visible = false; twin.userData.shared = true; twin.raycast = () => {}; o.add(twin); }
+        // (a puppet's skinned mesh gets a skinned twin on the same skeleton, so a faded friend is one see-through
+        // figure, never a scatter of overlapping shards)
+        const dm = Array.isArray(orig) ? mats.map(depthMaterial) : depthMaterial(orig);
+        if (o.isSkinnedMesh) { twin = new THREE.SkinnedMesh(o.geometry, dm); twin.bind(o.skeleton, o.bindMatrix); twin.bindMode = o.bindMode; }
+        else twin = new THREE.Mesh(o.geometry, dm);
+        twin.renderOrder = 3; twin.visible = false; twin.userData.shared = true; twin.raycast = () => {}; twin.frustumCulled = false; o.add(twin);
         s.meshes.push({ mesh: o, orig, twin, fade: Array.isArray(orig) ? mats.map(fadeMaterial) : fadeMaterial(orig) });
       });
     }
@@ -83,7 +97,8 @@ export function makeOccluder() {
         if (staged && pc.kind !== 'tree') continue;
         if (blocks(o, true)) want.set(o, FADED);
       }
-      for (const n of npcs || []) {
+      // (in a staged moment no friend is ever faded: they are what the moment is about)
+      if (!staged) for (const n of npcs || []) {
         const o = n.puppet?.holder; if (!o || !o.parent) continue;
         if (n.pos[1] < who.pos[1] + 0.03 || n.height < who.h * 0.6) continue;
         if (blocks(o, false)) want.set(o, FADED);

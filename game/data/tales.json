@@ -4764,20 +4764,22 @@
     },
     "haycorn-tea": {
       "shot": 0.4,
+      "dur": 3.6,
       "ops": [
-        {"t": 0, "who": "@you", "face": "stand:heffalump", "clip": "give"},
+        {"t": 0, "who": "@you", "to": [0.3, 0.26], "dur": 0.6},
+        {"t": 0.6, "who": "@you", "face": "stand:heffalump", "clip": "give"},
         {
-          "t": 0.4,
+          "t": 0.7,
           "who": "nut",
           "model": "haycorn",
           "attach": "heffalump",
           "node": "TrunkTip",
           "off": [0, 0, 0]
         },
-        {"t": 0.6, "who": "heffalump", "clip": "eat"},
-        {"t": 1.6, "cue": "haycorn-crunch"},
-        {"t": 1.7, "who": "nut", "hide": true},
-        {"t": 2.4, "who": "heffalump", "clip": "talk"}
+        {"t": 0.9, "who": "heffalump", "clip": "eat"},
+        {"t": 1.9, "cue": "haycorn-crunch"},
+        {"t": 2, "who": "nut", "hide": true},
+        {"t": 2.7, "who": "heffalump", "clip": "talk"}
       ]
     },
     "heffalump-goes": {

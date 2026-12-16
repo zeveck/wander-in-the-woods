@@ -16,7 +16,7 @@
     "water": [0.2, 0.15],
     "visitor": [0.1, 0.1],
     "kanga": [0.3, 0.05],
-    "heffalump": [0.72, -0.08]
+    "heffalump": [0.66, 0.3]
   },
   "pieces": [
     {"model": "piglet-house", "at": [-0.55, -0.6], "role": "house"},

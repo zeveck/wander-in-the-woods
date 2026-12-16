@@ -517,6 +517,8 @@ function bubbleAvoid(sp) {
   for (const w of [G.player, G.roo]) if (w && w.puppet.holder.parent) out.push({ ...screenBox(w.pos, w.puppet.holder.position.y, w.def.height, w.def.height < 0.3 ? 1 : 0.6), weight: self(w.pos) ? 3 : 40, friend: !self(w.pos), self: self(w.pos) });
   for (const n of G.npcs) out.push({ ...screenBox(n.pos, n.puppet.holder.position.y, n.height, 0.6), weight: self(n.pos) ? 3 : 40, friend: !self(n.pos), self: self(n.pos) });
   for (const f of G.finds) if (f.obj.visible) out.push(screenBox(f.at, f.y || 0, 0.12, 1.2));
+  // a staged moment's own props on the ground (the treasure row laid out on the grass): the bubble keeps off them
+  if (host.staging.active) for (const a of host.staging.actors) if (a.own && !a.puppet && a.obj?.visible && a.obj.parent && a.pos) out.push({ ...screenBox(a.pos, a.y || 0, 0.06, 1.4), weight: 20 });
   if (sp && G.stage) {
     for (const o of G.stage.pieces) {
       const pc = o.userData.piece; if (!pc || pc.dressing || pc.kind === 'tree') continue;
@@ -1431,7 +1433,10 @@ window.__game = {
   quiet: (on = true) => { G.quiet = on; },
   // wait (by stepping) until a screen change has finished
   settle: async (max = 400) => { G.frozen = true; for (let i = 0; i < max && (G.trans || !G.stage); i++) { update(1 / 60); if (G.trans?.phase === 'wait') await new Promise((r) => setTimeout(r, 20)); } if (!G.quiet) render(); return window.__game.state(); },
-  goTo: async (placeId, edge = null) => { if (G.ctrl === 'roo') rooIn(); tales.onLeave(); G.visit.streak = 0; G.visit.N = 0; G.visit.departure = null; await enter({ type: 'path', place: placeId }, edge); tales.onEnter({ type: 'path', place: placeId }); if (!G.quiet) render(); return window.__game.state(); },
+  goTo: async (placeId, edge = null) => { if (G.ctrl === 'roo') rooIn(); tales.onLeave();
+    // as a real exit does: the last screen's thoughts (an offer, an arrival) don't follow him to the next
+    UI.hideBubble(); G.lines = []; for (let i = host.queue.length - 1; i >= 0; i--) { const b = host.queue[i]; if (b.say && Object.keys(b).length === 1 && b.say.every((l) => l.thought)) host.queue.splice(i, 1); }
+    G.visit.streak = 0; G.visit.N = 0; G.visit.departure = null; await enter({ type: 'path', place: placeId }, edge); tales.onEnter({ type: 'path', place: placeId }); if (!G.quiet) render(); return window.__game.state(); },
   setFriend: async (id, carryOn = false) => { UI.closeAll(); await startFriend(id, { carryOn }); if (!G.quiet) render(); return window.__game.state(); },
   seed: (n) => { G.seedOverride = n; if (G.friend) G.visit = visitOf(newVisit({ seed: n, friend: G.friend })); return n; },
   exit: async (dir) => { onExit(dir); return window.__game.settle(); },
