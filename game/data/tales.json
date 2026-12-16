@@ -3933,7 +3933,7 @@
       "ops": [
         {"t": 0, "who": "eeyore", "model": "eeyore", "at": [1.6, 0.05], "stay": true},
         {"t": 0, "who": "eeyore", "to": "stand:eeyore", "dur": 3, "clip": "walk"},
-        {"t": 0.4, "who": "robin", "model": "robin", "at": [0.15, 1.15], "stay": true},
+        {"t": 0.4, "who": "robin", "model": "robin", "at": [-0.75, 1.15], "stay": true},
         {"t": 0.4, "who": "robin", "to": "stand:robin", "dur": 2.4, "clip": "walk"},
         {"t": 3.2, "who": "eeyore", "clip": "sigh"},
         {"t": 5.2, "who": "eeyore", "clip": "cheer"},
