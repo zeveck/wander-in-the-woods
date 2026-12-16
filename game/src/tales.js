@@ -268,6 +268,15 @@ export function makeTales(W, G) {
     const pri = priority();
     // a lead-in visitor stays at your door until you set off
     if (H.visitor) claim(H.visitor.by, { at: G.home(), stand: 'visitor' }, 'lead-in', H.visitor.tale);
+    // the cast of the step just played stays until you walk off, before any other tale can call them away (Pooh at
+    // Poohsticks Bridge, whose lead-in for tale 2 wants him at the Heffalump Trap, says it there, not off screen);
+    // only that tale's own next step may move them
+    const lingerOwn = H.linger && st(H.linger.id)?.state === 'open' ? castOf(H.linger.id) : {};
+    if (H.linger) for (const [role, c] of Object.entries(H.linger.cast)) {
+      if (lingerOwn[role]) continue;
+      const npc = role === 'partner' ? partnerOf(H.linger.id) : role;
+      if (npc && !at[npc]) claim(npc, c, 'lingering', null);
+    }
     pri.forEach((id) => {
       const cast = castOf(id);
       for (const [role, c] of Object.entries(cast)) {

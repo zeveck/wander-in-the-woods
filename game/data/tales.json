@@ -3388,16 +3388,21 @@
           ],
           "actions": [
             {"stage": "snow-tracks"},
+            {
+              "say": [
+                {"who": "pooh", "line": "A third animal has joined the other two!"},
+                {
+                  "who": "piglet",
+                  "line": "I think that I have just remembered something. I have just remembered something that I forgot to do yesterday and shan't be able to do to-morrow. You'll be quite safe with Christopher Robin. Good-bye."
+                }
+              ]
+            },
             {"unfollow": true},
+            {"stage": "piglet-hurries-off"},
             {"stage": "robin-branch-snow"},
             {"stage": "woozle-peek"}
           ],
           "say": [
-            {"who": "pooh", "line": "A third animal has joined the other two!"},
-            {
-              "who": "piglet",
-              "line": "I think that I have just remembered something. I have just remembered something that I forgot to do yesterday and shan't be able to do to-morrow. You'll be quite safe with Christopher Robin. Good-bye."
-            },
             {
               "who": "robin",
               "line": "Silly old Bear, what were you doing? First you went round the spinney twice by yourself, and then Piglet ran after you and you went round again together, and then you were just going round a fourth time..."
@@ -4894,6 +4899,12 @@
         {"t": 0.4, "puff": "by:tigger, 0, 0"},
         {"t": 1.4, "who": "tigger", "clip": "flinch"},
         {"t": 1.7, "who": "flump", "hide": true}
+      ]
+    },
+    "piglet-hurries-off": {
+      "ops": [
+        {"t": 0, "who": "piglet", "to": [1.75, 0.25], "dur": 2.2, "clip": "run"},
+        {"t": 0.3, "who": "@you", "face": [1.6, 0.25]}
       ]
     }
   }
