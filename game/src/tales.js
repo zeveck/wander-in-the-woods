@@ -169,11 +169,22 @@ export function makeTales(W, G) {
   // ---------------------------------------------------------------- tale states
   // needsDone: ids that must be done first (ids not in this friend's order are ignored)
   const needsMet = (id, ord = order()) => (tale(id)?.needsDone || []).every((n) => !ord.includes(n) || isDone(n));
+  // While a weather tale is open, or snow lies for a tale (17's snow through 6), nothing further down the order
+  // opens: no lead-in, no offer on arriving, no "speaking of which". (Weather tales never stack, and 17 comes
+  // directly before 6.) -> the order index nothing may open beyond, or Infinity
+  function weatherCap(ord = order()) {
+    let cap = Infinity;
+    for (const id of ord) if (st(id)?.state === 'open' && isWeather(id)) cap = Math.min(cap, ord.indexOf(id));
+    const w = weather();
+    if (w?.until === 'tale' && w.tale && ord.includes(w.tale)) cap = Math.min(cap, ord.indexOf(w.tale));
+    return cap;
+  }
+  const beyondWeather = (id, ord = order()) => ord.indexOf(id) > weatherCap(ord);
   const nextClosed = () => {
     const ord = order();
     return ord.find((id) => {
       const t = tale(id);
-      if (!t || !forMe(t) || st(id) || t.stub || !needsMet(id, ord)) return false;
+      if (!t || !forMe(t) || st(id) || t.stub || !needsMet(id, ord) || beyondWeather(id, ord)) return false;
       if (t.requiresAllDone) return ord.every((o) => o === id || !tale(o) || !forMe(tale(o)) || isDone(o) || isBonus(T, fs(), o));
       return true;
     }) || null;
@@ -476,6 +487,7 @@ export function makeTales(W, G) {
       for (const id of order()) {
         const t = tale(id);
         if (!t || st(id) || !forMe(t) || t.stub || (t.place !== place) || !needsMet(id) || fs().restDay === (fs().day || 1)) continue;
+        if (beyondWeather(id)) break;
         if (t.weather || t.requiresAllDone) { if (t.notYet) beats.push({ say: [{ who: me(), text: fill(t.notYet, vars({})), thought: true }] }); break; }
         const offer = offerOf(id);
         if (offer) { H.offered = { id, place }; beats.push({ say: [{ who: me(), text: fill(offer, vars()), thought: true }] }); offered = true; }
@@ -850,7 +862,7 @@ export function makeTales(W, G) {
 
   return {
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); },
-    emit, open, current, nextClosed, leadIn, offerOf, order, needsMet, weatherWaits, weather, snowing, isWeather, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
+    emit, open, current, nextClosed, beyondWeather, leadIn, offerOf, order, needsMet, weatherWaits, weather, snowing, isWeather, onEnter, onLeave, onDo, onKnack, onTalk, onFound, onMove, onMorning, doTarget, doSpots,
     whereNext, whereNextInfo, npcsAt, placement, whereIs, npcHome, stepOf, openIds, tale, steps, perchFor, sources, toys,
     partner: partnerOf, isDone, flags, resolvePlace, itemOf,
     route,

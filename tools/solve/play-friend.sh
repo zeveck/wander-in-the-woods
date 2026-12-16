@@ -16,10 +16,13 @@ $PW eval "() => { $(cat "$ROOT/tools/solve/solver.js")
  return 1; }" >/dev/null
 ev "g.clearSave(); g.quiet(true); g.seed($SEED); await g.setFriend('$F'); return 1" >/dev/null
 TALES=$(node --input-type=module -e "import { resolvedOrder } from '$ROOT/game/src/tales.js'; import fs from 'fs'; const T=JSON.parse(fs.readFileSync('$ROOT/game/data/tales.json','utf8')); console.log(JSON.stringify(resolvedOrder(T,'$F',null).filter(id=>T.tales[id]&&(T.tales[id].for==='all'||T.tales[id].for.includes('$F')))))")
+NEEDS=$(node -e "const T=JSON.parse(require('fs').readFileSync('$ROOT/game/data/tales.json','utf8')); console.log(JSON.stringify(Object.fromEntries(Object.entries(T.tales).filter(([,t])=>t.needsDone).map(([k,t])=>[k,t.needsDone]))))")
 n=0; : > "$ROOT/tools/solve/$F.log"
 for i in $(seq 1 120); do
-  r=$(ev "const r = await __solve.run({ tales: $TALES, max: 400, pause: $PAUSE }); return r")
-  st=$(echo "$r" | python3 -c "import sys,json; d=json.loads(json.loads(sys.stdin.read())); print('done' if d.get('done') else ('paused:'+d['paused']) if d.get('paused') else 'stuck'); print(d.get('shortcuts'), file=sys.stderr)" 2>"$TMP/sc.txt")
+  r=$(ev "const r = await __solve.run({ tales: $TALES, needs: $NEEDS, max: 400, pause: $PAUSE }); return r")
+  st=$(echo "$r" | python3 -c "import sys,json; d=json.loads(json.loads(sys.stdin.read())); print('done' if d.get('done') else ('paused:'+d['paused']) if d.get('paused') else ('FAILED: '+d['error']) if d.get('error') else 'stuck'); print(d.get('shortcuts'), file=sys.stderr)" 2>"$TMP/sc.txt")
+  # a detour (a tale opened out of order) fails the run at once
+  if [[ $st == FAILED* ]]; then ev "return __solve.log" | python3 -c "import sys,json; print('\n'.join(json.loads(json.loads(sys.stdin.read()))))" >> "$ROOT/tools/solve/$F.log"; echo "$F: $st after $i runs"; exit 1; fi
   if [[ $st == paused:* ]]; then
     retry=0
     n=$((n+1)); name=${st#paused:}

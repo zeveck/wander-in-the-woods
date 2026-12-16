@@ -11,6 +11,7 @@
 //   4. Interrupted: the save is written and read back (a new engine, nothing kept in memory) every few moves.
 //   5. The weather: never two at once; snow keyed on the day (a resume at home without a night changes nothing);
 //      needsDone never broken; the snow rhythm skips 12 and 13.
+//   8. No tale opens further down the order than an open weather tale (every place, friend and stand, every step).
 //   6. Old saves (tools/fixtures/old-saves, made by the game before Change 1): each loads through fillSave and plays
 //      on to the end of its friend's resolved order, with the right next tale.
 // A tale that can't be finished, a hint that leads nowhere, or a run that goes round in circles is an error.
@@ -63,6 +64,12 @@ function makeGame(friend, seed, save = null) {
     const ord = resolvedOrder(T, friend, g.fs());
     const miss = (T.tales[id]?.needsDone || []).filter((n) => ord.includes(n) && g.fs().tales[n]?.state !== 'done');
     if (miss.length) err(`${friend}: tale ${id} opened before ${miss.join(', ')} was done`);
+    // and nothing further down the order than an open weather tale (or the tale 17's snow lies for) ever opens
+    const i = ord.indexOf(id);
+    const wx = ord.filter((o) => o !== id && T.tales[o]?.weather && g.fs().tales[o]?.state === 'open' && ord.indexOf(o) < i).map((o) => `weather tale ${o}`);
+    const w = g.fs().weather;
+    if (!T.tales[id]?.weather && w?.until === 'tale' && w.tale && w.tale !== id && ord.includes(w.tale) && ord.indexOf(w.tale) < i) wx.push(`the snow for ${w.tale}`);
+    if (wx.length) { g.outOfOrder = (g.outOfOrder || 0) + 1; err(`${friend}: tale ${id} opened out of order during ${wx.join(', ')}`); }
   });
   g.rng = rng;
   g.G = G;
@@ -388,6 +395,38 @@ for (const f of FRIENDS) {
     if (snowy < 5 || snowy > 7) err(`${f}: ${snowy} rhythm snows in 30 mornings (every fifth morning wanted)`);
     runs++;
     if (VERBOSE) console.log(`${f} ${id}: ${snowy} rhythm snows in 30 mornings`);
+  }
+  // 8. During each weather tale (at every one of its steps, and for 17 through 6 while its snow lies): every place,
+  // every friend there talked to, every stand Done and Knacked, and a morning: nothing further down the order opens
+  // (the open hook above counts any that does).
+  for (const wid of mine.filter(isWx)) {
+    const spans = [wid, ...(T.tales[wid].snowUntil && mine.includes(T.tales[wid].snowUntil) ? [T.tales[wid].snowUntil] : [])];
+    for (const tid of spans) {
+      const nSteps = (T.tales[tid].variants?.[f]?.steps || T.tales[tid].steps || []).length;
+      for (let k = 0; k < nSteps; k++) {
+        const g = start(f, 300 + k);
+        g.forced = true;
+        for (const o of Object.keys(g.fs().tales)) delete g.fs().tales[o];
+        g.fs().variants = {}; g.fs().weather = null; g.fs().current = null;
+        for (const o of mine) { if (o === tid) break; g.fs().tales[o] = { state: 'done', step: 0, n: {} }; }
+        if (tid !== wid) g.fs().tales[wid] = { state: 'done', step: 0, n: {} };
+        g.T.open(tid, null, { silent: true });
+        if (tid !== wid) g.fs().weather = { kind: 'snow', until: 'tale', tale: tid, day: g.fs().day || 1 };
+        g.fs().tales[tid].step = k; g.fs().current = tid;
+        g.forced = false;
+        const before = g.outOfOrder || 0;
+        for (const p of W.data.places.places) {
+          if (!goTo(g, p)) continue;
+          if (g.fs().tales[tid]?.state !== 'open') break;
+          for (const n of g.T.npcsAt(g.loc)) talkTo(g, n.id);
+          for (const s of Object.keys(W.place[p].stands || {})) { doAt(g, s); knackAt(g, s); }
+          if (g.fs().tales[tid]?.state !== 'open') break;
+        }
+        if (g.fs().tales[tid]?.state === 'open') morning(g);
+        runs++;
+        if ((g.outOfOrder || 0) > before && VERBOSE) console.log(`${f}: out of order during ${tid} step ${k}`);
+      }
+    }
   }
   if (!VERBOSE) process.stdout.write(`${f} ok (${((Date.now() - t0) / 1000).toFixed(1)} s)\n`);
 }

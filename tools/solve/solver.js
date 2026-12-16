@@ -110,11 +110,28 @@
     shortcuts++; log.push('?? ' + JSON.stringify(i));
   }
   // pause: stop (with the stage on screen) when a staged moment has run that long, for a screenshot; run again to go on
-  async function run({ tales = null, max = 300, pause = 0 } = {}) {
+  // A tale that opens while an earlier one in the friend's order is still unstarted (and could start: its needsDone
+  // are done) is a detour, such as a lead-in taken in the middle of a weather tale: the run fails on it.
+  let seen = null;
+  function outOfOrder(tales, needs) {
+    const now = S().tales;
+    if (!tales || !seen) { seen = new Set(Object.keys(now)); return null; }
+    for (const id of Object.keys(now)) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const i = tales.indexOf(id); if (i < 0) continue;
+      const skipped = tales.slice(0, i).filter((o) => !now[o] && (needs[o] || []).every((n) => !tales.includes(n) || now[n]?.state === 'done'));
+      if (skipped.length) return `tale ${id} opened before ${skipped.join(', ')}`;
+    }
+    return null;
+  }
+  async function run({ tales = null, needs = {}, max = 300, pause = 0 } = {}) {
     g.quiet(true); pauseAt = pause; paused = null;
     const want = () => (tales || Object.keys(S().tales));
     for (let k = 0; k < max; k++) {
       const st = S();
+      const ooo = outOfOrder(tales, needs);
+      if (ooo) { log.push('OUT OF ORDER: ' + ooo); return { done: false, error: ooo, log: log.slice(-12), shortcuts }; }
       if (want().every((id) => st.tales[id]?.state === 'done')) return { done: true, moves: k, log, shortcuts };
       try { if (st.stage || st.taleBusy || st.bubble) await settle(); else await act(); }
       catch (e) { if (e.message === 'PAUSED') return { done: false, paused, log: log.slice(-6), shortcuts }; throw e; }

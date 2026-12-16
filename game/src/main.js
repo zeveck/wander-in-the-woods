@@ -714,7 +714,10 @@ function doTarget() {
   if (close) return { kind: 'find', find: close, label: 'Pick up' };
   // right at your own door: bed (or a rest), even with a friend standing by or a toy beside it
   const atDoor = G.loc.type === 'path' && G.loc.place === homeOf() && G.ctrl === 'player' && dist(G.layout.stands.door || G.layout.start, p) < 0.16;
-  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t && !(atDoor && (t.kind === 'toy' || t.kind === 'offer'))) return { kind: 'tale', label: t.label || 'Do' }; }
+  // (an offer is for the whole screen: a friend beside you is talked to instead, so a step's talk line for them,
+  // like tale 17's "Warm, Rabbit?", wins over a lead-in; and talking to the offer's own friend takes it)
+  const npcClose = G.npcs.some((n) => dist(n.pos, p) < 0.42);
+  if (G.loc.type === 'path') { const t = tales.doTarget(G.loc.place, p, G.ctrl === 'roo' ? 'roo' : null); if (t && !(atDoor && (t.kind === 'toy' || t.kind === 'offer')) && !(npcClose && t.kind === 'offer')) return { kind: 'tale', label: t.label || 'Do' }; }
   if (atDoor) return { kind: 'bed', label: G.lightName === 'evening' ? 'Go to bed' : 'Have a rest' };
   // the school-bag on Christopher Robin's gate
   const bagAt = G.loc.type === 'path' && G.loc.place === 'christopher-robins' && G.layout.stands['school-bag'];
