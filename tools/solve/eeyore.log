@@ -34,6 +34,7 @@ stage enchanted
 4E:ask enter piglets-house
 4E:bell do owls-house
 4E:bell do owls-house
+null:null morning gloomy-place
 2:trap enter heffalump-trap
 2:bait source gloomy-place
 2:bait source gloomy-place
@@ -61,7 +62,6 @@ null:null morning gloomy-place
 17:warm talk kangas-house
 17:warm talk christopher-robins
 17:warm talk christopher-robins
-17:fire enter christopher-robins
 null:null morning gloomy-place
 6:gone enter pine-wood
 6:tell talk christopher-robins
@@ -89,5 +89,7 @@ null:null morning gloomy-place
 12:swim enter north-pole
 12:pole do north-pole
 12:rescue do north-pole
+null:null morning gloomy-place
 13:come enter enchanted-place
 13:sit do enchanted-place
+offscreen "[]"

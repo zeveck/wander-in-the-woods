@@ -10,6 +10,7 @@ stage heffalump-caught
 stage more-tracks
 stage piglet-joins
 stage snow-tracks
+stage piglet-hurries-off
 stage robin-branch-snow
 stage woozle-peek
 stage pooh-lunch
@@ -59,6 +60,7 @@ null:null morning pooh-house
 3S:round ring spinney
 3S:lunch do pooh-house
 3S:lunch do pooh-house
+null:null morning pooh-house
 5:give source pooh-house
 5:give do gloomy-place
 5:give do gloomy-place
@@ -89,7 +91,6 @@ null:null morning pooh-house
 6:build do pooh-corner
 6:build do pooh-corner
 null:null morning pooh-house
-null:null morning pooh-house
 7:step do pooh-house
 7:float do pooh-house
 7:robin talk christopher-robins
@@ -109,5 +110,7 @@ null:null morning pooh-house
 12:swim enter north-pole
 12:pole do north-pole
 12:rescue do north-pole
+null:null morning pooh-house
 13:come enter enchanted-place
 13:sit do enchanted-place
+offscreen "[]"

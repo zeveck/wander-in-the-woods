@@ -55,16 +55,17 @@ stage enchanted
 4:bell do owls-house
 4:nail do gloomy-place
 4:nail do gloomy-place
+null:null morning kangas-house
 3:tracks enter spinney
 3:round ring spinney
 3:round ring spinney
-15:fetch talk kangas-house
+null:null morning kangas-house
 15:fetch talk kangas-house
 15:mist woods 
 15:found woods 
 15:found woods 
 15:talk talk 
-5:give source kangas-house
+null:null morning kangas-house
 5:give source kangas-house
 5:give do gloomy-place
 5:give do gloomy-place
@@ -123,5 +124,7 @@ null:null morning kangas-house
 12:swim enter north-pole
 12:pole do north-pole
 12:rescue do north-pole
+null:null morning kangas-house
 13:come enter enchanted-place
 13:sit do enchanted-place
+offscreen "[]"

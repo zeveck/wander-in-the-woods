@@ -38,6 +38,7 @@ stage enchanted
 11:tell talk gloomy-place
 11:pooh talk pooh-house
 11:pooh talk pooh-house
+null:null morning rabbits-house
 2:trap enter heffalump-trap
 2:bait source rabbits-house
 2:bait source rabbits-house
@@ -55,6 +56,7 @@ stage enchanted
 4:bell do owls-house
 4:nail do gloomy-place
 4:nail do gloomy-place
+null:null morning rabbits-house
 3:tracks enter spinney
 3:round ring spinney
 3:round ring spinney
@@ -63,7 +65,7 @@ stage enchanted
 15:mist woods 
 15:found woods 
 15:found woods 
-5:give source rabbits-house
+null:null morning rabbits-house
 5:give source rabbits-house
 5:give do gloomy-place
 5:give do gloomy-place
@@ -76,7 +78,6 @@ null:null morning rabbits-house
 17:warm talk kangas-house
 17:warm talk christopher-robins
 17:warm talk christopher-robins
-17:fire enter christopher-robins
 null:null morning rabbits-house
 6:think enter pooh-corner
 6:build source pine-wood
@@ -120,5 +121,7 @@ null:null morning rabbits-house
 12:swim enter north-pole
 12:pole do north-pole
 12:rescue do north-pole
+null:null morning rabbits-house
 13:come enter enchanted-place
 13:sit do enchanted-place
+offscreen "[]"

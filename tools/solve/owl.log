@@ -37,6 +37,7 @@ stage enchanted
 4:bell do owls-house
 4:nail do gloomy-place
 4:nail do gloomy-place
+null:null morning owls-house
 3:tracks enter spinney
 3:round ring spinney
 3:round ring spinney
@@ -44,6 +45,7 @@ null:null morning owls-house
 14:crash talk owls-house
 14:wait do owls-house
 14:wolery enter hundred-acre-wood
+null:null morning hundred-acre-wood
 5:write do pooh-house
 5:write do pooh-house
 5:give do gloomy-place
@@ -57,7 +59,6 @@ null:null morning hundred-acre-wood
 17:warm talk kangas-house
 17:warm talk christopher-robins
 17:warm talk christopher-robins
-17:fire enter christopher-robins
 null:null morning hundred-acre-wood
 6:think enter pooh-corner
 6:build source pine-wood
@@ -91,6 +92,7 @@ null:null morning hundred-acre-wood
 7:robin talk christopher-robins
 7:sail do floody-place
 7:sail do floody-place
+null:null morning hundred-acre-wood
 8:up enter tall-pine
 8:robin talk christopher-robins
 8:robin talk christopher-robins
@@ -105,5 +107,7 @@ null:null morning hundred-acre-wood
 12:swim enter north-pole
 12:pole do north-pole
 12:rescue do north-pole
+null:null morning hundred-acre-wood
 13:come enter enchanted-place
 13:sit do enchanted-place
+offscreen "[]"

@@ -55,14 +55,17 @@ stage enchanted
 2:tell talk christopher-robins
 2:tell talk christopher-robins
 2:laugh enter heffalump-trap
+null:null morning piglets-house
 16:plan enter sandy-pit
 16:jump do sandy-pit
 16:bath do kangas-house
+null:null morning piglets-house
 4:gloomy enter gloomy-place
 4:bell do owls-house
 4:bell do owls-house
 4:nail do gloomy-place
 4:nail do gloomy-place
+null:null morning piglets-house
 18:prints enter heffalump-trap
 18:hiding enter six-pines
 18:small knack six-pines
@@ -75,11 +78,11 @@ null:null morning piglets-house
 3S:round ring spinney
 3S:home do piglets-house
 3S:home do piglets-house
+null:null morning piglets-house
 5:give source piglets-house
 5:give do gloomy-place
 5:give do gloomy-place
 5:give do gloomy-place
-null:null morning piglets-house
 null:null morning piglets-house
 14:crash enter owls-house
 14:squeeze knack owls-house
@@ -87,6 +90,7 @@ null:null morning piglets-house
 14:robin talk christopher-robins
 14:rope enter owls-house
 14:wolery enter hundred-acre-wood
+null:null morning piglets-house
 6:think enter pooh-corner
 6:build source pine-wood
 6:build source pine-wood
@@ -116,6 +120,8 @@ null:null morning piglets-house
 7:write do piglets-house
 7:throw do piglets-house
 7:wait do piglets-house
+null:null morning piglets-house
+null:null morning piglets-house
 8:up enter tall-pine
 8:robin talk christopher-robins
 8:robin talk christopher-robins
@@ -130,5 +136,7 @@ null:null morning piglets-house
 12:swim enter north-pole
 12:pole do north-pole
 12:rescue do north-pole
+null:null morning piglets-house
 13:come enter enchanted-place
 13:sit do enchanted-place
+offscreen "[]"
