@@ -82,10 +82,13 @@ export function makeTaleHost(X) {
       const def = resolveStage(b.stage, vars);
       // its models load first, so every actor is there from its first frame
       const models = def ? [...new Set(def.ops.filter((o) => o.who && o.who !== '@you' && o.model !== '@prints' && (o.model || !X.isLoaded(o.who))).map((o) => o.model || o.who))] : [];
-      if (def && models.some((m) => !X.isLoaded(FR[m]?.model || W.npcs[m]?.model || m))) {
+      // and whoever the step now casts here is on the screen first (a step that moved on while you stood
+      // still, like Eeyore's Hum after his shake: Pooh and Piglet come to the Gloomy Place for it)
+      const cast = def ? def.ops.some((o) => o.who && o.who !== '@you' && !o.model && (FR[o.who] || W.npcs[o.who]) && !G.npcs.some((n) => n.id === o.who) && o.who !== G.friend) : false;
+      if (def && (cast || models.some((m) => !X.isLoaded(FR[m]?.model || W.npcs[m]?.model || m)))) {
         loadingStage = true;
         const gen = resetGen;
-        X.preload(models).catch(() => {}).finally(() => { if (gen !== resetGen) return; loadingStage = false; staging.play(b.stage, def, vars); });
+        X.preload(models).catch(() => {}).then(() => (cast ? refreshNpcs() : null)).catch(() => {}).finally(() => { if (gen !== resetGen) return; loadingStage = false; staging.play(b.stage, def, vars); });
       } else if (def) staging.play(b.stage, def, vars);
     }
     if (b.find) giveFind(b.find, b.given);

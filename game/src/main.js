@@ -318,6 +318,13 @@ function trails(L) {
 }
 // staged prints: a ring round the spinney's stumps (Pooh's, for Piglet; the joke's extra tracks), or a line
 function stagePrints(op, at) {
+  // (not snowing: a tale's prints still show, pressed into the earth: the Heffalump's at the Trap)
+  if (!G.prints && G.stage && G.loc) {
+    const list = ((G.visit.prints ||= {})[screenKey(G.loc) + ':earth'] ||= []), st = G.stage;
+    G.prints = makePrints(list, { cap: 80, merge: 0.02, colour: '#5c4630', rim: '#9a8160', ground: (x, z) => st.field.h(x, z) });
+    G.prints.earth = true;
+    scene.add(G.prints.mesh);
+  }
   if (!G.prints) return;
   const id = op.who || 'pooh', L = G.layout;
   if (op.prints === 'line') { printLine(id, at(op.from), at(op.to)); return; }
@@ -338,7 +345,7 @@ async function treasureRow(at) {
   return objs;
 }
 function trackPrints() {
-  if (!G.prints || !G.layout) return;
+  if (!G.prints || !G.layout || G.prints.earth) return;
   const sk = G.printScale ?? 1;
   const cur = tales.current(), s = cur && tales.stepOf(cur);
   const kept = host.staging.active || s?.trigger?.type === 'ring';

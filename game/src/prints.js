@@ -28,7 +28,7 @@ const FEET = {
 export const feetOf = (id) => FEET[id] || FEET.pooh;
 
 // The atlas: ten cells in a row, each a dent (a darker blue-grey with a pale rim) in the walker's shape.
-let atlas = null;
+const atlases = {};   // by colours (the snow's, and the summer earth's for a tale's prints)
 function drawAtlas(colour = '#a9b2bf', rim = '#eef0f2') {
   const C = 64, cv = document.createElement('canvas'); cv.width = C * SHAPES.length; cv.height = C;
   const g = cv.getContext('2d');
@@ -56,7 +56,7 @@ const plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 // One screen's prints mesh. opts: { cap, merge, colour, rim, ground(x, z) }
 export function makePrints(list, opts = {}) {
-  atlas ||= drawAtlas(opts.colour, opts.rim);
+  const atlas = (atlases[opts.colour + opts.rim] ||= drawAtlas(opts.colour, opts.rim));
   const cap = opts.cap ?? 260;
   const geo = plane.clone();
   const shape = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);

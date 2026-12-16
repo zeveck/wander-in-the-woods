@@ -4726,6 +4726,9 @@
     "fireside": {
       "ops": [
         {"t": 0, "music": "fireside"},
+        {"t": 0, "who": "pooh", "face": "stand:step"},
+        {"t": 0, "who": "piglet", "face": "stand:step"},
+        {"t": 0.2, "who": "robin", "clip": "wave"},
         {
           "t": 0.1,
           "card": "And they all went in and sat round Christopher Robin's fire until their toes weren't cold at all, and Pooh sang his Snowy Hum again, only quieter."
