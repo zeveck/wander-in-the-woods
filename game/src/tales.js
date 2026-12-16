@@ -320,6 +320,8 @@ export function makeTales(W, G) {
     let who = l.who;
     let text = l.for && me() in l.for ? l.for[me()] : l.line;
     if (snowing() && (l.snow != null || l.snowFor?.[me()] !== undefined)) text = l.snowFor && me() in l.snowFor ? l.snowFor[me()] : l.snow ?? text;
+    // (a line for where you happen to be standing: "And here we are at Christopher Robin's", not "Now his house")
+    if (l.here?.[H.here] != null) text = l.here[H.here];
     if (text == null) return null;
     if (who === '@npc') who = extra.npc;
     if (who === '@partner') { who = partnerOf(id); if (!who) { who = me(); if (l.alone) text = l.alone; } }
@@ -401,23 +403,52 @@ export function makeTales(W, G) {
     }
     G.saved();
     const nxt = stepOf(id);
-    if (!finished && nxt?.trigger?.type === 'auto') runBeats(id, nxt, beats);
+    if (!finished && (nxt?.trigger?.type === 'auto' || startsHere(id, nxt))) runBeats(id, nxt, beats);
     return beats;
   }
+  // A step that opens at the place you're already standing in (an "enter" there: Christopher Robin's fire in 17,
+  // when he was the last friend to ask "Warm?"): it begins at once, as if you had just walked in. (Not one that
+  // wants some screens walked first, nor one whose cast another tale has elsewhere.)
+  function startsHere(id, s) {
+    const tr = s?.trigger;
+    if (!tr || tr.type !== 'enter' || tr.after || tr.as || !H.here || H.here === '@woods') return false;
+    return trigPlace(id, s) === H.here && !blockedFor(id, H.here);
+  }
   function run(id, step, extraBeats = []) { G.play(runBeats(id, step, [...extraBeats])); return true; }
+  // Can this friend say a lead-in's "speaking of which" line? The visitor it was written for can; so can those its
+  // afterBy names (a line in the first person: "Piglet and I have been Thinking" is Pooh's); with no afterBy,
+  // anyone it isn't about ("Eeyore has lost his tail" isn't Eeyore's to say, nor "Christopher Robin's going up to
+  // Galleons Lap" his).
+  function suitsAfter(li, who) {
+    if (who === li.by) return true;
+    if (li.afterBy) return li.afterBy.includes(who);
+    const text = fill(li.after || li.line, vars());
+    return ![nameOf(who), FR[who]?.fullName].filter(Boolean).some((n) => new RegExp(`\\b${n}\\b`).test(text));
+  }
   // The lead-in for a tale as beats: weather tales wait for a morning at home; others open now.
   function leadInBeats(id, speaker, after, beats) {
     const t = tale(id), li = leadIn(id);
     if (t.weather) { beats.push({ say: [{ who: me(), text: weatherWaits(id) ? waitWeatherLine() : W.data.talk.thoughts.restForWeather, thought: true }] }); return beats; }
     if (!li) return beats;
     const by = li.by && li.by !== me() ? li.by : null;
-    let who = by && placement().at[by]?.place === H.here ? by : null;
-    if (after && speaker && speaker !== me()) who = speaker;
+    const here = (n) => !!n && placement().at[n]?.place === H.here;
+    let who = here(by) ? by : null;
+    if (after) {
+      // "Speaking of which": a lead-in that is a morning thought (18's, Piglet waking up thinking of the Heffalump)
+      // waits for the morning; one that is a thought (no visitor) stays a thought, whoever spoke last; one with a
+      // visitor is said by the last speaker only if it suits them, else by the visitor if they're here, else it
+      // waits for the morning, when the visitor comes to your door with it
+      if (li.morning) return beats;
+      if (by) {
+        who = speaker && speaker !== me() && here(speaker) && suitsAfter(li, speaker) ? speaker : who;
+        if (!who) return beats;
+      }
+    }
     const text = fill(after ? (li.after || ('Speaking of which: ' + li.line)) : li.line, vars());
     open(id, by, { silent: true });
     beats.push({ say: [who ? { who, text } : { who: me(), text, thought: true }] });
     const s = stepOf(id);
-    if (s?.trigger?.type === 'auto') runBeats(id, s, beats);
+    if (s?.trigger?.type === 'auto' || startsHere(id, s)) runBeats(id, s, beats);
     return beats;
   }
 
@@ -746,7 +777,7 @@ export function makeTales(W, G) {
       beats.push({ card, sub: '' });
       if (li) beats.push({ say: [li.by && li.by !== me() ? { who: li.by, text: fill(li.line, vars()) } : { who: me(), text: fill(li.line, vars()), thought: true }] });
       const s = stepOf(nc);
-      if (s?.trigger?.type === 'auto') runBeats(nc, s, beats);
+      if (s?.trigger?.type === 'auto' || startsHere(nc, s)) runBeats(nc, s, beats);
       G.play(beats);
       return { card };
     }
@@ -757,7 +788,7 @@ export function makeTales(W, G) {
     const text = snowing() && li.snow ? li.snow : li.line;
     const beats2 = [...wxBeats, { say: [by ? { who: by, text: fill(text, vars()) } : { who: me(), text: fill(text, vars()), thought: true }] }];
     const s = stepOf(nc);
-    if (s?.trigger?.type === 'auto') runBeats(nc, s, beats2);
+    if (s?.trigger?.type === 'auto' || startsHere(nc, s)) runBeats(nc, s, beats2);
     G.play(beats2);
     return { visitor: by, weather: wx };
   }

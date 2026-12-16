@@ -546,12 +546,14 @@
         "default": {
           "by": "piglet",
           "line": "{you}! Pooh and I are going to catch a Heffalump. At the Heffalump Trap, North of the Bee Tree. Do come.",
-          "after": "Speaking of which, {you}: a Heffalump! We have a Cunning Trap. At the Heffalump Trap, North of the Bee Tree."
+          "after": "Speaking of which, {you}: a Heffalump! We have a Cunning Trap. At the Heffalump Trap, North of the Bee Tree.",
+          "afterBy": ["pooh", "piglet"]
         },
         "piglet": {
           "by": "pooh",
           "line": "Piglet, I've decided to catch a Heffalump. At the Heffalump Trap, North of the Bee Tree. Bring something for bait.",
-          "after": "Speaking of which, Piglet: I've decided to catch a Heffalump. At the Heffalump Trap, North of the Bee Tree."
+          "after": "Speaking of which, Piglet: I've decided to catch a Heffalump. At the Heffalump Trap, North of the Bee Tree.",
+          "afterBy": ["pooh"]
         },
         "pooh": {
           "by": "piglet",
@@ -708,7 +710,8 @@
         "default": {
           "by": "piglet",
           "line": "{you}! There are tracks round the Larch Spinney. Woozles, I think. Shall we track them? West of my house.",
-          "after": "Speaking of which, {you}: there are tracks round the Larch Spinney. Woozles, I think. West of my house."
+          "after": "Speaking of which, {you}: there are tracks round the Larch Spinney. Woozles, I think. West of my house.",
+          "afterBy": ["piglet"]
         },
         "piglet": {
           "by": "pooh",
@@ -889,7 +892,8 @@
         "owl": {
           "by": "pooh",
           "line": "Owl, it's Eeyore's birthday, at his Gloomy Place. I have a pot for him. Would you write something on it? At my house, Pooh's House.",
-          "after": "Speaking of which, Owl: it's Eeyore's birthday. Would you write on my pot? At Pooh's House."
+          "after": "Speaking of which, Owl: it's Eeyore's birthday. Would you write on my pot? At Pooh's House.",
+          "afterBy": ["pooh"]
         },
         "eeyore": {
           "by": null,
@@ -1083,7 +1087,8 @@
           "by": "pooh",
           "line": "{you}, Piglet and I have been Thinking, at Pooh Corner. About Eeyore. Come and help!",
           "after": "Speaking of which, {you}: Piglet and I have been Thinking, at Pooh Corner. About Eeyore.",
-          "snow": "{you}, Eeyore is out in all this snow, and he has no house. Piglet and I have been Thinking, at Pooh Corner. Come and help!"
+          "snow": "{you}, Eeyore is out in all this snow, and he has no house. Piglet and I have been Thinking, at Pooh Corner. Come and help!",
+          "afterBy": ["pooh"]
         },
         "pooh": {
           "by": "piglet",
@@ -2604,6 +2609,9 @@
             {
               "who": "@you",
               "line": "Everybody's warm. Now Christopher Robin's house, to get warm ourselves.",
+              "here": {
+                "christopher-robins": "Everybody's warm. And here's Christopher Robin's house, to get warm ourselves."
+              },
               "thought": true
             }
           ]
@@ -2760,6 +2768,9 @@
                 {
                   "who": "@you",
                   "line": "Everybody's warm. Now Christopher Robin's house, to get warm ourselves.",
+                  "here": {
+                    "christopher-robins": "Everybody's warm. And here's Christopher Robin's house, to get warm ourselves."
+                  },
                   "thought": true
                 }
               ]
@@ -3142,7 +3153,8 @@
         "default": {
           "by": null,
           "line": "Piglet woke up thinking about the Heffalump he had seen between the trees. It had looked, he thought, rather Anxious. \"I shall go and see it,\" said Piglet, very bravely. \"At the Heffalump Trap. Just to look.\"",
-          "snow": "Piglet woke up thinking about the Heffalump he had seen between the trees. It had looked, he thought, rather Anxious, and now it was snowing on it. \"I shall go and see it,\" said Piglet, very bravely. \"At the Heffalump Trap. Just to look.\""
+          "snow": "Piglet woke up thinking about the Heffalump he had seen between the trees. It had looked, he thought, rather Anxious, and now it was snowing on it. \"I shall go and see it,\" said Piglet, very bravely. \"At the Heffalump Trap. Just to look.\"",
+          "morning": true
         }
       },
       "offer": "Somebody very large has been sitting here, and sighing. Perhaps later.",

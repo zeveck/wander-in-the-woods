@@ -122,6 +122,12 @@ for (const [fr, order] of Object.entries(D.tales.orders)) {
   const missing = order.filter((t) => !D.tales.tales[t]);
   if (missing.length) notes.push(`${fr}: tales not written yet: ${missing.join(', ')}`);
 }
+// lead-ins: a "speaking of which" line's afterBy names friends; a lead-in that waits for the morning is a thought
+for (const [id, t] of Object.entries(D.tales.tales)) for (const [fr, li] of Object.entries(t.leadIn || {})) {
+  for (const who of li.afterBy || []) if (!W.friends[who] && !W.npcs?.[who]) err(`tale ${id} lead-in (${fr}): afterBy ${who} isn't a friend`);
+  if (li.afterBy && !li.by) err(`tale ${id} lead-in (${fr}): afterBy on a thought (no by)`);
+  if (li.morning && li.by) err(`tale ${id} lead-in (${fr}): a morning lead-in with a visitor (they come to the door anyway)`);
+}
 // tale steps: places and stands exist for every friend the step is for (an '@home' place is each such friend's home,
 // '@home:owl' every home Owl can have); stages exist; and the last line said at a step names where the next step is
 // (its place, or who to find), so the where-next thought is never the only way to know.
