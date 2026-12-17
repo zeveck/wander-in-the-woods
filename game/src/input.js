@@ -128,7 +128,7 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
     // Called once per update: polls the pad, works out the move vector and the knack hold.
     poll(dt) {
       const pad = pollPad();
-      this.scroll = 0;
+      this.scroll = 0; this.look = [0, 0];
       let mx = 0, my = 0;
       if (keys.has('ArrowLeft') || keys.has('KeyA')) mx -= 1;
       if (keys.has('ArrowRight') || keys.has('KeyD')) mx += 1;
@@ -144,6 +144,10 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
         const sy = pad.axes[3] || 0;
         this.scroll = Math.abs(sy) > 0.25 ? sy : 0;
         if (this.scroll) st.device = 'gamepad';
+        // and looks around the title diorama (y: up looks up)
+        const lx = pad.axes[2] || 0;
+        this.look = [Math.abs(lx) > 0.25 ? lx : 0, this.scroll];
+        if (this.look[0]) st.device = 'gamepad';
         // menus by stick: repeat after 350 ms, then every 120 ms
         const dir = Math.abs(ax) > 0.5 || Math.abs(ay) > 0.5 ? (Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? 'right' : 'left') : ay > 0 ? 'up' : 'down') : null;
         const r = st.menuRepeat, t = now();
@@ -160,6 +164,7 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
     },
     move: [0, 0],
     scroll: 0,
+    look: [0, 0],
     take(k) { const v = latch[k]; latch[k] = false; return v; },
     peek(k) { return latch[k]; },
     clear() { for (const k in latch) latch[k] = false; },

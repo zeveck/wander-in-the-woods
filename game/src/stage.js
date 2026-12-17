@@ -413,6 +413,7 @@ export async function buildStage(L, opts) {
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(cardW, 2.4), new THREE.MeshBasicMaterial({ color: top.clone(), toneMapped: false, fog: false }));
   sky.position.set(0, card.position.y + cardH / 2 + 1.2 - 0.01, -2.31);
   root.add(sky);
+  out.sky = sky;
   await Promise.all(jobs);
   // (a winter card a little warmer than the rest is cooled to sit with them: weather.json snow.backdropTint)
   const base = new THREE.Color(snow?.backdropTint?.[bd] || '#ffffff');

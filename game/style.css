@@ -258,3 +258,8 @@ h1, h2, h3, #turn div, #card .title, #card .sub, .journal ul.cards b, .journal u
 .journal ul.tales { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 /* a phone on its side: Settings in three columns, so it all fits without scrolling */
 @media (max-height: 430px) { #settings .menu { grid-template-columns: repeat(3, 1fr); width: 100%; } #settings .app-sec:not([hidden]) { grid-template-columns: repeat(3, 1fr); } #settings .app-sec p { margin: 0; } }
+/* the title diorama turns with a drag (title-orbit.js): no page scroll or zoom from it */
+#title { touch-action: none; user-select: none; -webkit-user-select: none; }
+#title .menu, #title a { touch-action: manipulation; }
+#lookHint { position: absolute; margin: 0; right: calc(16px + env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom)); font-size: 16px; color: var(--ink); opacity: 0.9; transition: opacity 0.8s; }
+#lookHint.gone { opacity: 0; }

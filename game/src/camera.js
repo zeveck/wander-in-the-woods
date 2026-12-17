@@ -7,7 +7,7 @@ import { followOffset } from './camera-math.js';
 
 export function makeCamera(cfg) {
   const cam = new THREE.PerspectiveCamera(cfg.play.fov, 16 / 9, 0.05, 40);
-  const st = { off: [0, 0], vel: [0, 0], tale: 0, taleTarget: 0, taleX: 0, taleLift: 0, lift: 0, aspect: 16 / 9, still: null, reduce: false };
+  const st = { off: [0, 0], vel: [0, 0], tale: 0, taleTarget: 0, taleX: 0, taleLift: 0, lift: 0, aspect: 16 / 9, still: null, reduce: false, orbit: { yaw: 0, pitch: 0, zoom: 1 } };
   // Critically damped spring towards a target (smooth time T).
   const damp = (cur, vel, target, T, dt) => {
     const w = 2 / T, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
@@ -17,7 +17,17 @@ export function makeCamera(cfg) {
   };
   function place() {
     const p = cfg.play, t = cfg.tale, k = st.tale;
-    if (st.still) { frame(cam, st.aspect, st.still); return; }
+    if (st.still) {
+      const dist = frame(cam, st.aspect, st.still), o = st.orbit;
+      // the title's look-around (title-orbit.js): yaw, pitch and zoom on top of the framed still shot
+      if (o.yaw || o.pitch || o.zoom !== 1) {
+        const [tx, ty, tz] = st.still.target, d = st.still.dir, l = Math.hypot(...d);
+        const yaw = Math.atan2(d[0], d[2]) + o.yaw, pitch = Math.asin(d[1] / l) + o.pitch, r = dist * o.zoom;
+        cam.position.set(tx + Math.sin(yaw) * Math.cos(pitch) * r, ty + Math.sin(pitch) * r, tz + Math.cos(yaw) * Math.cos(pitch) * r);
+        cam.lookAt(tx, ty, tz);
+      }
+      return;
+    }
     const pitch = p.pitch + (t.pitch - p.pitch) * k;
     const tx = p.target[0] + st.off[0] + (st.taleX - p.target[0]) * k;
     const ty = t.lookY * k + Math.max(st.taleLift * k, st.lift);
@@ -43,5 +53,7 @@ export function makeCamera(cfg) {
     // the tale shot: x across the stage, and lift (metres) to look higher (someone up a tree)
     taleShot(on, x = 0, lift = 0) { st.taleTarget = on ? 1 : 0; st.taleX = x; if (on) st.taleLift = lift; },
     stillShot(opts) { st.still = opts; place(); },
+    // re-place the still shot (the look-around moved)
+    replace: () => place(),
   };
 }

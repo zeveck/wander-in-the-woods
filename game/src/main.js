@@ -31,6 +31,7 @@ import { makeJournal, findIcon, itemIcon, noteMet } from './journal.js';
 import { makeChoose } from './choose.js';
 import { makeMarks } from './marks.js';
 import { makeOccluder } from './occlude.js';
+import { makeTitleOrbit } from './title-orbit.js';
 const occluder = makeOccluder();
 const whereNext = makeWhereNext();
 import { loadSave, writeSave, clearSave, friendSave, freshSave } from './save.js';
@@ -53,6 +54,7 @@ Sound.init(W);
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 let pixelRatio = Math.min(devicePixelRatio || 1, 1.5);
+let lookRatio = null;   // (the pixel ratio while looking around the title: lookStep)
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight, false);
 const scene = new THREE.Scene();
@@ -69,11 +71,13 @@ const lensOpts = { focus: 0.45, band: cfg.lens.band, blur: phone ? cfg.lens.blur
 const lens = clayLens(renderer, scene, cam.camera, lensOpts);
 const clock = new StopClock({ fps: 12 });
 function resize() {
+  lookRatio = null;
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(innerWidth, innerHeight, false);
   lens.setSize();
   cam.resize(innerWidth, innerHeight);
   UI.el.turn.hidden = !(phone && innerHeight > innerWidth);
+  titleOrbit?.relax();
   G.dirty = true;
 }
 
@@ -142,6 +146,13 @@ juice.setBreathers(() => {
 for (const n of ['pooh', 'eeyore', 'tigger']) tales.on('clump:' + n, () => { (G.visit.clumpsOff ||= {})[n] = true; const p = G.npcs.find((x) => x.id === n)?.puppet; const c = p?.inner.getObjectByName('snow-clump'); if (c) c.parent.remove(c); });
 tales.on('weather', () => { if (G.player) dressPuppet(G.player.puppet, G.friend); if (G.roo) dressPuppet(G.roo.puppet, 'roo'); });
 
+// look around the title diorama (title-orbit.js): drag, wheel or pinch, the right stick; eases back to the framed shot
+const titleOrbit = makeTitleOrbit({
+  el: document.getElementById('title'), orbit: cam.state.orbit, hint: document.getElementById('lookHint'),
+  reduce: () => !!G.save.settings.reduceMotion,
+  active: () => G.screen === 'title' && UI.topScreen() === 'title' && !G.starting && !!G.title,
+  onChange: () => { cam.replace(); G.dirty = true; },
+});
 const input = makeInput({ canvas, doBtn: UI.el.doBtn, knackBtn: UI.el.knackBtn, stickEl: UI.el.stick, onTap: (x, y) => onTap(x, y) });
 UI.el.bubble.addEventListener('pointerdown', (e) => { e.stopPropagation(); input.press('do'); });
 document.getElementById('btnPause').addEventListener('click', () => { if (G.screen === 'play' && !UI.topScreen()) openPause(); });
@@ -1261,7 +1272,7 @@ async function startChosen(act) {
 // while choosing, the camera looks a little lower so the friends stand clear above the strip
 const TITLE_SHOT = { target: [0.05, 0.22, -0.05], dir: [0, Math.sin(0.33), Math.cos(0.33)], width: 2.7, height: 1.1, fov: 30, tallFov: 30 };
 const CHOOSE_SHOT = { target: [-0.06, 0.0, 0.36], dir: [0, Math.sin(0.3), Math.cos(0.3)], width: 2.75, height: 1.25, fov: 30, tallFov: 30 };
-const chooser = makeChoose({ W, G, UI, audio, start: startChosen, shot: (on) => { if (G.screen === 'title') { cam.stillShot(on ? CHOOSE_SHOT : TITLE_SHOT); G.dirty = true; } } });
+const chooser = makeChoose({ W, G, UI, audio, start: startChosen, shot: (on) => { if (G.screen === 'title') { titleOrbit.reset(); cam.stillShot(on ? CHOOSE_SHOT : TITLE_SHOT); G.dirty = true; } } });
 function openChoose() { chooser.open(); }
 function choosePick(id, preview = false) { chooser.pick(id, preview); }
 
@@ -1271,6 +1282,18 @@ async function buildTitle() {
   const st = await buildStage(L, { world: W, known: () => false, phone });
   for (const d of DIRS) st.markers[d].visible = false;
   for (const s of st.signposts) s.visible = false;
+  // the backdrop card and its sky twice as wide (the same painting, more of it, centred as before), so looking
+  // around the title (title-orbit.js) never sees past their ends
+  { const k = 2, map = st.card.material.map, r = map.repeat.x;
+    st.card.scale.x = k; st.sky.scale.x = k; map.repeat.x = r * k; map.offset.x -= (r * (k - 1)) / 2; map.needsUpdate = true; }
+  // and under the card, its bottom colour (as the sky above it is its top colour): turned to the side, past the
+  // ground's edge, the eye would otherwise go under the card into the empty background
+  { const img = st.card.material.map.image, cv = document.createElement('canvas'); cv.width = 32; cv.height = 4;
+    const c = new THREE.Color(0x7a8a5a);
+    try { const x = cv.getContext('2d'); x.drawImage(img, 0, img.height * 0.97, img.width, img.height * 0.03, 0, 0, 32, 4); const d = x.getImageData(0, 0, 32, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; c.setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace); } catch {}
+    const ch = st.card.geometry.parameters.height, skirt = new THREE.Mesh(new THREE.PlaneGeometry(st.card.geometry.parameters.width * 2, 3), new THREE.MeshBasicMaterial({ color: c.clone(), toneMapped: false, fog: false }));
+    skirt.position.set(0, st.card.position.y - ch / 2 - 1.5 + 0.01, st.card.position.z - 0.01);
+    skirt.userData.base = c; st.root.add(skirt); st.skirt = skirt; }
   const spots = { pooh: [0.15, 0.05], piglet: [0.42, 0.12], eeyore: [-1.0, -0.1], owl: [-0.45, -0.25], rabbit: [-0.25, 0.3], kanga: [0.75, 0.15], tigger: [-0.55, 0.45], robin: [1.05, -0.15] };
   const cast = [];
   for (const [id, at] of Object.entries(spots)) {
@@ -1285,10 +1308,12 @@ function showTitleScene() {
   audio.music('title'); audio.ambience('birdsong-morning');
   scene.add(G.title.root);
   for (const p of G.title.cast) scene.add(p.holder);
+  titleOrbit.reset();
   cam.stillShot(TITLE_SHOT);
   lens.set({ blur: cfg.lens.blurStill });
   lens.track(new THREE.Vector3(0.1, 0.18, 0.1));
   setLight('golden'); G.title.stage.setTint(TINT.golden);
+  { const k = G.title.stage.skirt; k.material.color.copy(k.userData.base).multiply(G.title.stage.card.material.color); }
 }
 function toTitle() {
   host.reset();
@@ -1386,6 +1411,7 @@ function update(dt) {
   } else {
     if (G.screen === 'title' && UI.topScreen() === 'title' && input.peek('any')) document.getElementById('pressAny').style.visibility = 'hidden';
     UI.menuInput(input);
+    titleOrbit.update(dt, input.look);
     if (ticked && G.title) { for (const p of G.title.cast) p.tick(clock); renderer.shadowMap.needsUpdate = true; G.dirty = true; }
   }
   // gentle light: at most every other frame, about ±4%
@@ -1441,10 +1467,17 @@ function stepDown(dt) {
   if (slowStep === 0 && pixelRatio > 1) { pixelRatio = 1; resize(); slowStep = 1; }
   else if (slowStep <= 1) { slowStep = 2; lens.set({ blur: 0 }); lensOpts.blur = 0; G.scatter = 0.5; clearCache(); }
 }
+// while the title is being looked around: one pixel per CSS pixel (the scene pages' step-down), back after
+function lookStep() {
+  const want = G.screen === 'title' && titleOrbit.busy() ? Math.min(1, pixelRatio) : pixelRatio;
+  if (want === (lookRatio ?? pixelRatio)) return;
+  lookRatio = want; renderer.setPixelRatio(want); renderer.setSize(innerWidth, innerHeight, false); lens.setSize(); G.dirty = true;
+}
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!G.frozen) { acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 6) { update(1 / 60); acc -= 1 / 60; } if (n >= 6) acc = 0; }
+  lookStep();
   const still = G.screen !== 'play';
   // (while a friend's first screen is being built, the last picture stays: no half-built frames between screens)
   if (!G.quiet && !G.starting && (!still || G.dirty)) render();
@@ -1469,6 +1502,8 @@ async function bedSteps() {
 }
 function frictionless(fn) { return (...a) => fn(...a); }
 window.__game = {
+  // the title look-around: yaw, pitch, zoom, the drag in hand, the pixel ratio drawn at
+  orbit: (set, free) => { if (set) titleOrbit.set(set, free); return { ...titleOrbit.state(), ratio: renderer.getPixelRatio(), cam: cam.camera.position.toArray().map((v) => +v.toFixed(3)) }; },
   state: () => ({
     screen: G.screen, top: UI.topScreen(), place: G.loc?.type === 'path' ? G.loc.place : null, woods: G.loc?.type === 'woods' ? G.loc.id : null,
     woodsName: G.loc?.type === 'woods' ? G.layout?.name : null, variant: G.loc?.type === 'path' ? variantOf(G.loc.place) : null,
