@@ -3,7 +3,7 @@
 // play-test's hook.
 
 import * as THREE from 'three';
-import { claySet, setupRenderer, StopClock, flicker } from '../vendor/claygen/kit/clay.js';
+import { claySet, setupRenderer, StopClock, flicker, boil as clayBoil } from '../vendor/claygen/kit/clay.js';
 import { clayLens } from '../vendor/claygen/kit/lens.js';
 import { loadData } from './world.js';
 import { placeLayout, exitPoint, HW, HD } from './layout.js';
@@ -1361,6 +1361,9 @@ function update(dt) {
   if (input.padGone() && G.screen === 'play' && !UI.topScreen()) openPause('Controller disconnected');
   pwaNote();
   const ticked = clock.tick(dt);
+  // the puppets' boil is re-touched on every other stop-motion frame (6 a second), not every one: at 12 a second
+  // friends standing still seemed to ripple
+  if (ticked) clayBoil(Math.floor(clock.frame / 2));
   if (ticked && G.screen === 'play' && G.player && !G.trans) Sound.tick(G, me(), clock.frame);
   if (G.screen === 'play') {
     // pause comes first: during a staged moment, a card or a screen change too (they wait behind the menu)

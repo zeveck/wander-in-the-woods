@@ -13,6 +13,9 @@ const loader = new GLTFLoader();
 const cache = new Map();   // id -> Promise<{ root, clips, standIn }>
 let MODELS = {}, CLAY_OPTS = {};
 export const UNIT = 0.35;  // the scene's clay unit: Pooh's height
+// How far a puppet's clay surface crawls between boil frames: well under claygen's 0.004, which made friends
+// standing still seem to ripple (the set doesn't boil at all)
+const PUPPET_BOIL = 0.0015;
 
 export function initModels(models, { phone = false } = {}) { MODELS = models; CLAY_OPTS = phone ? { prints: 0 } : {}; }
 export const modelInfo = (id) => MODELS[id];
@@ -39,7 +42,7 @@ export function loadModel(id) {
         const gltf = await loader.loadAsync(`assets/models/${m.file}`);
         const root = gltf.scene;
         root.updateWorldMatrix(true, true);
-        if (isPuppet(m)) applyClay(root, { unit: UNIT, ...CLAY_OPTS });
+        if (isPuppet(m)) applyClay(root, { unit: UNIT, boil: PUPPET_BOIL, ...CLAY_OPTS });
         else applyClay(root, { still: true, boil: 0, unit: UNIT, ...CLAY_OPTS });
         // (models.json tint: [r, g, b] multiplied into the mid-tone materials only, so a buckle or a string keeps its
         // colour: the school-bag's leather made darker and redder, to read against the gate and the snow)
@@ -50,7 +53,7 @@ export function loadModel(id) {
       } catch (e) { console.warn(`model ${id}: ${e.message}; using a stand-in`); }
     }
     const root = standIn(id, m);
-    if (isPuppet(m)) applyClay(root, { still: false, ...CLAY_OPTS });
+    if (isPuppet(m)) applyClay(root, { still: false, boil: PUPPET_BOIL, ...CLAY_OPTS });
     else applyClay(root, { still: true, boil: 0, ...CLAY_OPTS });
     if (m && dustKind(m.kind) && !m.noDust) dustObject(root);
     return { root, clips: [], standIn: true };

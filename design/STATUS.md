@@ -22,6 +22,9 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 
 - "A Wander in the Woods makes more sense? It's called the 100 Acre Woods, and that has better alliteration?" → the game is now *A Wander in the Woods* (folder wander-in-the-woods/).
 - "Add the three proposals." (2026-12-15) → the three ideas from the last report: a snowy winter day in the Forest, with Pooh and Piglet tracking footprints round the spinney in the snow; Christopher Robin's school-bag of small treasures as an eighth collection all the friends can add to; the Heffalump's own side of the story as a tale for Piglet. Change budget: $20 (default).
+- "Yes, publish." / "no-confirm" (2026-12-17) → publish Change 1.
+- "At least on the title screen, everybody is rippling too much even standing still. Oddly, this was a bug I thought we'd already fixed generally." (2026-12-17) → the puppets' boil: smaller and on every other frame.
+- "Rabbit looks a little evil and Eeyore a little angry. They should be cuter. The compass looks odd/confusing." (2026-12-17) → softer, cuter faces for Rabbit and Eeyore; a clearer compass. Publishing waits for these.
 
 ## Settings
 
