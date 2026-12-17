@@ -25,6 +25,7 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - "Yes, publish." / "no-confirm" (2026-12-17) → publish Change 1.
 - "At least on the title screen, everybody is rippling too much even standing still. Oddly, this was a bug I thought we'd already fixed generally." (2026-12-17) → the puppets' boil: smaller and on every other frame.
 - "Rabbit looks a little evil and Eeyore a little angry. They should be cuter. The compass looks odd/confusing." (2026-12-17) → softer, cuter faces for Rabbit and Eeyore; a clearer compass. Publishing waits for these.
+- "I should be able to pan rotate the camera on the title screen, like in a typical --scene, if that'd work. we can keep it lower res if there's a performance concern." (2026-12-17) → drag to look around the title diorama, within limits.
 
 ## Settings
 
