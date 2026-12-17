@@ -84,3 +84,4 @@ Design: drafted (2026-12-16), in design/GAME_DESIGN.md "Change 1: a winter day, 
 - **Heffalump's tale:** tale **18** "In Which Piglet Meets a Heffalump, Who Has Heard of Piglets", after tale 4 in Piglet's order, `needsDone` tale 2. It needs 4 new Heffalump clips and split ears. Tale 13 waits for it.
 - 20 tales, 90 plays. Estimated $8.60 (up to $11) of the $20; about 22 models (free), 4 concepts, 6 backdrop edits, 3 music, 1 ambience, 19 effects.
 - Published Change 1 + boil/faces/map-button fixes 2026-12-17 (deploy OK, live checked at 1280 and 844, 0 errors); plans, walkthrough and art pages pushed. Walkthrough and art-sheet pictures still show the old compass and Rabbit/Eeyore faces; trailer shows no snow.
+- Published the title look-around (drag to turn, scroll/pinch to zoom, right stick) 2026-12-17; live drag checked, 0 errors.
