@@ -6,7 +6,7 @@ const PAD_PS = /054c|dualsense|dualshock|playstation|wireless controller/i, PAD_
 
 export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
   const keys = new Set();
-  const latch = { do: false, knackTap: false, knackHold: false, journal: false, pause: false, back: false, mute: false, up: false, down: false, left: false, right: false, confirm: false, pgup: false, pgdn: false, home: false, end: false, any: false };
+  const latch = { do: false, knackTap: false, knackHold: false, journal: false, map: false, pause: false, back: false, mute: false, up: false, down: false, left: false, right: false, confirm: false, pgup: false, pgdn: false, home: false, end: false, any: false };
   const st = { device: matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard', padId: null, padKind: null, move: [0, 0], stick: null, knackDown: null, knackHoldFired: false, padPrev: [], padSeen: false, menuRepeat: { dir: null, next: 0 } };
   const set = (k) => { latch[k] = true; latch.any = true; };
   const KEYMAP = {
@@ -33,6 +33,7 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
     if (e.code === 'KeyJ' || e.code === 'Tab') set('journal');
     if (e.code === 'Escape' || e.code === 'KeyP') { set('pause'); set('back'); }
     if (e.code === 'KeyM') set('mute');
+    if (e.code === 'KeyN') set('map');
   });
   addEventListener('keyup', (e) => {
     keys.delete(e.code);
@@ -114,6 +115,7 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
     if (pressed(2)) knackPress();
     if (!b[2] && prev[2]) knackRelease();
     if (pressed(3)) set('journal');
+    if (pressed(8)) set('map');
     if (pressed(9)) set('pause');
     if (pressed(1)) set('back');
     if (pressed(12)) set('up'); if (pressed(13)) set('down'); if (pressed(14)) set('left'); if (pressed(15)) set('right');

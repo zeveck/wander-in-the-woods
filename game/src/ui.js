@@ -9,7 +9,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const el = {
   hud: $('#hud'), touch: $('#touch'), bubble: $('#bubble'), exitLabel: $('#exitLabel'), fade: $('#fade'), fadeName: $('#fade .name'),
   placeName: $('#placeName'), bag: $('#bag'), doBtn: $('#btnDo'), knackBtn: $('#btnKnack'), prompts: $('#prompts'), card: $('#card'),
-  stick: { root: $('#stick'), knob: $('#stick .knob') }, loading: $('#loading'), turn: $('#turn'), streakDots: $$('#streakDots circle'),
+  stick: { root: $('#stick'), knob: $('#stick .knob') }, loading: $('#loading'), turn: $('#turn'),
 };
 
 // ---------------------------------------------------------------- screens and menus
@@ -216,7 +216,6 @@ export function showPlaceName(name) {
 }
 el.placeName.addEventListener('pointerdown', () => showPlaceName(el.placeName.textContent));
 
-export function setStreak(n) { el.streakDots.forEach((d, i) => d.classList.toggle('on', i < n)); }
 // The bag: each thing carried as its little clay icon (its name on hover and for screen readers).
 export function setBag(items) {
   const key = items.map((it) => it.id).join('|'); if (el.bag.dataset.key === key) return;

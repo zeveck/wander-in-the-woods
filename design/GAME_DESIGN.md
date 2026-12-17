@@ -137,7 +137,7 @@ That is 33 links. Most places have at least one woods edge, so the woods are alw
 
 ### Getting lost and found (the rules)
 
-**The South streak** counts South steps in a row of these kinds: any exit taken from a woods screen (resolved or not, the way back included), and a path screen's `woods` edge taken South. Any other step (another direction, a path link, a crossing, a burrow, a staged move) sets it to 0. A small paper compass in the HUD shows the streak as dots on its S.
+**The South streak** counts South steps in a row of these kinds: any exit taken from a woods screen (resolved or not, the way back included), and a path screen's `woods` edge taken South. Any other step (another direction, a path link, a crossing, a burrow, a staged move) sets it to 0. The streak isn't shown in the HUD (How to Play gives it as a tip: "If you're lost, go South three times.").
 
 When you take an exit from a woods screen (or a woods edge from a path screen):
 
@@ -387,7 +387,7 @@ Landscape on phones (in portrait a "Turn me sideways" card shows over the paused
 
 - **Title:** a live clay diorama at Pooh's front door with the cast standing about; the title *A Wander in the Woods* in IM Fell English; "Press any key" / "Press any button"; buttons: **Wander**, How to Play, Settings, Credits.
 - **Choose a friend:** the seven stand in a row in a clearing; move along them (the chosen one steps forward and waves, with their pip); under each, their home, their knack and their journal ("5 of 12 honey pots · 3 tales"). Choose to start at home in the morning, or "Carry on from the Sandy Pit".
-- **Play:** the diorama; the place name in hand lettering top centre (fades after 3 s; tap it to see it again); the bag top left beside Pause; Journal and the little compass top right; Do and Knack on touch.
+- **Play:** the diorama; the place name in hand lettering top centre (fades after 3 s; tap it to see it again); the bag top left beside Pause; Map (a folded paper map that opens the journal's map; N on the keyboard, View on a controller), Sound and Journal top right; Do and Knack on touch.
 - **Speech bubbles:** a paper bubble over the speaker's head, name in small caps, the line, a ▸ for more. Do moves on; walking away closes it. Thought bubbles (where next, Pooh's Think) are cloud-shaped.
 - **Journal** (a little book on cream paper, turning pages): **Finds** (the friend's 12, silhouettes until found, and the woods extras), **Tales** (the "In Which" list, ticked, with the where-next hint in the friend's voice), **Places** (the map, below), **Curiosities** (the 20 woods things), **Friends** (all seven: their progress), and **Christopher Robin's School-bag** (Change 1: the twelve shared treasures, who found each and whether it's in the bag, and the gold star when it's full; the same page for every friend). Opening it pauses play.
 - **The map** is drawn in code at runtime from the place data, on the journal paper: each visited place as a small stamp (that place rendered from the game's own stage by `tools/stamps.mjs`: from the play camera's angle, framed on its set piece, trees above 0.6 m and all puppets hidden, a 192 px crop with a soft deckled mask), dotted lines for the links, the stream as a wavy line through the places whose data has stream edges, a little flag for "you are here". Unvisited places don't show.

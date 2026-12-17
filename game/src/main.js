@@ -146,8 +146,9 @@ const input = makeInput({ canvas, doBtn: UI.el.doBtn, knackBtn: UI.el.knackBtn, 
 UI.el.bubble.addEventListener('pointerdown', (e) => { e.stopPropagation(); input.press('do'); });
 document.getElementById('btnPause').addEventListener('click', () => { if (G.screen === 'play' && !UI.topScreen()) openPause(); });
 document.getElementById('btnJournal').addEventListener('click', () => { if (G.screen === 'play' && !UI.topScreen()) openJournal(); });
-// the compass opens the journal at its map
-document.getElementById('compass').addEventListener('click', (e) => { e.stopPropagation(); if (G.screen === 'play' && !UI.topScreen()) { journal.show('places'); openJournal(); } });
+// the map button (and N, or a controller's View button) opens the journal at its map
+const openMap = () => { journal.show('places'); openJournal(); };
+document.getElementById('btnMap').addEventListener('click', (e) => { e.stopPropagation(); if (G.screen === 'play' && !UI.topScreen()) openMap(); });
 
 // ---------------------------------------------------------------- frame log
 function logFrame() {
@@ -409,7 +410,6 @@ async function enterNow(loc, arrive, { event = null, keepPos = null } = {}) {
   await juice.setScreen(L, { evening: G.lightName === 'evening', rain: L.weather === 'rain' && !st.snow, snow: st.snow ? WX : null, beeTree: bee && !st.snow ? bee.at : null, field: st.field });
   cam.update(who.pos, 0, true, who.flying ? 0 : who.y || 0);
   UI.showPlaceName(L.name);
-  UI.setStreak(G.visit.streak);
   renderer.shadowMap.needsUpdate = true;
   G.dirty = true;
 }
@@ -1055,6 +1055,7 @@ function playUpdate(dt) {
   const w = me();
   if (host.update(dt)) { input.take('do'); input.take('knackTap'); input.take('knackHold'); if (G.stage && G.layout) showMarkers(); return; }
   if (input.take('journal')) { openJournal(); return; }
+  if (input.take('map')) { openMap(); return; }
   if (input.take('pause')) { openPause(); return; }
   if (input.take('back') && UI.bubbleOpen()) { G.lines = []; nextLine(); }
   if (input.take('do') || G.pendingDo) { G.pendingDo = false; doAction(); }
@@ -1146,7 +1147,6 @@ function overlays() {
   // (on a snowy screen the cream HUD text sits on paper pills: cream on snow doesn't read)
   const sn = !!G.stage?.snow; if (sn !== G.snowHud) { G.snowHud = sn; document.body.classList.toggle('snowy', sn); }
   noteMet(fs(), G.npcs);
-  UI.setStreak(G.visit.streak);
 }
 
 // ---------------------------------------------------------------- menus
@@ -1224,11 +1224,11 @@ function openSub(id) {
       ? '<p>Tap the ground to walk there, or drag on the left for a stick.</p><p>Tap a friend or a find to walk over to it.</p><p><b>Do</b> talks, picks up and uses. <b>Knack</b> is your special thing; hold it to wonder where&nbsp;next.</p>'
       : d === 'gamepad'
         ? (() => {
-          const k = input.state.padKind, n = k === 'ps' ? ['✕', '○', '□', '△', 'Options'] : k === 'nintendo' ? ['B', 'A', 'Y', 'X', '+'] : ['A', 'B', 'X', 'Y', 'Menu'];
-          return `<p>Left stick or d-pad to walk.</p><p>${n[0]}: Do. ${n[2]}: Knack (hold it to wonder where&nbsp;next).</p><p>${n[3]}: Journal. ${n[4]}: Pause. ${n[1]}: Back.</p>`
+          const k = input.state.padKind, n = k === 'ps' ? ['✕', '○', '□', '△', 'Options', 'Create'] : k === 'nintendo' ? ['B', 'A', 'Y', 'X', '+', 'Minus'] : ['A', 'B', 'X', 'Y', 'Menu', 'View'];
+          return `<p>Left stick or d-pad to walk.</p><p>${n[0]}: Do. ${n[2]}: Knack (hold it to wonder where&nbsp;next).</p><p>${n[3]}: Journal. ${n[5]}: Map. ${n[4]}: Pause. ${n[1]}: Back.</p>`
             + (input.state.padStandard === false ? '<p>Controllers work best in Chrome or Edge.</p>' : '');
         })()
-        : '<p>WASD or the arrow keys to walk; or click the ground.</p><p>Space, E or Enter: Do. Q, K or X: Knack (hold it to wonder where&nbsp;next).</p><p>J: Journal. Esc or P: Pause. M: Mute.</p>';
+        : '<p>WASD or the arrow keys to walk; or click the ground.</p><p>Space, E or Enter: Do. Q, K or X: Knack (hold it to wonder where&nbsp;next).</p><p>J: Journal. N: Map. Esc or P: Pause. M: Mute.</p>';
     if (window.gameReport?.shown()) document.querySelector('#howto .howto-body').innerHTML += '<p>Found a bug? Pause and pick Report a bug, or press Ctrl+Shift+F.</p>';
   }
   UI.openScreen(id);
@@ -1395,7 +1395,7 @@ function update(dt) {
   }
   input.take('any');
   // clear presses nothing used this update
-  for (const k of ['do', 'knackTap', 'knackHold', 'journal', 'pause', 'back', 'up', 'down', 'left', 'right', 'confirm', 'pgup', 'pgdn', 'home', 'end']) if (G.screen !== 'play' || !UI.topScreen()) input.take(k);
+  for (const k of ['do', 'knackTap', 'knackHold', 'journal', 'map', 'pause', 'back', 'up', 'down', 'left', 'right', 'confirm', 'pgup', 'pgdn', 'home', 'end']) if (G.screen !== 'play' || !UI.topScreen()) input.take(k);
   if (G.knackPulse > 0) G.knackPulse -= dt;
   UI.tickBubble();
   logFrame();
