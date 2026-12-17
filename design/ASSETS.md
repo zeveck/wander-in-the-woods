@@ -86,3 +86,14 @@ Needs a listen: the snow piece (it builds about 15 dB to a fuller middle, LRA 13
 **Change 1 art: 13 paid images, est. $1.50** (5 imagegen2 $0.40, 8 nanogen pro $1.07, reference input a few cents).
 
 **Change 1 running total: $5.57 (audio) + $1.50 (art) = $7.07 of $20.**
+
+## Kinder faces and the map button (faces-compass)
+
+| ID | File | Tool | What | Takes | Cost |
+|---|---|---|---|---|---|
+| rabbit re-bake | game/assets/models/rabbit.glb | claygen (cast-b/rabbit-body.js) | face only: rounder bead eyes (0.023), short brows set high in the soft nose-brown (not dark), clear of the eyes from the game's high camera, inner ends a touch higher (they used to dip to the middle and read as a scowl), a small soft smile instead of the wide grin; 27,632 triangles (was 28,628); every node, part, clip, colour and height unchanged | 3 | $0 |
+| eeyore re-bake | game/assets/models/eeyore.glb | claygen (cast/eeyore-body.js) | face only: rounder bead eyes (0.026), the heavy lids that sat on the eyes (a half-shut glare) now soft arched brows lifted clear of them, inner ends higher, outer ends drooping; the mouth's ends turned a touch up (no frown); 29,220 triangles (was 29,796); everything else unchanged | 3 | $0 |
+| friend portraits | game/assets/img/friends/{rabbit,eeyore}.webp | claygen sprites (quantized GLB, three-quarter, front-right) + tools/icons.py --friends | re-rendered with the new faces; Rabbit's list paper and pencil (hidden in play) now left out | 2 | $0 |
+| map button icon | game/style.css .ico-map | inline SVG | a folded paper map with a dotted path and a red cross, in the HUD's paper-and-ink style; replaces the compass and its South dots | 1 | $0 |
+
+Sources kept as they were before in .gamegen/clay/pre-faces/; the old GLBs in .gamegen/models-pre-faces/ (quantized) and .gamegen/models-orig/pre-faces/ (raw). Before/after: design/screenshots/faces-compass/.
