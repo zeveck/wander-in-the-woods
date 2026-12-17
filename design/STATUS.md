@@ -85,3 +85,4 @@ Design: drafted (2026-12-16), in design/GAME_DESIGN.md "Change 1: a winter day, 
 - 20 tales, 90 plays. Estimated $8.60 (up to $11) of the $20; about 22 models (free), 4 concepts, 6 backdrop edits, 3 music, 1 ambience, 19 effects.
 - Published Change 1 + boil/faces/map-button fixes 2026-12-17 (deploy OK, live checked at 1280 and 844, 0 errors); plans, walkthrough and art pages pushed. Walkthrough and art-sheet pictures still show the old compass and Rabbit/Eeyore faces; trailer shows no snow.
 - Published the title look-around (drag to turn, scroll/pinch to zoom, right stick) 2026-12-17; live drag checked, 0 errors.
+- Walkthrough re-shot (all 97 pictures, Map button, new faces) and republished 2026-12-17. Review noted model overlaps: Piglet/Eeyore at the birthday, Eeyore through Christopher Robin in Eeyore's tale, see-through Heffalump and snowy larch, gold star into Christopher Robin's head, satchel above gate rail, Eeyore in stick pile, Places-page label overlap.
