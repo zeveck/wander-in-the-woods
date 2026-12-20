@@ -104,7 +104,8 @@
     "belly": "#a7a3a0"
    },
    "collider": {
-    "type": "box"
+    "type": "circle",
+    "r": 0.14
    },
    "bytes": 585668,
    "clips": [
@@ -880,7 +881,39 @@
     "door": "#6a4a30"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": -0.01,
+      "z": -0.315,
+      "w": 0.54,
+      "d": 0.07
+     },
+     {
+      "x": -0.03,
+      "z": -0.24,
+      "w": 0.78,
+      "d": 0.08
+     },
+     {
+      "x": -0.01,
+      "z": -0.12,
+      "w": 0.94,
+      "d": 0.16
+     },
+     {
+      "x": 0.0,
+      "z": 0.06,
+      "w": 1.0,
+      "d": 0.2
+     },
+     {
+      "x": -0.03,
+      "z": 0.205,
+      "w": 0.86,
+      "d": 0.09
+     }
+    ]
    },
    "signFace": null,
    "bytes": 174068,
@@ -903,7 +936,51 @@
     "door": "#8a6a48"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": 0.0,
+      "z": -0.445,
+      "w": 0.72,
+      "d": 0.09
+     },
+     {
+      "x": 0.0,
+      "z": -0.35,
+      "w": 1.04,
+      "d": 0.1
+     },
+     {
+      "x": -0.01,
+      "z": -0.25,
+      "w": 1.26,
+      "d": 0.1
+     },
+     {
+      "x": -0.01,
+      "z": -0.14,
+      "w": 1.42,
+      "d": 0.12
+     },
+     {
+      "x": -0.01,
+      "z": 0.06,
+      "w": 1.5,
+      "d": 0.28
+     },
+     {
+      "x": -0.04,
+      "z": 0.26,
+      "w": 1.28,
+      "d": 0.12
+     },
+     {
+      "x": 0.22,
+      "z": 0.35,
+      "w": 0.24,
+      "d": 0.06
+     }
+    ]
    },
    "signFace": null,
    "bytes": 174656,
@@ -927,7 +1004,33 @@
     "door": "#5a4030"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": -0.05,
+      "z": -0.225,
+      "w": 0.9,
+      "d": 0.05
+     },
+     {
+      "x": -0.05,
+      "z": -0.16,
+      "w": 1.18,
+      "d": 0.08
+     },
+     {
+      "x": -0.04,
+      "z": 0.0,
+      "w": 1.32,
+      "d": 0.24
+     },
+     {
+      "x": -0.04,
+      "z": 0.15,
+      "w": 0.92,
+      "d": 0.06
+     }
+    ]
    },
    "signFace": null,
    "bytes": 173852,
@@ -949,9 +1052,7 @@
     "colour": "#8a6a48",
     "span": 1.4
    },
-   "collider": {
-    "type": "box"
-   },
+   "collider": null,
    "signFace": null,
    "bytes": 163080,
    "clips": [],
@@ -972,7 +1073,21 @@
     "colour": "#d8d0c0"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": -0.39,
+      "z": 0.0,
+      "w": 0.1,
+      "d": 0.1
+     },
+     {
+      "x": 0.39,
+      "z": 0.0,
+      "w": 0.1,
+      "d": 0.1
+     }
+    ]
    },
    "signFace": null,
    "bytes": 126028,
@@ -994,7 +1109,15 @@
     "colour": "#8a6a48"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": 0.0,
+      "z": 0.0,
+      "w": 0.25,
+      "d": 0.146
+     }
+    ]
    },
    "signFace": null,
    "bytes": 108524,
@@ -1016,7 +1139,15 @@
     "colour": "#8a6a48"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": 0.0,
+      "z": 0.0,
+      "w": 0.336,
+      "d": 0.106
+     }
+    ]
    },
    "signFace": null,
    "bytes": 53600,
@@ -1061,7 +1192,15 @@
     "colour": "#a07a50"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": 0.0,
+      "z": 0.0,
+      "w": 0.158,
+      "d": 0.116
+     }
+    ]
    },
    "signFace": null,
    "bytes": 72812,
@@ -1083,7 +1222,15 @@
     "colour": "#8a6a48"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": 0.0,
+      "z": 0.014,
+      "w": 0.66,
+      "d": 0.108
+     }
+    ]
    },
    "signFace": null,
    "bytes": 39644,
@@ -1105,7 +1252,15 @@
     "colour": "#8a6a48"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": 0.0,
+      "z": 0.013,
+      "w": 0.538,
+      "d": 0.098
+     }
+    ]
    },
    "signFace": null,
    "bytes": 73008,
@@ -1889,7 +2044,15 @@
     "colour": "#7a5a40"
    },
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": 0.0,
+      "z": 0.002,
+      "w": 0.472,
+      "d": 0.119
+     }
+    ]
    },
    "bytes": 22172,
    "clips": [],
@@ -2010,9 +2173,7 @@
     "shape": "bush",
     "colour": "#8a7aa0"
    },
-   "collider": {
-    "type": "box"
-   },
+   "collider": null,
    "bytes": 23316,
    "castsShadow": false,
    "clips": [],
@@ -2228,9 +2389,7 @@
     "shape": "stick",
     "colour": "#8a6a48"
    },
-   "collider": {
-    "type": "box"
-   },
+   "collider": null,
    "signFace": null,
    "bytes": 19368,
    "castsShadow": false,
@@ -2512,9 +2671,7 @@
     "shape": "paper",
     "colour": "#7f9b7a"
    },
-   "collider": {
-    "type": "box"
-   },
+   "collider": null,
    "signFace": null,
    "bytes": 34500,
    "castsShadow": true,
@@ -3377,7 +3534,15 @@
    "primitives": 3,
    "bytes": 41320,
    "collider": {
-    "type": "box"
+    "type": "box",
+    "boxes": [
+     {
+      "x": -0.002,
+      "z": 0.003,
+      "w": 0.494,
+      "d": 0.123
+     }
+    ]
    },
    "castsShadow": true,
    "clips": [],

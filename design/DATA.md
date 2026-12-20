@@ -183,7 +183,7 @@ friend's own finds.
 
 `models.<id>`: `{ file, kind (puppet|creature|house|set|tree|far-tree|ground-cover|undergrowth|find), height,
 status (ready|standin), triangles, primitives, bytes, still, castsShadow?, castsShadowPhone, standIn { shape, colour,
-... }, collider { type: circle, r } | null, signFace { at, size, facing }, clips, gaitSpeed { clip: m/s }, nodes,
+... }, collider { type: circle, r } | { type: box, boxes: [{ x, z, w, d }] } | null, signFace { at, size, facing }, clips, gaitSpeed { clip: m/s }, nodes,
 show (finds drawn at least 0.15 m), notes }`. `tools/models-sync.mjs` fills the GLB facts from
 `.gamegen/models-meta/*.json` and the files; a model that is missing or fails to load is drawn as its `standIn`.
 

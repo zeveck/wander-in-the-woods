@@ -35,12 +35,28 @@ export function resolveModel(id, at = [0, 0]) {
   return a ? a[hash(`${id}:${at[0].toFixed(2)}:${at[1].toFixed(2)}`) % a.length] : id;
 }
 
+// A model's collider as a piece of this size has it: { r } for a circle, { boxes: [{ x, z, w, d }] } for boxes (each
+// its middle from the model's own, and its width along X and depth along Z, in metres), or null for none.
+function colliderOf(c, k) {
+  if (!c) return null;
+  if (c.type === 'box') return { boxes: (c.boxes || []).map((b) => ({ x: b.x * k, z: b.z * k, w: b.w * k, d: b.d * k })) };
+  return { r: c.r * k };
+}
+// A piece's collider boxes on the stage, turned as the piece is (the same way stage.js turns the model).
+export function colliderPolys(pc) {
+  const a = (pc.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  return (pc.collider?.boxes || []).map((b) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+    const x = b.x + (i * b.w) / 2, z = b.z + (j * b.d) / 2;
+    return [pc.at[0] + x * c + z * s, pc.at[1] - x * s + z * c];
+  }));
+}
+
 export function pieceFrom(models, p0, extra = {}) {
   const p = ALIASES[p0.model] && models[resolveModel(p0.model, p0.at)] ? { ...p0, model: resolveModel(p0.model, p0.at) } : p0;
   const m = models[p.model] || {};
   const scale = p.scale ?? 1;
   return { model: p.model, at: p.at, rot: p.rot ?? 0, scale, sign: p.sign ?? null, role: p.role ?? null, tilt: p.tilt ?? 0, fit: p.fit ?? null,
-    height: (m.height ?? 0.2) * (m.show ?? 1) * scale, collider: p.collider === false || !m.collider ? null : { r: m.collider.r * (m.show ?? 1) * scale }, kind: m.kind || 'set', ...(p.y != null ? { y: p.y } : {}), ...extra };
+    height: (m.height ?? 0.2) * (m.show ?? 1) * scale, collider: p.collider === false ? null : colliderOf(m.collider, (m.show ?? 1) * scale), kind: m.kind || 'set', ...(p.y != null ? { y: p.y } : {}), ...extra };
 }
 
 // Dressing for one edge, by what it is. Returns { pieces, water, walls, crossing }.
@@ -150,7 +166,10 @@ export function buildGrid(L) {
   const g = new Grid();
   for (const w of L.water) { g.markPoly(w.poly, w.crossing ? crossingCode(w.crossing) : 1, 0.02, w.hole || null); }
   for (const w of L.walls) { if (w.kind === 'pit') continue; g.markPoly(w.poly, w.code ?? 1, w.height ?? 0.3); }
-  for (const pc of L.pieces) if (pc.collider && pc.collider.r > 0) g.markCircle(pc.at[0], pc.at[1], pc.collider.r, 1, pc.height);
+  for (const pc of L.pieces) {
+    if (pc.collider?.r > 0) g.markCircle(pc.at[0], pc.at[1], pc.collider.r, 1, pc.height);
+    for (const poly of colliderPolys(pc)) g.markPoly(poly, 1, pc.height);
+  }
   for (const dk of L.decks) {
     const [x0, z0] = dk.from, [x1, z1] = dk.to;
     const len = x1 - x0;

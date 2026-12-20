@@ -24,7 +24,8 @@ export function clearance(L, field, { middle = true } = {}) {
     const a = exitPoint(d, 0.6), b = exitPoint(d, -1.2);
     corridors.push([a, b]);
   }
-  const pieces = (L.pieces || []).map((p) => ({ at: p.at, r: Math.max(p.collider?.r ?? 0, p.kind === 'house' ? 0.25 : p.kind === 'tree' ? 0.09 : 0.05) }));
+  // (the few pieces with box colliders, a house in a bank or a fence, have always had the cover laid up to their walls)
+  const pieces = (L.pieces || []).filter((p) => !p.collider?.boxes).map((p) => ({ at: p.at, r: Math.max(p.collider?.r ?? 0, p.kind === 'house' ? 0.25 : p.kind === 'tree' ? 0.09 : 0.05) }));
   return (x, z, r = 0.03) => {
     const inside = Math.abs(x) < HW && Math.abs(z) < HD;
     if (middle && inside && (x / 0.9) ** 2 + ((z + 0.08) / 0.5) ** 2 < 1) return false;   // the walking middle

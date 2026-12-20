@@ -8,7 +8,7 @@
   "backdrop": "birch",
   "ground": "sand",
   "edges": {},
-  "start": [-0.3, -0.1],
+  "start": [-0.5, -0.1],
   "standNames": {
     "bath": "The tin bath, by the washing line.",
     "cupboard": "Kanga's cupboard, by the bench.",
@@ -16,7 +16,7 @@
     "drift": "The snowdrift by the door."
   },
   "stands": {
-    "door": [-0.4, -0.25],
+    "door": [-0.65, -0.22],
     "cupboard": [0.42, -0.38],
     "bath": [0.9, 0.38],
     "roo-box": [-0.8, 0.05],
@@ -29,15 +29,15 @@
   },
   "walls": [{"kind": "bank", "height": 0.18, "poly": [[-1.4, 0.35], [-0.7, 0.35], [-0.7, 0.6], [-1.4, 0.6]]}],
   "pieces": [
-    {"model": "kanga-house", "at": [-0.5, -0.6], "role": "house"},
+    {"model": "kanga-house", "at": [-0.74, -0.6], "scale": 0.85, "role": "house"},
     {"model": "washing-line", "at": [0.75, -0.55]},
-    {"model": "kanga-bench", "at": [0.15, -0.4], "role": "bench"},
+    {"model": "kanga-bench", "at": [0.27, -0.36], "rot": 80, "role": "bench"},
     {"model": "kanga-cupboard", "at": [0.42, -0.6], "rot": -10},
     {"model": "bath", "at": [0.9, 0.38]},
     {"model": "roo-box", "at": [-1, 0.1]}
   ],
   "spots": [
-    {"id": "roo-bench", "knack": "roo", "at": [0.2, -0.24], "find": "roo-feather-first"},
+    {"id": "roo-bench", "knack": "roo", "at": [0.12, -0.24], "find": "roo-feather-first"},
     {"id": "tigger-bank", "knack": "bounce", "at": [-1.05, 0.48], "find": "tigger-beechnut-first"}
   ],
   "arrival": {"default": ""},

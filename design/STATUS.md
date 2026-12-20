@@ -26,6 +26,8 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - "At least on the title screen, everybody is rippling too much even standing still. Oddly, this was a bug I thought we'd already fixed generally." (2026-12-17) → the puppets' boil: smaller and on every other frame.
 - "Rabbit looks a little evil and Eeyore a little angry. They should be cuter. The compass looks odd/confusing." (2026-12-17) → softer, cuter faces for Rabbit and Eeyore; a clearer compass. Publishing waits for these.
 - "I should be able to pan rotate the camera on the title screen, like in a typical --scene, if that'd work. we can keep it lower res if there's a performance concern." (2026-12-17) → drag to look around the title diorama, within limits.
+- (2026-12-20) `/gamegen --fix #1 #2 --no-confirm --plans none`
+  - #2: You can walk and fly through the walls of Rabbit's house (and Kanga's) (https://github.com/zeveck/wander-in-the-woods/issues/2)
 
 ## Settings
 
@@ -86,3 +88,10 @@ Design: drafted (2026-12-16), in design/GAME_DESIGN.md "Change 1: a winter day, 
 - Published Change 1 + boil/faces/map-button fixes 2026-12-17 (deploy OK, live checked at 1280 and 844, 0 errors); plans, walkthrough and art pages pushed. Walkthrough and art-sheet pictures still show the old compass and Rabbit/Eeyore faces; trailer shows no snow.
 - Published the title look-around (drag to turn, scroll/pinch to zoom, right stick) 2026-12-17; live drag checked, 0 errors.
 - Walkthrough re-shot (all 97 pictures, Map button, new faces) and republished 2026-12-17. Review noted model overlaps: Piglet/Eeyore at the birthday, Eeyore through Christopher Robin in Eeyore's tale, see-through Heffalump and snowy larch, gold star into Christopher Robin's head, satchel above gate rail, Eeyore in stick pile, Places-page label overlap.
+
+## Fixes (2026-12-20)
+
+- **#2, solid houses.** Box colliders have sizes now (`boxes` in models.json) and are marked on the walk grid as the piece is turned and scaled. Solid: Rabbit's and Kanga's houses, the Friends-and-Relations' bank, Kanga's bench, cupboard and Roo's box, the two poles of her washing line (you walk under the line), Christopher Robin's fence and gate, fallen logs in the woods. Not solid: thistle patches (low plants, walked through like ferns and flowers), the bridge (its deck and rails in the place's own data do the work), sticks and the tunic (only props and finds). Rabbit's doormat stays walkable.
+  - Kanga's House was crowded: the house stood across her north way, her home edge, so solid it would have shut it. It stands 0.24 m further left at 0.85 size (as its sculptor's notes allow), the bench is turned beside the cupboard, and the door stand, the start, the feather and the condensed milk moved with them. Christopher Robin's notice board moved 4 cm, so Eeyore fits between it and the gate.
+  - Left standing in something solid (an old save, or a moment that ended there), a friend is put on the nearest open ground.
+  - data-check fails a collider without a size, a piece with a collider you can walk through, and any find, stand or burrow a friend can't get to.

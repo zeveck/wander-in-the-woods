@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadData } from '../game/src/world.js';
-import { placeLayout, exitPoint, isOpenKind } from '../game/src/layout.js';
-import { walkMask, reachable, COLS, crossingCode } from '../game/src/grid.js';
+import { placeLayout, exitPoint, isOpenKind, colliderPolys, HW, HD } from '../game/src/layout.js';
+import { walkMask, reachable, COLS, CELL, crossingCode } from '../game/src/grid.js';
 import { cameraPose, project, followOffset } from '../game/src/camera-math.js';
 import { DIRS, OPP, GRID_VEC } from '../game/src/util.js';
 import { resolvedOrder } from '../game/src/tales.js';
@@ -226,11 +226,34 @@ for (const [id, pc] of signed) {
 }
 
 const spotFriend = (s) => { const f = D.finds.finds.find((x) => x.id === s.find); return f ? (f.needs === 'roo' ? 'roo' : f.friend) : null; };
-// ---- layouts: every open exit, spot and start reachable for each friend who can be there
-let layouts = 0;
+// ---- every collider has a size: a circle its radius, a box at least one box with a width and a depth (a model with
+// none has "collider": null, and is walked through)
+const num = (v) => typeof v === 'number' && Number.isFinite(v);
+for (const [id, m] of Object.entries(models)) {
+  const c = m.collider;
+  if (!c) continue;
+  if (c.type === 'circle') { if (!(num(c.r) && c.r > 0)) err(`model ${id}: its circle collider has no size (r)`); }
+  else if (c.type === 'box') {
+    if (!c.boxes?.length) err(`model ${id}: its box collider has no size (boxes: [{ x, z, w, d }])`);
+    for (const b of c.boxes || []) if (![b.x, b.z, b.w, b.d].every(num) || !(b.w > 0 && b.d > 0)) err(`model ${id}: a collider box with no size (${JSON.stringify(b)})`);
+  } else err(`model ${id}: collider type "${c.type}"`);
+}
+
+// ---- layouts: every open exit, spot, start, find, stand and burrow reachable for each friend who can be there, and
+// every piece with a collider solid on the grid
+let layouts = 0, solid = 0;
 for (const id of places) {
   for (const v of [null, ...Object.keys(W.place[id].variants || {})]) {
     const L = placeLayout(W, id, v); layouts++;
+    for (const pc of L.pieces) {
+      if (!pc.collider || pc.role === 'gap' || pc.collider.r < CELL * 0.71) continue;   // (a thin pole can fall between cells)
+      const mids = pc.collider.boxes ? colliderPolys(pc).map((q) => [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2]) : [pc.at];
+      for (const p of mids) {
+        if (Math.abs(p[0]) > HW || Math.abs(p[1]) > HD) continue;   // (a tree just off the stage)
+        solid++;
+        if (!L.grid.cells[L.grid.cz(p[1]) * COLS + L.grid.cx(p[0])]) err(`${id}${v ? ` (${v})` : ''}: the ${pc.model} at ${pc.at} can be walked through`);
+      }
+    }
     for (const fid of [...D.friends.playable, 'roo']) {
       const f = W.friends[fid];
       const crossCodes = (f.crosses || []).map(crossingCode);
@@ -241,6 +264,13 @@ for (const id of places) {
       const at = (p, R = 0.25) => { for (let r = 0; r <= R; r += 0.05) for (let a = 0; a < 8; a++) { const x = p[0] + Math.cos(a) * r, z = p[1] + Math.sin(a) * r; if (seen[L.grid.cz(z) * COLS + L.grid.cx(x)]) return true; } return false; };
       for (const d of takeable) if (!at(exitPoint(d, 0.2))) err(`${id}${v ? ` (${v})` : ''}: ${fid} can't walk from the ${takeable[0]} exit to the ${d} exit`);
       for (const s of L.spots) if (spotFriend(s) === fid && !at(s.at, 0.4)) err(`${id}${v ? ` (${v})` : ''}: ${fid} can't reach spot ${s.id}`);
+      // how far a point is from the nearest the friend can stand: a find is picked up from 0.35 m, a stand works from
+      // 0.3 m, and up a burrow you come out 0.15 m in front of it
+      const gap = (p) => { let best = 9; for (let i = 0; i < seen.length; i++) if (seen[i]) { const c = L.grid.centre(i % COLS, (i / COLS) | 0); best = Math.min(best, Math.hypot(Math.max(0, Math.abs(c[0] - p[0]) - CELL / 2), Math.max(0, Math.abs(c[1] - p[1]) - CELL / 2))); } return best; };
+      const here = `${id}${v ? ` (${v})` : ''}: ${fid}`;
+      for (const x of D.finds.finds) if (x.place === id && x.needs !== 'tale' && (!x.variant || x.variant === v) && (x.needs === 'roo' ? 'roo' : x.friend) === fid && gap(x.at) > 0.3) err(`${here} can't get to ${x.id} (${gap(x.at).toFixed(2)} m off)`);
+      for (const [n, p] of Object.entries(L.stands)) if (gap(p) > 0.3) err(`${here} can't get to the stand "${n}" (${gap(p).toFixed(2)} m off)`);
+      if (f.burrows && L.burrow && gap([L.burrow[0], L.burrow[1] + 0.15]) > 0.1) err(`${here} can't come up the burrow`);
       if (L.homeEdge && (W.place[id].homeOf || []).includes(fid) && L.start && !at(L.start)) err(`${id}: ${fid} can't walk from their start`);
     }
   }
@@ -252,7 +282,7 @@ for (const id of places) {
   walk(D.tales);
   for (const c of cues) if (!fs.existsSync(path.join(GAME, `assets/audio/sfx/${c}.mp3`))) err(`sound cue "${c}" has no assets/audio/sfx/${c}.mp3`);
 }
-notes.push(`walk grids: ${layouts} place layouts, every takeable exit and spot reachable for each friend`);
+notes.push(`walk grids: ${layouts} place layouts, every takeable exit, spot, find, stand and burrow reachable for each friend; ${solid} solid pieces`);
 
 // ---- Christopher Robin's school-bag (Change 1): exactly 12 treasures, 3 of them in the woods; each of the nine
 // on the paths is placed once, needs no knack, is on no crossing-only place, and is reachable on foot by all seven

@@ -1081,6 +1081,9 @@ function playUpdate(dt) {
   if (input.take('knackTap') && !w.anim) knack();
   const mask = G.ctrl === 'roo' ? G.rooMasks.walk : w.flying ? G.masks.fly : G.masks.walk;
   const who = G.ctrl === 'roo' ? 'roo' : G.friend;
+  // left standing in something solid (a staged moment ended there): the first step is out of it, to the nearest open
+  // ground, or nothing would move them
+  if (!w.anim && !host.perched && (w.path || Math.hypot(...input.move) > 0.05) && !mask.open(w.pos[0], w.pos[1])) w.pos = [...nearestOpen(mask, w.pos, { reach: 4 })];
   w.update(dt, input.move, {
     open: (x, z) => mask.open(x, z),
     exitOK: (d) => edgeOK(who, d),

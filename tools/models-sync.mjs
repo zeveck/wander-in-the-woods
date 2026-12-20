@@ -47,7 +47,10 @@ for (const g of glbs) {
   m.file = g; m.status = 'ready'; ready++;
   m.triangles = mt.triangles ?? st.tris; m.primitives = mt.primitives ?? st.prims; m.bytes = st.bytes;
   if (mt.height) m.height = mt.height;
-  if (mt.collider !== undefined) m.collider = mt.collider ? { type: mt.collider.type || 'circle', r: mt.collider.r } : null;
+  // (a box in the notes with no sizes leaves the collider here as it is: data-check fails a collider without a size)
+  if (mt.collider === null) m.collider = null;
+  else if (mt.collider?.type === 'box') { if (mt.collider.boxes) m.collider = { type: 'box', boxes: mt.collider.boxes }; }
+  else if (mt.collider) m.collider = { type: 'circle', r: mt.collider.r };
   if (mt.signFace) m.signFace = { at: mt.signFace.center, size: mt.signFace.size, facing: mt.signFace.normal };
   if (mt.nodePositions) m.nodes = mt.nodePositions;
   if (mt.castShadow != null) m.castsShadow = mt.castShadow;
