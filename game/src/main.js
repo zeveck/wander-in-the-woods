@@ -1028,11 +1028,17 @@ function knackLabel() {
 
 // ---------------------------------------------------------------- taps
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+// left standing in something solid (a staged moment ended there): out of it, to the nearest open ground
+function stepOut(w) {
+  const mask = G.ctrl === 'roo' ? G.rooMasks.walk : w.flying ? G.masks.fly : G.masks.walk;
+  if (!w.anim && !host.perched && !mask.open(w.pos[0], w.pos[1])) w.pos = [...nearestOpen(mask, w.pos, { reach: 4 })];
+}
 function onTap(x, y) {
   if (G.screen === 'title' && !UI.topScreen()) return;
   if (G.screen !== 'play' || UI.topScreen() || G.trans) return;
   if (UI.bubbleOpen() && !G.bubbleFrom?.thought) { input.press('do'); return; }
   const w = me();
+  stepOut(w);   // (from inside something solid no path is found, and a tap would do nothing)
   // a friend or a find: walk over and do it
   const things = [...G.npcs.map((n) => ({ at: n.pos, h: n.height * 0.6 })), ...G.finds.filter((f) => f.obj.visible).map((f) => ({ at: f.at, h: 0.06 }))];
   for (const t of things) {
@@ -1084,7 +1090,7 @@ function playUpdate(dt) {
   const who = G.ctrl === 'roo' ? 'roo' : G.friend;
   // left standing in something solid (a staged moment ended there): the first step is out of it, to the nearest open
   // ground, or nothing would move them
-  if (!w.anim && !host.perched && (w.path || Math.hypot(...input.move) > 0.05) && !mask.open(w.pos[0], w.pos[1])) w.pos = [...nearestOpen(mask, w.pos, { reach: 4 })];
+  if (w.path || Math.hypot(...input.move) > 0.05) stepOut(w);
   w.update(dt, input.move, {
     open: (x, z) => mask.open(x, z),
     exitOK: (d) => edgeOK(who, d),

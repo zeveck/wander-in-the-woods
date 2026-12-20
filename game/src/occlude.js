@@ -2,11 +2,12 @@
 // house) fades to 30% while it does, and back when it doesn't ("Screens and the stage"). Other friends never fade;
 // the player's own friend fades, as one figure, when they hide the face of a friend a moment is about.
 // A faded thing gets its own see-through copies of its materials (the clay shader kept), swapped back once it is
-// solid again, so the set stays opaque (and cheap) the rest of the time.
+// solid again, so the set stays opaque (and cheap) the rest of the time. What you can't walk through must never fade
+// out of sight: a low fence or log (LOW) only hides legs, so it barely fades.
 
 import * as THREE from 'three';
 
-const FADED = 0.3, RATE = 1 / 0.25;   // fade in a quarter of a second
+const FADED = 0.3, LOW = 0.65, RATE = 1 / 0.25;   // fade in a quarter of a second
 const ray = new THREE.Raycaster(), box = new THREE.Box3(), v = new THREE.Vector3(), to = new THREE.Vector3();
 
 // The depth-only twin's material: the clay material itself with colour off, so the clay shader moves its
@@ -113,11 +114,12 @@ export function makeOccluder() {
         if (!o.visible || !pc || pc.dressing) continue;
         // only what stands nearer the camera than the friend (south of them) can come between
         // up in a tree (perched in its branches): the tree he's in fades, so he and what he holds show. A tree he
-        // floats in front of (Pooh at the bee tree's hole) stays solid: it's behind him, and hides nothing.
-        if (aloft && (pc.kind === 'tree' || pc.kind === 'house') && pc.at[1] >= who.pos[1] - 0.25 && Math.hypot(pc.at[0] - who.pos[0], pc.at[1] - who.pos[1]) < 0.6) { want.set(o, 0.15); continue; }
+        // floats in front of (Pooh at the bee tree's hole) stays solid: it's behind him, and hides nothing. So does a
+        // house in a bank (box walls): he's beside it, never in it.
+        if (aloft && (pc.kind === 'tree' || pc.kind === 'house') && !pc.collider?.boxes && pc.at[1] >= who.pos[1] - 0.25 && Math.hypot(pc.at[0] - who.pos[0], pc.at[1] - who.pos[1]) < 0.6) { want.set(o, 0.15); continue; }
         if (pc.at[1] < who.pos[1] - 0.25) continue;
         if (staged && pc.kind !== 'tree') continue;
-        if (blocks(o, true)) want.set(o, FADED);
+        if (blocks(o, true)) want.set(o, pc.collider?.boxes && pc.height <= 0.26 ? LOW : FADED);
       }
       // (no other friend is ever faded, anywhere: in a staged moment, waiting for a tale's step or met by chance,
       // they are what you came to see; a see-through Heffalump at Piglet's door is a ghost)
