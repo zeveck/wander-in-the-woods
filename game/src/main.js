@@ -103,6 +103,7 @@ function mendSave(save) {
   return save;
 }
 mendSave(G.save);
+UI.setTextSize(G.save.settings.textSize);   // (from the start: the title is in the saved size too)
 const fs = () => friendSave(G.save, G.friend);
 const saved = () => { if (G.friend) G.save.last = G.friend; writeSave(G.save); };
 const playerId = () => (G.ctrl === 'roo' ? 'roo' : G.friend);
@@ -491,7 +492,7 @@ async function placeFinds() {
 // ---------------------------------------------------------------- speech and thought
 function say(lines) {
   if (!lines.length) return;
-  G.lines.push(...lines);
+  for (const l of lines) G.lines.push(...UI.inParts({ who: l.thought ? '' : FR[l.who]?.name || W.npcs[l.who]?.name || '', text: l.text, thought: l.thought }).map((text) => ({ ...l, text })));
   if (!UI.bubbleOpen()) nextLine();
 }
 function think(text) { say([{ who: G.friend, text, thought: true }]); }
@@ -973,7 +974,7 @@ function openBurrow(list, b) {
   // on a short screen (a phone on its side) the ring has no room: two columns, "Stay here" last across both
   const short = innerHeight < 520;
   ring.style.cssText = short ? 'position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;width:auto;height:auto;margin:6px auto 0'
-    : 'position:relative;display:block;width:min(460px,84vw);height:min(260px,50vh);margin:6px auto 0';
+    : 'position:relative;display:block;width:min(calc(460px * var(--ts, 1)),84vw);height:min(calc(260px * var(--ts, 1)),50vh);margin:6px auto 0';
   const at = (x, y) => (short ? '' : `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);`);
   const btn = (act, text, x, y) => `<button data-act="${act}" style="${at(x, y)}min-width:0;white-space:nowrap;padding:4px 14px;font-size:calc(18px * var(--ts, 1))${short && (act === 'stay' || (n % 2 && act === 'go:' + list[n - 1])) ? ';grid-column:1 / -1;justify-self:center;min-width:180px' : ''}">${text}</button>`;
   // round the ring, stretched to fill its height (top 10%, bottom 88%), "Stay here" in the middle of it
@@ -1200,13 +1201,13 @@ UI.onAction(async (screen, act) => {
     else if (act === 'update') { window.gamePwa?.check(true); setTimeout(settingsLabels, 1500); }
     else if (act === 'report') { window.gameReport?.open(); return; }
     else if (act === 'reduce') { s.reduceMotion = !s.reduceMotion; cam.state.reduce = s.reduceMotion; }
-    else if (act === 'text') { s.textSize = s.textSize === 'large' ? 'normal' : 'large'; document.body.classList.toggle('big', s.textSize === 'large'); }
+    else if (act === 'text') s.textSize = UI.nextTextSize(UI.setTextSize(s.textSize));
     else if (act === 'erase') { if (G.eraseAsk) { clearSave(); G.save = freshSave(); G.eraseAsk = false; } else G.eraseAsk = true; }
     else if (act === 'back') { UI.closeScreen('settings'); return; }
     // (after Erase, G.save and its settings are new: use those, not the old ones)
     const ns = G.save.settings;
     writeSave(G.save); settingsLabels(); audio.setSettings(ns); muteIcon();
-    cam.state.reduce = !!ns.reduceMotion; document.body.classList.toggle('big', ns.textSize === 'large');
+    cam.state.reduce = !!ns.reduceMotion; UI.setTextSize(ns.textSize); UI.keepFocusInView();
   } else if (act === 'back') UI.closeScreen(screen);
 });
 function settingsLabels() {
@@ -1227,7 +1228,7 @@ function settingsLabels() {
   }
   q('report').hidden = !window.gameReport?.shown();
   q('reduce').textContent = s.reduceMotion ? 'Reduce motion: on' : 'Reduce motion: off';
-  q('text').textContent = s.textSize === 'large' ? 'Text size: large' : 'Text size: normal';
+  q('text').textContent = `Text size: ${UI.TEXT_SIZES[s.textSize] ? s.textSize : 'normal'}`;
   q('erase').textContent = G.eraseAsk ? 'Really erase everything?' : 'Erase all progress';
 }
 function openSub(id) {
@@ -1372,7 +1373,7 @@ function soundNote() {
     soundNoteEl = document.createElement('p');
     soundNoteEl.id = 'soundNote';
     soundNoteEl.textContent = 'Press any key or tap to start the sound';
-    Object.assign(soundNoteEl.style, { position: 'fixed', left: '0', right: '0', top: '10px', margin: '0', textAlign: 'center', fontSize: '15px', color: '#fff8e8', textShadow: '0 1px 3px rgba(40,30,20,0.7)', opacity: '0.85', pointerEvents: 'none', zIndex: '30' });
+    Object.assign(soundNoteEl.style, { position: 'fixed', left: '0', right: '0', top: '10px', margin: '0', textAlign: 'center', fontSize: 'calc(15px * var(--ts, 1))', color: '#fff8e8', textShadow: '0 1px 3px rgba(40,30,20,0.7)', opacity: '0.85', pointerEvents: 'none', zIndex: '30' });
     document.body.appendChild(soundNoteEl);
   }
   if (soundNoteEl) soundNoteEl.hidden = !show;
@@ -1599,6 +1600,10 @@ window.__game = {
   visit: () => G.visit && { seed: G.visit.seed, woods: Object.keys(G.visit.woods).length, pathEdges: { ...G.visit.pathEdges } },
   layout: () => G.layout && { id: G.layout.id, edges: G.layout.edges, spots: G.layout.spots, stands: G.layout.stands, markers: G.layout.markers },
   screenOf: (x, y, z) => toScreen([x, y, z]),
+  // for the text-size check: say lines as the game does, clear them, show a card (null puts it away)
+  say: (lines) => { say(lines); overlays(); return UI.bubbleOpen(); },
+  hush: () => { G.lines = []; UI.hideBubble(true); },
+  card: (title, sub = '') => (title ? UI.showCard(title, sub) : UI.hideCard()),
   light: (name) => { setLight(name); renderer.shadowMap.needsUpdate = true; if (!G.quiet) render(); return G.lightName; },
   // walk (by the same path-finding a tap uses) to a point; steps until there or stuck
   open: (x, z) => nearestOpen(G.masks.walk, [x, z]),

@@ -189,7 +189,7 @@ show (finds drawn at least 0.15 m), notes }`. `tools/models-sync.mjs` fills the 
 
 ## The save (localStorage `waw.v1`)
 
-`{ v, last (friend), settings { music, sounds, mute, vibration, textSize, reduceMotion }, friends.<id> { started, day, finds [ids],
+`{ v, last (friend), settings { music, sounds, mute, vibration, textSize (normal, large, larger), reduceMotion }, friends.<id> { started, day, finds [ids],
 woodsFinds, curiosities [ids], tales { id: { state open|done, step, by } }, current, flags, variants { place:
 variant }, home, visited [places], stopped { place }, bag [items], poohsticks { played, won } } }`. Written on every
 change.

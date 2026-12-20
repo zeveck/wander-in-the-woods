@@ -28,6 +28,7 @@ Each friend has their own home, things they love to find and collect (Pooh's hon
 - "I should be able to pan rotate the camera on the title screen, like in a typical --scene, if that'd work. we can keep it lower res if there's a performance concern." (2026-12-17) → drag to look around the title diorama, within limits.
 - (2026-12-20) `/gamegen --fix #1 #2 --no-confirm --plans none`
   - #2: You can walk and fly through the walls of Rabbit's house (and Kanga's) (https://github.com/zeveck/wander-in-the-woods/issues/2)
+  - #1: Add a larger text size, and make the setting stick (https://github.com/zeveck/wander-in-the-woods/issues/1)
 
 ## Settings
 
@@ -95,3 +96,6 @@ Design: drafted (2026-12-16), in design/GAME_DESIGN.md "Change 1: a winter day, 
   - Kanga's House was crowded: the house stood across her north way, her home edge, so solid it would have shut it. It stands 0.24 m further left at 0.85 size (as its sculptor's notes allow), the bench is turned beside the cupboard, and the door stand, the start, the feather and the condensed milk moved with them. Christopher Robin's notice board moved 4 cm, so Eeyore fits between it and the gate.
   - Left standing in something solid (an old save, or a moment that ended there), a friend is put on the nearest open ground.
   - data-check fails a collider without a size, a piece with a collider you can walk through, and any find, stand or burrow a friend can't get to.
+- **#1, a larger text size.** Text size: normal / large / larger (1, 1.2, 1.5). Set from the save as the game starts, before the title. Every fixed size in style.css follows it, on phones too; the map's names too, with its rows further apart and the page scrolling. Paper screens, the strip of friends and the journal scroll by touch, Up and Down, Page Up and Down and the right stick, and keep the focused button in sight. In the bigger sizes a bubble picks a wide or narrow shape to keep off the friend speaking, and a line too long for a phone is said in parts (Next for each). The signs in the Forest stay as they are: the way out's label, in the chosen size, says the same names.
+  - `tools/text-size.mjs` proves it: each size chosen, reloaded and shown on every screen, at 1280x720, 844x390 and 667x375 (design/screenshots/fix-text/).
+- Checked after both: data-check, tale-check and wander-sim pass; every friend's tales replayed from New Game at 1280x720, and Pooh's and Kanga's at 844x390 in the larger text, with 0 shortcuts, 0 console errors and 0 off-screen lines. The trailer still shows Kanga's house where it stood (as it does the old compass), and so do the walkthrough's and art sheet's pictures of her house.

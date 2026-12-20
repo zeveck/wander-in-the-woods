@@ -12,6 +12,20 @@ export const el = {
   stick: { root: $('#stick'), knob: $('#stick .knob') }, loading: $('#loading'), turn: $('#turn'),
 };
 
+// ---------------------------------------------------------------- text size
+// Settings > Text size. Every size in style.css follows --ts, which the page's class sets. A save with a size this
+// doesn't know reads as normal.
+export const TEXT_SIZES = { normal: 1, large: 1.2, larger: 1.5 };
+let textSize = 'normal';
+export const textScale = () => TEXT_SIZES[textSize];
+export function setTextSize(size) {
+  textSize = size in TEXT_SIZES ? size : 'normal';
+  document.body.classList.toggle('big', textSize === 'large');
+  document.body.classList.toggle('bigger', textSize === 'larger');
+  return textSize;
+}
+export const nextTextSize = (size) => { const all = Object.keys(TEXT_SIZES); return all[(all.indexOf(size) + 1) % all.length]; };
+
 // ---------------------------------------------------------------- screens and menus
 const stack = [];
 let focusIdx = 0, shownAt = 0, onAct = null;
@@ -23,15 +37,18 @@ export function openScreen(id) {
   const s = $('#' + id); s.hidden = false;
   focusIdx = 0; shownAt = performance.now(); vmemo = null;
   focus(0);
+  toTop(s);
   menuOpen();
 }
+// a screen opens at its top, whatever button has the focus (How to Play's only one is at its end)
+function toTop(s) { for (const e of s.querySelectorAll(SCROLLS)) e.scrollTop = 0; }
 // bubbles and hints stay behind the menus
 function menuOpen() { document.body.classList.toggle('menu-open', stack.length > 0); }
 export function closeScreen(id) {
   const i = stack.lastIndexOf(id); if (i >= 0) stack.splice(i, 1);
   $('#' + id).hidden = true;
   const t = topScreen();
-  if (t) { $('#' + t).hidden = false; focusIdx = 0; focus(0); }
+  if (t) { $('#' + t).hidden = false; focusIdx = 0; focus(0); toTop($('#' + t)); }
   menuOpen();
 }
 export function refocus() { focusIdx = 0; if (topScreen()) focus(0); }
@@ -41,6 +58,7 @@ function focus(i) {
   const bs = buttons(); if (!bs.length) return;
   focusIdx = (i + bs.length) % bs.length;
   bs.forEach((b, k) => b.classList.toggle('focus', k === focusIdx));
+  keepFocusInView();
   bs[focusIdx].dispatchEvent(new CustomEvent('menufocus', { bubbles: true }));
 }
 export function menuInput(input) {
@@ -67,10 +85,19 @@ export function menuInput(input) {
   return true;
 }
 let vmemo = null;
-// the top screen's page that scrolls, if it has more on it than fits
+// the top screen's page that scrolls, if it has more on it than fits: the journal's page, a paper sheet, the strip
+// of friends
+const SCROLLS = '.body, .sheet, .strip';
 function scroller(t) {
-  const b = $('#' + t + ' .body');
-  return b && b.scrollHeight > b.clientHeight + 2 ? b : null;
+  return $$('#' + t + ' :is(' + SCROLLS + ')').find((b) => b.scrollHeight > b.clientHeight + 2 && getComputedStyle(b).overflowY === 'auto') || null;
+}
+// the button with the focus, scrolled into sight on a screen too long to show it all (with room for its outline)
+export function keepFocusInView() {
+  const sc = topScreen() && scroller(topScreen()), b = sc && buttons()[focusIdx];
+  if (!b || !sc.contains(b)) return;
+  const r = b.getBoundingClientRect(), v = sc.getBoundingClientRect(), M = 8;
+  if (r.top < v.top + M) sc.scrollTop -= v.top + M - r.top;
+  else if (r.bottom > v.bottom - M) sc.scrollTop += r.bottom - v.bottom + M;
 }
 // Up or down: to the button above or below. With none that way, a page that scrolls scrolls (and stays put at its
 // end); otherwise round to the other end. Going back the way you came returns to the button you came from (from
@@ -124,8 +151,42 @@ export const focusedButton = () => buttons()[focusIdx];
 // ---------------------------------------------------------------- bubbles
 // show({ who, text, more, thought, at: () => [sx, sy] | null })
 let bub = null, held = 0;
+// In a bigger text size a bubble has a few widths to choose from, whichever keeps off the friends (at normal, one, as
+// wide as its words need). They are measured on a hidden copy when the bubble opens.
+let shapes = [], gauge = null;
+function measure({ who, text, thought }) {
+  if (!gauge) { gauge = el.bubble.cloneNode(true); gauge.id = ''; gauge.hidden = false; gauge.style.cssText = 'visibility:hidden;left:0;top:0;pointer-events:none'; gauge.setAttribute('aria-hidden', 'true'); gauge.querySelector('.more').classList.remove('none'); el.bubble.after(gauge); }
+  gauge.hidden = false;
+  gauge.classList.toggle('thought', !!thought);
+  gauge.querySelector('.who').textContent = who || ''; gauge.querySelector('.who').hidden = !who;
+  gauge.querySelector('.text').textContent = text;
+  const wide = Math.min(380, innerWidth * 0.44);
+  const out = [wide * textScale(), wide, wide * 0.78, wide * 0.62].map((max) => { gauge.style.maxWidth = max + 'px'; return { max, w: gauge.offsetWidth, h: gauge.offsetHeight }; });
+  gauge.hidden = true;
+  return out;
+}
+const bubbleRoom = () => ({ top: hudTop(), bottom: innerHeight - (el.touch.hidden ? 44 * textScale() : 104) });
+// A long line that wouldn't leave room for the friend saying it (bigger text on a phone) is said in parts, each a
+// press of Next, broken at the end of a sentence where there is one, else after a comma or between words.
+export function inParts({ who = '', text, thought = false }) {
+  if (textScale() === 1) return [text];
+  const room = bubbleRoom(), most = (room.bottom - room.top) * 0.75;
+  const fits = (t) => measure({ who, text: t, thought })[1].h <= most;
+  const out = [];
+  let rest = text;
+  while (!fits(rest)) {
+    const words = rest.split(' ');
+    let n = 1; while (n < words.length && fits(words.slice(0, n + 1).join(' '))) n++;
+    const end = (re) => { for (let k = n; k > n * 0.4; k--) if (re.test(words[k - 1])) return k; return 0; };
+    const k = end(/[.!?]["')]*$/) || end(/[,;:]["')]*$/) || n;
+    if (k >= words.length) break;
+    out.push(words.slice(0, k).join(' ')); rest = words.slice(k).join(' ');
+  }
+  return [...out, rest];
+}
 export function showBubble(b) {
   bub = b; held = 0;
+  shapes = textScale() > 1 ? measure(b) : [];
   el.bubble.classList.remove('held');
   el.bubble.hidden = false;
   el.bubble.classList.toggle('thought', !!b.thought);
@@ -151,32 +212,47 @@ const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0
 export function placeBubble() {
   if (!bub) return;
   const p = bub.at?.();
-  const w = el.bubble.offsetWidth, h = el.bubble.offsetHeight;
-  const top = hudTop(), bottom = innerHeight - (el.touch.hidden ? 44 : 104), left = 8, right = innerWidth - 8;
+  const { top, bottom } = bubbleRoom(), left = 8, right = innerWidth - 8;
   const avoid = (bub.avoid?.() || []).filter(Boolean);
   // the nearest other friend's middle, across the screen
   let near = null, nd = Infinity;
   if (p) for (const a of avoid) if (a.friend) { const cx = (a.x0 + a.x1) / 2, d = Math.hypot(cx - p[0], (a.y0 + a.y1) / 2 - p[1]); if (d < nd) { nd = d; near = cx; } }
-  const cands = p
-    ? [[p[0] - w / 2, p[1] - 14 - h, 'up', 0], [p[0] - w + 34, p[1] - 14 - h, 'up', 8], [p[0] - 34, p[1] - 14 - h, 'up', 8],
-      [p[0] + 30, p[1] - h * 0.35, 'side', 30], [p[0] - 30 - w, p[1] - h * 0.35, 'side', 30],
-      [p[0] - w / 2, p[1] - 70 - h, 'up', 40], [p[0] + 30, p[1] + 10, 'side', 60], [p[0] - 30 - w, p[1] + 10, 'side', 60]]
-    : [[innerWidth / 2 - w / 2, innerHeight * 0.28 - h, 'up', 0]];
-  // under the speaker's feet too (a friend near the top of the screen, with no room above and friends beside)
   const me = avoid.find((a) => a.self);
-  if (p && me) cands.push([p[0] - w / 2, me.y1 + 8, 'side', 50], [p[0] - w + 34, me.y1 + 8, 'side', 58], [p[0] - 34, me.y1 + 8, 'side', 58]);
+  const candsFor = (w, h) => {
+    const cands = p
+      ? [[p[0] - w / 2, p[1] - 14 - h, 'up', 0], [p[0] - w + 34, p[1] - 14 - h, 'up', 8], [p[0] - 34, p[1] - 14 - h, 'up', 8],
+        [p[0] + 30, p[1] - h * 0.35, 'side', 30], [p[0] - 30 - w, p[1] - h * 0.35, 'side', 30],
+        [p[0] - w / 2, p[1] - 70 - h, 'up', 40], [p[0] + 30, p[1] + 10, 'side', 60], [p[0] - 30 - w, p[1] + 10, 'side', 60]]
+      : [[innerWidth / 2 - w / 2, innerHeight * 0.28 - h, 'up', 0]];
+    // under the speaker's feet too (a friend near the top of the screen, with no room above and friends beside)
+    if (p && me) cands.push([p[0] - w / 2, me.y1 + 8, 'side', 50], [p[0] - w + 34, me.y1 + 8, 'side', 58], [p[0] - 34, me.y1 + 8, 'side', 58]);
+    // bigger text: beside them at any height, too, and under their feet just left of the round buttons
+    if (p && me && shapes.length && !el.touch.hidden) cands.push([Math.min(p[0] - 34, innerWidth - 212 - w), me.y1 + 8, 'side', 60]);
+    if (p && shapes.length) for (let y = top; y <= bottom; y += 20) for (const x of [p[0] + 30, p[0] - 30 - w]) cands.push([x, y, 'side', 45 + Math.abs(y + h / 2 - p[1]) * 0.15]);
+    return cands;
+  };
+  // (bigger text: down to the screen's foot, where the round buttons aren't)
+  const floor = (x, w) => (shapes.length && !el.touch.hidden && x + w < innerWidth - 210 ? innerHeight - 10 : bottom);
   let best = null;
-  for (const [x0, y0, kind, pref] of cands) {
-    const x = Math.max(left, Math.min(right - w, x0)), y = Math.max(top, Math.min(bottom - h, y0));
+  const maxNow = parseFloat(el.bubble.style.maxWidth) || 0;
+  for (const { max, w, h } of shapes.length ? shapes : [{ max: 0, w: el.bubble.offsetWidth, h: el.bubble.offsetHeight }]) for (const [x0, y0, kind, pref] of candsFor(w, h)) {
+    const x = Math.max(left, Math.min(right - w, x0)), y = Math.max(top, Math.min(floor(x, w) - h, y0));
     const box = { x0: x, y0: y, x1: x + w, y1: y + h };
     let cost = pref + Math.hypot(x - x0, y - y0) * 0.6;
-    for (const a of avoid) cost += overlap(box, a) * (a.weight ?? 1) * 0.05;
+    // (bigger text: the friend speaking counts for more than the others, and a width is kept unless the other is clearly
+    // better, so it doesn't flicker between them;
+    if (shapes.length && max !== maxNow) cost += 60;
+    // a house or a bank beside them, big as it is on the screen, counts for little then)
+    const wt = (a) => (!shapes.length ? a.weight ?? 1 : a.self ? 60 : a.weight === 1 ? 0.2 : a.weight ?? 1);
+    for (const a of avoid) cost += overlap(box, a) * wt(a) * 0.05;
     // beside the speaker: the side away from the nearest other friend
     if (p && near && kind === 'side' && Math.sign(x + w / 2 - p[0]) === Math.sign(near - p[0])) cost += 80;
     // a tail must reach down to the head: an "up" bubble pushed below the head is no good
     if (p && kind === 'up' && y + h > p[1] - 4) cost += 400;
-    if (!best || cost < best.cost) best = { x, y, kind, cost };
+    if (!best || cost < best.cost) best = { x, y, w, kind, max, cost };
   }
+  const w = best.w;
+  el.bubble.style.maxWidth = best.max ? best.max + 'px' : '';
   el.bubble.classList.toggle('side', best.kind !== 'up' || !p);
   if (p) el.bubble.style.setProperty('--tx', Math.max(18, Math.min(w - 18, p[0] - best.x)) + 'px');
   el.bubble.style.left = best.x + 'px'; el.bubble.style.top = best.y + 'px';
@@ -236,8 +312,14 @@ export function skipText(device, padKind) {
   const cap = device === 'touch' ? 'Do' : device === 'gamepad' ? (padKind === 'ps' ? PS.cross : keyCap(padKind === 'nintendo' ? 'B' : 'A')) : 'Space';
   return `Hold ${cap} to skip`;
 }
+// In a bigger text size a round button's words are as big as fit inside it, and never smaller than at normal.
+function fitLabel(btn) {
+  const l = btn.querySelector('.lbl'), ts = textScale();
+  l.style.fontSize = '';
+  for (let k = ts; k > 1 && Math.hypot(l.offsetWidth, l.offsetHeight) > btn.clientWidth; k -= 0.05) l.style.fontSize = Math.max(1, k) / ts + 'em';
+}
 export function setPrompts(device, padKind, doLabel, knackLabel) {
-  const key = [device, padKind, doLabel, knackLabel].join('|');
+  const key = [device, padKind, doLabel, knackLabel, textSize].join('|');
   if (el.prompts.dataset.key === key) return;
   el.prompts.dataset.key = key;
   const touch = device === 'touch';
@@ -246,6 +328,7 @@ export function setPrompts(device, padKind, doLabel, knackLabel) {
     el.doBtn.querySelector('.lbl').textContent = doLabel || 'Do';
     el.doBtn.classList.toggle('idle', !doLabel);
     el.knackBtn.querySelector('.lbl').textContent = knackLabel || 'Knack';
+    fitLabel(el.doBtn); fitLabel(el.knackBtn);
     return;
   }
   const glyph = (what) => device === 'gamepad'

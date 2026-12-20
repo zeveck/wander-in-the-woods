@@ -111,6 +111,7 @@ The play-test's tools are in `tools/`. The first three run in Node (18 or later)
 These need the game served and a browser ([playwright-cli](https://www.npmjs.com/package/@playwright/cli)):
 
 - `node tools/budget.mjs --url http://127.0.0.1:8000/` (with the game served, see below) measures the triangles and draw calls on every place, in every variant and light, and on 50 woods screens (`--phone` for the phone budget, `--snow` for every screen on the snowy day with a full screen of footprints).
+- `node tools/text-size.mjs --url http://127.0.0.1:8000/` sets each text size, reloads to check it's kept, and opens every screen in it: nothing cut off, nothing out of reach, no bubble over the friend speaking.
 - `node tools/frametime.mjs --url http://127.0.0.1:8000/` times every place as a phone would draw it against a small bench scene, and checks none is more than 1.5 times slower (`--snow` for the snowy day).
 - `tools/solve/play-friend.sh <friend> [seed]` plays every one of a friend's tales from New Game by real inputs, following the where-next thought, and screenshots each staged moment. Open the game in a playwright-cli session first, then run it:
 

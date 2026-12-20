@@ -3,7 +3,7 @@
 // stamp is missing), dotted lines for the links between visited places, the stream as a wavy line through the
 // places with stream edges, a little flag for "you are here" and a compass. Places not yet visited don't show.
 
-const CX = 112, CY = 116, PAD = 80, STAMP = 80;
+const CX = 112, CY0 = 116, STAMP = 80;
 const MOOD_INK = { beech: '#8a9a48', birch: '#a8a860', pine: '#5f7a4a', heath: '#a08a5a', mossy: '#6d8a45', bluebell: '#7a78a8', misty: '#9aa0a0', stream: '#6a9a92' };
 const DIR = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -19,14 +19,15 @@ function wavy([x0, y0], [x1, y1], amp = 5, waves = 2) {
   return d;
 }
 
-// world: W; visited: place ids; here: place id or null (in the woods: the departure place, shown with a "?")
-export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {} }) {
+// world: W; visited: place ids; ts: the text size (1, or more: the rows stand further apart, for the names); here: place id or null (in the woods: the departure place, shown with a "?")
+export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {}, ts = 1 }) {
+  const CY = ts > 1 ? 160 : CY0, FOOT = ts > 1 ? 50 : 0, PAD = ts > 1 ? 62 : 80;
   const ids = W.data.places.places;
   const seen = new Set(visited);
   const P = Object.fromEntries(ids.map((id) => [id, W.place[id]]));
   const xs = ids.map((id) => P[id].grid[0]), ys = ids.map((id) => P[id].grid[1]);
   const gx0 = Math.min(...xs), gx1 = Math.max(...xs), gy0 = Math.min(...ys), gy1 = Math.max(...ys);
-  const Wd = (gx1 - gx0) * CX + PAD * 2, Ht = (gy1 - gy0) * CY + PAD * 2;
+  const Wd = (gx1 - gx0) * CX + PAD * 2, Ht = (gy1 - gy0) * CY + PAD * 2 + FOOT;
   const at = (id) => [PAD + (P[id].grid[0] - gx0) * CX, PAD + (gy1 - P[id].grid[1]) * CY];
   // frame the places seen so far (and a little round them), so an early map isn't all empty paper
   const pts = [...seen].filter((id) => P[id]).map(at);
@@ -72,7 +73,7 @@ export function mapSVG(W, { visited, here = null, inWoods = false, stamps = {} }
     else out += `<path d="${deckle(STAMP / 2 - 6)}" fill="${MOOD_INK[p.mood] || '#8a9a48'}" opacity="0.55"/>`;
     out += `<path d="${deckle(STAMP / 2)}" fill="none" stroke="#8a6f4e" stroke-width="1.4" opacity="0.6"/>`;
     // its name as the place's own title says it, on two lines when long
-    const ln = twoLines(p.name);
+    const ln = ts > 1 ? shortLines(p.name, 12) : twoLines(p.name);
     out += `<text y="${STAMP / 2 + 4}" text-anchor="middle" dominant-baseline="hanging">${ln.map((t, i) => `<tspan x="0" dy="${i ? '1.05em' : 0}">${esc(t)}</tspan>`).join('')}</text></g>`;
   }
   // you are here
@@ -102,4 +103,13 @@ function twoLines(n) {
   let best = -1;
   for (let i = 1; i < n.length - 1; i++) if (n[i] === ' ' || n[i - 1] === '-') if (best < 0 || Math.abs(i - n.length / 2) < Math.abs(best - n.length / 2)) best = i;
   return best < 0 ? [n] : [n.slice(0, best).trim(), n.slice(best).trim()];
+}
+// In a bigger text size, a name in lines of at most `max` letters where its words allow (broken at spaces, and after hyphens).
+function shortLines(n, max) {
+  const out = [];
+  for (const w of n.split(/(?<=-)|\s+/)) {
+    const last = out[out.length - 1], both = last == null ? w : last + (last.endsWith('-') ? '' : ' ') + w;
+    if (last != null && both.length <= max) out[out.length - 1] = both; else out.push(w);
+  }
+  return out;
 }

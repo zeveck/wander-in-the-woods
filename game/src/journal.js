@@ -63,7 +63,7 @@ export function makeJournal({ W, G, fs, tales, mapSVG, stamps, UI }) {
   function places(f) {
     const here = G.loc?.type === 'path' ? G.loc.place : G.visit?.woods?.[G.loc?.id]?.departure || null;
     const st = Object.fromEntries((stamps() || []).map((id) => [id, `assets/img/stamps/${id}.webp`]));
-    return `<div class="mapbox">${mapSVG(W, { visited: f.visited, here, inWoods: G.loc?.type === 'woods', stamps: st })}</div>`;
+    return `<div class="mapbox">${mapSVG(W, { visited: f.visited, here, inWoods: G.loc?.type === 'woods', stamps: st, ts: UI.textScale() })}</div>`;
   }
   function curios(f) {
     const all = W.data.curiosities.curiosities;
@@ -119,12 +119,14 @@ export function makeJournal({ W, G, fs, tales, mapSVG, stamps, UI }) {
     const svg = body.querySelector('svg'), box = body.querySelector('.mapbox'); if (!svg || !box) return;
     const [, , vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
     const W = body.clientWidth, H = body.clientHeight;
-    const k = Math.min(W / vw, H / vh);
-    body.classList.toggle('tall', k < MIN_MAP);
-    box.style.height = k < MIN_MAP ? Math.round(vh * Math.min(W / vw, MIN_MAP)) + 'px' : '';
-    // the names at least 13 px on the screen, whatever the map's scale
-    const ks = k < MIN_MAP ? Math.min(W / vw, MIN_MAP) : k;
-    svg.style.setProperty('--mapfs', Math.max(14, 13.5 / Math.max(0.1, ks)).toFixed(1) + 'px');
+    const k = Math.min(W / vw, H / vh), ts = UI.textScale(), min = MIN_MAP * ts;
+    body.classList.toggle('tall', k < min);
+    box.style.height = k < min ? Math.round(vh * Math.min(W / vw, min)) + 'px' : '';
+    // the names at least 13 px on the screen (more in a bigger text size), whatever the map's scale
+    const ks = k < min ? Math.min(W / vw, min) : k;
+    // (in a bigger size, no wider than the places stand apart: 21 of the map's own pixels)
+    const fs = Math.max(14 * ts, (13.5 * ts) / Math.max(0.1, ks));
+    svg.style.setProperty('--mapfs', (ts > 1 ? Math.min(21, fs) : fs).toFixed(1) + 'px');
   }
   function open() { UI.openScreen('journal'); show(page); const tabs = [...j.querySelectorAll('.menu button')]; UI.setFocus(Math.max(0, tabs.findIndex((b) => b.dataset.act === 'page:' + page))); }
   return { open, show, page: () => page };
