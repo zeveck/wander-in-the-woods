@@ -15,11 +15,13 @@ import { coverPlan, reedPlan, snowCover } from './dress.js';
 import { dustMaterial } from './snow.js';
 
 const texLoader = new THREE.TextureLoader();
+// (a picture the host refuses once is asked for again: index.html does the same for everything that goes through fetch)
+const loadTex = (url, tries = 0) => texLoader.loadAsync(url).catch((e) => { if (tries >= 3) throw e; return new Promise((r) => setTimeout(r, 500 * (tries + 1))).then(() => loadTex(url, tries + 1)); });
 const backdropCache = {};
 // Loaded before the stage is shown, so a screen never opens on a blank sky.
 function backdropTexture(id) {
   if (!backdropCache[id]) {
-    backdropCache[id] = texLoader.loadAsync(`assets/img/backdrop-${id}.jpg`).then((t) => {
+    backdropCache[id] = loadTex(`assets/img/backdrop-${id}.jpg`).then((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = THREE.MirroredRepeatWrapping;
       // the colour along the card's top edge, for the sky above it (a tale shot looks up past the card)

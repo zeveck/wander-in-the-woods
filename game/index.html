@@ -26,6 +26,38 @@
 <meta property="og:image:alt" content="Pooh, Piglet, Eeyore, Owl, Rabbit, Kanga and Roo, Tigger and Christopher Robin outside Pooh's house in the Forest">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://wanderinthewoods.synapticnoise.com/social-card.jpg">
+<script>
+  // The host now and then refuses a file (a 503, mostly just after an update), and one missing file would leave the
+  // loading bar standing for ever. So: the game's own files are asked for up to 3 more times (data, models, sounds),
+  // and if a code file doesn't come the page is loaded again (what did arrive is cached), up to 3 times, then says so.
+  (function () {
+    var ask = window.fetch.bind(window);
+    window.fetch = function (what, opts) {
+      var url = typeof what === 'string' ? what : what && what.url, method = (opts && opts.method) || (what && what.method) || 'GET';
+      var own = false; try { own = new URL(url, location.href).origin === location.origin; } catch (e) {}
+      if (!own || method !== 'GET') return ask(what, opts);
+      var tries = 0, go = function () {
+        var again = function () { tries++; return new Promise(function (r) { setTimeout(r, 500 * tries); }).then(go); };
+        return ask(what && what.clone ? what.clone() : what, opts).then(function (r) { return r.status >= 500 && tries < 3 ? again() : r; },
+          function (e) { if (tries < 3 && !(e && e.name === 'AbortError')) return again(); throw e; });
+      };
+      return go();
+    };
+    var KEY = 'wander-code-tries';
+    window.__codeFailed = function () {
+      if (window.__codeRetry) return;
+      window.__codeRetry = true;
+      var n = 3;
+      try { n = +(sessionStorage.getItem(KEY) || 0); sessionStorage.setItem(KEY, n + 1); } catch (e) { /* can't count, so don't loop */ }
+      if (n < 3) { setTimeout(function () { location.reload(); }, 800 * (n + 1)); return; }
+      try { sessionStorage.removeItem(KEY); } catch (e) {}
+      var p = document.createElement('div');
+      p.textContent = 'Part of the game didn\u2019t arrive. Check your connection, then reload the page.';
+      document.getElementById('loading').appendChild(p);
+    };
+    window.__codeLoaded = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} };
+  })();
+</script>
 <script src="vendor/report.js"></script>
 <script src="pwa.js"></script>
 <script type="importmap">
@@ -177,7 +209,7 @@
   })();
 </script>
 <div id="pwaNote" hidden></div>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js" onerror="__codeFailed()" onload="__codeLoaded()"></script>
 <script type="module" src="vendor/gh-feedback.js"></script>
 <gh-feedback id="report" trigger="none" repo="zeveck/wander-in-the-woods" template="bug.yml"
   heading="Report a bug" types="bug,feature" theme="light" color="#b8862f"></gh-feedback>
