@@ -7,7 +7,7 @@ const PAD_PS = /054c|dualsense|dualshock|playstation|wireless controller/i, PAD_
 export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
   const keys = new Set();
   const latch = { do: false, knackTap: false, knackHold: false, journal: false, map: false, pause: false, back: false, mute: false, up: false, down: false, left: false, right: false, confirm: false, pgup: false, pgdn: false, home: false, end: false, any: false };
-  const st = { device: matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard', padId: null, padKind: null, move: [0, 0], stick: null, knackDown: null, knackHoldFired: false, padPrev: [], padSeen: false, menuRepeat: { dir: null, next: 0 } };
+  const st = { device: !/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard', padId: null, padKind: null, move: [0, 0], stick: null, knackDown: null, knackHoldFired: false, padPrev: [], padSeen: false, menuRepeat: { dir: null, next: 0 } };
   const set = (k) => { latch[k] = true; latch.any = true; };
   const KEYMAP = {
     ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',

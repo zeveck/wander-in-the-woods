@@ -37,7 +37,8 @@ const whereNext = makeWhereNext();
 import { loadSave, writeSave, clearSave, friendSave, freshSave } from './save.js';
 import { DIRS, STAGE_VEC, fill, hash, clamp } from './util.js';
 
-const phone = matchMedia('(pointer: coarse)').matches;
+// Windows is a computer, whatever its browser says about touch (Chrome there can claim a touchscreen that isn't there, and no mouse)
+const phone = !/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches;
 const bar = document.querySelector('#loading .bar i');
 const setBar = (f) => { if (window.__loadBar) window.__loadBar.set(f); else bar.style.width = Math.round(f * 100) + '%'; };
 setBar(0.05);
