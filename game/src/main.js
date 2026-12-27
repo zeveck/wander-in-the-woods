@@ -1183,7 +1183,7 @@ UI.onAction(async (screen, act) => {
     else if (act === 'start' || act === 'carry') await startChosen(act);
   } else if (screen === 'pause') {
     if (act === 'resume' || act === 'back') { UI.closeScreen('pause'); audio.paused(false); window.gameReport?.resumed(); }
-    else if (act === 'journal') { UI.closeScreen('pause'); openJournal(); }
+    else if (act === 'journal') { UI.closeScreen('pause'); window.gameReport?.resumed(); openJournal(); }
     else if (act === 'howto' || act === 'settings') openSub(act);
     else if (act === 'report') window.gameReport?.open();
     else if (act === 'choose') { UI.closeAll(); toTitle(); openChoose(); }
@@ -1251,7 +1251,7 @@ function openSub(id) {
             + (input.state.padStandard === false ? '<p>Controllers work best in Chrome or Edge.</p>' : '');
         })()
         : '<p>WASD or the arrow keys to walk; or click the ground.</p><p>Space, E or Enter: Do. Q, K or X: Knack (hold it to wonder where&nbsp;next).</p><p>J: Journal. N: Map. Esc or P: Pause. M: Mute.</p>';
-    if (window.gameReport?.shown()) document.querySelector('#howto .howto-body').innerHTML += '<p>Found a bug? Pause and pick Report a bug, or press Ctrl+Shift+F.</p>';
+    if (window.gameReport?.shown()) document.querySelector('#howto .howto-body').innerHTML += `<p>Found a bug? Pause and pick Report a bug, ${d === 'gamepad' && input.state.padStandard !== false ? `or hold ${{ ps: 'Create', nintendo: 'Minus' }[input.state.padKind] || 'View'} for a second` : 'or press Ctrl+Shift+F'}.</p>`;
   }
   UI.openScreen(id);
 }
@@ -1327,6 +1327,7 @@ function showTitleScene() {
   { const k = G.title.stage.skirt; k.material.color.copy(k.userData.base).multiply(G.title.stage.card.material.color); }
 }
 function toTitle() {
+  window.gameReport?.resumed();
   host.reset();
   G.screen = 'title';
   if (G.stage) { scene.remove(G.stage.root); dropStage(G.stage); }

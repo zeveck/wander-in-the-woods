@@ -4,6 +4,21 @@
 
 const PAD_PS = /054c|dualsense|dualshock|playstation|wireless controller/i, PAD_XBOX = /045e|xbox|xinput/i, PAD_NIN = /057e|pro controller|joy-con/i;
 
+// The controller in use: the last one with a button down or a stick moved. Some computers list a controller twice,
+// the first a copy that never changes.
+let padIndex = null;
+const lastAxes = {};
+export function activePad() {
+  let pads = [];
+  try { pads = [...(navigator.getGamepads?.() || [])].filter((p) => p?.connected); } catch { /* not allowed here */ }
+  // a stick counts when it moves, not where it rests (one can rest off-center)
+  const used = pads.find((p) => p.buttons.some((b) => b.pressed)
+    || p.axes.some((a, i) => Math.abs(a - (lastAxes[p.index]?.[i] ?? a)) > 0.5));
+  for (const p of pads) if (!lastAxes[p.index] || p === used) lastAxes[p.index] = [...p.axes];
+  if (used) padIndex = used.index;
+  return pads.find((p) => p.index === padIndex) || pads[0] || null;
+}
+
 export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
   const keys = new Set();
   const latch = { do: false, knackTap: false, knackHold: false, journal: false, map: false, pause: false, back: false, mute: false, up: false, down: false, left: false, right: false, confirm: false, pgup: false, pgdn: false, home: false, end: false, any: false };
@@ -96,9 +111,9 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
   // ---- gamepad
   addEventListener('gamepadconnected', () => { st.padSeen = true; });
   addEventListener('gamepaddisconnected', () => { st.padGone = true; st.padId = null; });
+  let createDown = false;   // Create went down, and hasn't opened the report
   function pollPad() {
-    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-    const pad = pads[0];
+    const pad = activePad();
     if (!pad) return null;
     const b = pad.buttons.map((x) => x.pressed);
     const prev = st.padPrev;
@@ -109,13 +124,15 @@ export function makeInput({ canvas, doBtn, knackBtn, stickEl, onTap, isMenu }) {
     st.padStandard = pad.mapping === 'standard';
     if (first) { st.padPrev = b; return pad; }   // the waking press presses nothing
     // while the bug report is open, only the right face button does anything: it closes the form
-    if (reportOpen()) { if (b[1] && !prev[1]) window.gameReport.close?.(); st.padPrev = b; return null; }
+    if (reportOpen()) { if (b[1] && !prev[1]) window.gameReport.close?.(); createDown = false; st.padPrev = b; return null; }
     if (b.some((x, i) => x && !prev[i])) { st.device = 'gamepad'; latch.any = true; }
     if (pressed(0)) { set('do'); set('confirm'); }
     if (pressed(2)) knackPress();
     if (!b[2] && prev[2]) knackRelease();
     if (pressed(3)) set('journal');
-    if (pressed(8)) set('map');
+    // Create opens the map as it's let go: held for a second, it opens "Report a bug" instead (vendor/report.js)
+    if (pressed(8)) createDown = true;
+    else if (createDown && !b[8]) { createDown = false; set('map'); }
     if (pressed(9)) set('pause');
     if (pressed(1)) set('back');
     if (pressed(12)) set('up'); if (pressed(13)) set('down'); if (pressed(14)) set('left'); if (pressed(15)) set('right');

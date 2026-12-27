@@ -3,6 +3,7 @@
 // when the South streak brings you home; and the screen's own life: leaves drifting in the woods, bees round the
 // bee tree, butterflies, rain in the flood, fireflies at evening. The find flies to the journal icon in HTML.
 
+import { activePad } from './input.js';
 import * as THREE from 'three';
 import { clay } from '../vendor/claygen/kit/clay.js';
 import { makeRng } from './util.js';
@@ -223,7 +224,7 @@ export function flyToJournal(from, colour = '#e8c060', icon = null, to = null) {
 export function rumble(allowed, strong = 0.5, ms = 110) {
   if (!allowed) return;
   try {
-    const pad = [...(navigator.getGamepads?.() || [])].find(Boolean);
+    const pad = activePad();
     pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: strong * 0.5 });
   } catch (e) { /* no rumble */ }
 }

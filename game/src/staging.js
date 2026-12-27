@@ -7,6 +7,7 @@
 //        instance(model, opts), modelInfo(id), cam, bubble(who, text, pos, h) / unbubble(), card(text) / uncard(),
 //        cue(name), skipHint(on), done() }
 
+import { activePad } from './input.js';
 import * as THREE from 'three';
 import { clay } from '../vendor/claygen/kit/clay.js';
 const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
@@ -44,7 +45,7 @@ export function makeStaging(ctx) {
   ctx.doBtn?.addEventListener('pointerdown', () => { touchDown = true; });
   addEventListener('pointerup', () => { touchDown = false; });
   addEventListener('pointercancel', () => { touchDown = false; });
-  const padDown = () => { for (const p of navigator.getGamepads?.() || []) if (p?.buttons?.[0]?.pressed) return true; return false; };
+  const padDown = () => !window.gameReport?.isOpen?.() && !!activePad()?.buttons[0]?.pressed;
   const doHeld = () => keys.size > 0 || touchDown || padDown();
 
   function where(v, fallback = [0, 0], S = cur) {

@@ -48,6 +48,7 @@ One morning it snows. On the winter day the whole Forest lies under snow, every 
 - **Skip a staged moment:** hold Space (or Do) for a second.
 - **Controller:** left stick or d-pad to walk; the bottom button (✕ on PlayStation, A on Xbox) to Do; the left button (□ / X) for the Knack, held for where next; the top button (△ / Y) for the Journal; Options / Menu to pause; the right button (○ / B) to go back.
 - **On a phone**, hold it sideways and use the on-screen **Do** and **Knack** buttons, bottom right. You can install it as an app (Settings, then Install as an app, or your browser's menu) to play full screen, even offline.
+- **Found a bug?** Pause and pick "Report a bug", press Ctrl+Shift+F, or hold Create on a controller for a second.
 
 Walk about and look for things. If you're not sure where to go, hold your knack. If you're lost, go South three times.
 
