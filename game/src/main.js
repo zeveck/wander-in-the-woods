@@ -1183,11 +1183,11 @@ UI.onAction(async (screen, act) => {
     else if (act === 'start' || act === 'carry') await startChosen(act);
   } else if (screen === 'pause') {
     if (act === 'resume' || act === 'back') { UI.closeScreen('pause'); audio.paused(false); window.gameReport?.resumed(); }
-    else if (act === 'journal') { UI.closeScreen('pause'); window.gameReport?.resumed(); openJournal(); }
+    else if (act === 'journal') { UI.closeScreen('pause'); audio.paused(false); window.gameReport?.resumed(); openJournal(); }
     else if (act === 'howto' || act === 'settings') openSub(act);
     else if (act === 'report') window.gameReport?.open();
-    else if (act === 'choose') { UI.closeAll(); toTitle(); openChoose(); }
-    else if (act === 'title') { UI.closeAll(); toTitle(); }
+    else if (act === 'choose') { UI.closeAll(); audio.paused(false); toTitle(); openChoose(); }
+    else if (act === 'title') { UI.closeAll(); audio.paused(false); toTitle(); }
   } else if (screen === 'burrow') {
     if (act?.startsWith('go:')) burrowTo(act.slice(3));
     else burrowStay();
